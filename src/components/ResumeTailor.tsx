@@ -1,12 +1,12 @@
 "use client";
 
-import { Check, Download, Eye, Lightbulb, Plus, RotateCcw, Sparkles, X } from "lucide-react";
+import { Check, Download, Eye, Lightbulb, Minus, Plus, RotateCcw, Sparkles, Undo2, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useMemo, useState, useTransition, type CSSProperties } from "react";
 
 import { checkResume, saveResumeChoices } from "@/app/actions";
-import { tailor } from "@/lib/tailor";
-import type { ResumeDoc, ResumeReview } from "@/lib/types";
+import { normSkill, tailor } from "@/lib/tailor";
+import { MAX_SKILLS, type ResumeDoc, type ResumeReview, type SkillRank } from "@/lib/types";
 
 import { ResumePreview } from "./ResumePreview";
 import { Badge, buttonClass, inputClass } from "./ui";
@@ -60,6 +60,30 @@ function Tick({ checked }: { checked: boolean }) {
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
+const relevanceOrder = { low: 0, medium: 1, high: 2 } as const;
+
+/**
+ * The resume's skills that are best to drop, least relevant first. Within a
+ * relevance level, skills later on the resume go first: resumes usually list
+ * their strongest skills first.
+ */
+function dropSuggestions(ranks: SkillRank[], kept: string[], n: number): string[] {
+  if (n <= 0) return [];
+  const keptSet = new Set(kept.map(normSkill));
+  return ranks
+    .map((r, i) => ({ ...r, i }))
+    .filter((r) => keptSet.has(normSkill(r.skill)))
+    .sort((x, y) => relevanceOrder[x.relevance] - relevanceOrder[y.relevance] || y.i - x.i)
+    .slice(0, n)
+    .map((r) => r.skill);
+}
+
+const relevanceGroups: { key: SkillRank["relevance"]; title: string; dot: string }[] = [
+  { key: "high", title: "Asked for in this job", dot: "bg-emerald-500" },
+  { key: "medium", title: "Useful for this role", dot: "bg-neutral-400" },
+  { key: "low", title: "Not needed for this job", dot: "bg-amber-500" },
+];
+
 /**
  * The resume check for one job: fit score, skills the job asks for that the
  * resume doesn't show (ticked only if the user has them), bullet rewrites,
@@ -82,6 +106,7 @@ export function ResumeTailor({
   const suggestedSkills = new Set(missing.map((m) => m.skill));
 
   const [skills, setSkills] = useState<string[]>(saved.add_skills ?? []);
+  const [removed, setRemoved] = useState<string[]>(saved.remove_skills ?? []);
   const [bullets, setBullets] = useState<string[]>(saved.bullet_ids ?? []);
   const [useSummary, setUseSummary] = useState(saved.use_summary);
   const [custom, setCustom] = useState("");
@@ -94,18 +119,39 @@ export function ResumeTailor({
   if (seen !== review.updated_at) {
     setSeen(review.updated_at);
     setSkills(saved.add_skills ?? []);
+    setRemoved(saved.remove_skills ?? []);
     setBullets(saved.bullet_ids ?? []);
     setUseSummary(saved.use_summary);
   }
 
-  const selection = { add_skills: skills, bullet_ids: bullets, use_summary: useSummary };
+  const selection = { add_skills: skills, remove_skills: removed, bullet_ids: bullets, use_summary: useSummary };
   const preview = useMemo(
-    () => tailor(original, a, { add_skills: skills, bullet_ids: bullets, use_summary: useSummary }),
-    [original, a, skills, bullets, useSummary],
+    () => tailor(original, a, { add_skills: skills, remove_skills: removed, bullet_ids: bullets, use_summary: useSummary }),
+    [original, a, skills, removed, bullets, useSummary],
   );
   const dirty =
-    !sameSet(skills, saved.add_skills ?? []) || !sameSet(bullets, saved.bullet_ids ?? []) || useSummary !== saved.use_summary;
-  const changes = preview.marks.addedSkills.size + preview.marks.changedBullets.size + (preview.marks.summaryChanged ? 1 : 0);
+    !sameSet(skills, saved.add_skills ?? []) ||
+    !sameSet(removed, saved.remove_skills ?? []) ||
+    !sameSet(bullets, saved.bullet_ids ?? []) ||
+    useSummary !== saved.use_summary;
+  const changes =
+    preview.marks.addedSkills.size +
+    preview.marks.removedSkills.size +
+    preview.marks.changedBullets.size +
+    (preview.marks.summaryChanged ? 1 : 0);
+
+  // Every resume skill with its relevance (checks run before ranking existed
+  // have none, so everything counts as useful).
+  const ranks: SkillRank[] = useMemo(() => {
+    const byName = new Map((a.skill_ranks ?? []).map((r) => [normSkill(r.skill), r]));
+    return (original.skills ?? []).map((sk) => byName.get(normSkill(sk)) ?? { skill: sk, relevance: "medium", reason: "" });
+  }, [a.skill_ranks, original.skills]);
+  const skillCount = preview.doc.skills?.length ?? 0;
+  const over = skillCount - MAX_SKILLS;
+  const suggestions = dropSuggestions(ranks, preview.doc.skills ?? [], over);
+  const isRemoved = (sk: string) => removed.some((r) => normSkill(r) === normSkill(sk));
+  const toggleRemoved = (sk: string) =>
+    setRemoved(isRemoved(sk) ? removed.filter((r) => normSkill(r) !== normSkill(sk)) : [...removed, sk]);
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -121,7 +167,7 @@ export function ResumeTailor({
     setMessage(null);
     start(async () => {
       const r = await saveResumeChoices(jobId, selection);
-      setMessage(r.ok ? { ok: true, text: "Saved. Your download and applications for this job use these changes." } : { ok: false, text: r.error });
+      setMessage(r.ok ? { ok: true, text: "Finalized. Your download and applications for this job use this version." } : { ok: false, text: r.error });
     });
   }
 
@@ -232,6 +278,96 @@ export function ResumeTailor({
             </div>
           </section>
 
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h3 className="font-display text-xl">Your skills on this resume</h3>
+                <p className="text-sm text-neutral-500">
+                  A resume lists at most {MAX_SKILLS} skills. Tap a skill to leave it off this version; tap again to bring it back.
+                </p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 text-sm font-medium tabular-nums ${
+                  over > 0
+                    ? "bg-red-50 text-red-700 ring-1 ring-red-600/20 dark:bg-red-950/40 dark:text-red-300"
+                    : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+                aria-live="polite"
+              >
+                {skillCount} / {MAX_SKILLS}
+              </span>
+            </div>
+
+            {over > 0 && (
+              <div className="anim-pop space-y-2 rounded-2xl bg-red-50/70 p-4 text-sm ring-1 ring-red-600/15 dark:bg-red-950/30">
+                <p className="text-red-800 dark:text-red-200">
+                  {over === 1 ? "One skill" : `${over} skills`} over the limit. Swap out the least relevant:
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {suggestions.map((sk) => (
+                    <button
+                      key={sk}
+                      type="button"
+                      onClick={() => toggleRemoved(sk)}
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-red-300 bg-white px-3 text-sm text-red-800 hover:border-red-500 dark:border-red-800 dark:bg-neutral-900 dark:text-red-200"
+                    >
+                      <Minus className="size-3.5" aria-hidden />
+                      {sk}
+                    </button>
+                  ))}
+                  {suggestions.length > 1 && (
+                    <button type="button" onClick={() => setRemoved([...removed, ...suggestions])} className={buttonClass.ghost}>
+                      Remove all {suggestions.length}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              {relevanceGroups.map((g) => {
+                const items = ranks.filter((r) => r.relevance === g.key);
+                if (items.length === 0) return null;
+                return (
+                  <div key={g.key}>
+                    <p className="mb-1.5 flex items-center gap-2 text-xs font-medium text-neutral-500">
+                      <span className={`size-2 rounded-full ${g.dot}`} aria-hidden />
+                      {g.title}
+                      <span className="tabular-nums">· {items.length}</span>
+                    </p>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {items.map((r) => {
+                        const off = isRemoved(r.skill);
+                        return (
+                          <li key={r.skill}>
+                            <button
+                              type="button"
+                              onClick={() => toggleRemoved(r.skill)}
+                              aria-pressed={!off}
+                              title={r.reason || undefined}
+                              className={`group inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition ${
+                                off
+                                  ? "border-dashed border-neutral-300 text-neutral-400 line-through dark:border-neutral-700"
+                                  : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+                              }`}
+                            >
+                              {r.skill}
+                              {off ? (
+                                <Undo2 className="size-3.5" aria-label="Bring back" />
+                              ) : (
+                                <X className="size-3.5 text-neutral-400 group-hover:text-neutral-700 dark:group-hover:text-neutral-200" aria-label="Leave off" />
+                              )}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
           {(a.bullet_edits?.length ?? 0) > 0 && (
             <section className="space-y-3">
               <div>
@@ -322,16 +458,18 @@ export function ResumeTailor({
       </div>
 
       <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-[26px] border border-neutral-200/80 bg-white/85 p-2 shadow-[0_18px_40px_-18px_rgb(31_28_25/0.45)] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/85">
-        <button type="button" onClick={save} disabled={pending || !dirty} className={buttonClass.primary}>
+        <button type="button" onClick={save} disabled={pending || !dirty || over > 0} className={buttonClass.primary}>
           {pending ? (
             <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
           ) : (
             <Sparkles className="size-4" aria-hidden />
           )}
-          {pending ? "Saving…" : dirty ? "Save changes" : "Saved"}
+          {pending ? "Saving…" : dirty ? "Finalize resume" : "Finalized"}
         </button>
         {dirty ? (
-          <span className="px-2 text-xs text-neutral-500">Save to update the PDF</span>
+          <span className="px-2 text-xs text-neutral-500">
+            {over > 0 ? `Remove ${over} more skill${over === 1 ? "" : "s"} first` : "Finalize to update the PDF"}
+          </span>
         ) : (
           <a href={`/jobs/${jobId}/resume`} download className={buttonClass.secondary}>
             <Download className="size-4" aria-hidden />

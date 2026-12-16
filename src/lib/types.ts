@@ -180,6 +180,15 @@ export interface MissingSkill {
   importance: "required" | "preferred";
 }
 
+/** Most skills a tailored resume lists (models.MaxSkills in the backend). */
+export const MAX_SKILLS = 25;
+
+export interface SkillRank {
+  skill: string;
+  relevance: "high" | "medium" | "low";
+  reason: string;
+}
+
 export interface BulletEdit {
   id: string;
   experience: number;
@@ -194,6 +203,8 @@ export interface ReviewAnalysis {
   verdict: string;
   matched: string[] | null;
   missing: MissingSkill[] | null;
+  /** Every skill on the resume; missing on checks run before ranking existed. */
+  skill_ranks?: SkillRank[] | null;
   bullet_edits: BulletEdit[] | null;
   summary_suggested: string;
   summary_reason: string;
@@ -202,6 +213,7 @@ export interface ReviewAnalysis {
 
 export interface ReviewSelection {
   add_skills: string[] | null;
+  remove_skills?: string[] | null;
   bullet_ids: string[] | null;
   use_summary: boolean;
 }

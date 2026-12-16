@@ -5,6 +5,7 @@ const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" 
 /** What changed in a tailored resume, for highlighting in the preview. */
 export interface TailorMarks {
   addedSkills: Set<string>;
+  removedSkills: Set<string>;
   /** "experience-bullet" keys of rewritten bullets. */
   changedBullets: Set<string>;
   summaryChanged: boolean;
@@ -14,10 +15,18 @@ export interface TailorMarks {
  * Applies the chosen changes to a copy of the resume. Mirrors resume.Tailor
  * in the backend, which builds the PDF; this one drives the live preview.
  */
+export const normSkill = norm;
+
 export function tailor(doc: ResumeDoc, a: ReviewAnalysis, sel: ReviewSelection): { doc: ResumeDoc; marks: TailorMarks } {
-  const marks: TailorMarks = { addedSkills: new Set(), changedBullets: new Set(), summaryChanged: false };
-  const skills = [...(doc.skills ?? [])];
-  const have = new Set(skills.map(norm));
+  const marks: TailorMarks = { addedSkills: new Set(), removedSkills: new Set(), changedBullets: new Set(), summaryChanged: false };
+  const removed = new Set((sel.remove_skills ?? []).map(norm));
+  const skills: string[] = [];
+  const have = new Set<string>();
+  for (const s of doc.skills ?? []) {
+    if (removed.has(norm(s))) marks.removedSkills.add(s);
+    else skills.push(s);
+    have.add(norm(s));
+  }
   for (const s of sel.add_skills ?? []) {
     const k = norm(s);
     if (!k || have.has(k)) continue;

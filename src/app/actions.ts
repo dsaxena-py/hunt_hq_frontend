@@ -132,6 +132,7 @@ export async function saveResumeChoices(jobId: number, selection: ReviewSelectio
   try {
     await api.saveReviewSelection(jobId, {
       add_skills: (selection.add_skills ?? []).map(String).slice(0, 25),
+      remove_skills: (selection.remove_skills ?? []).map(String).slice(0, 200),
       bullet_ids: (selection.bullet_ids ?? []).map(String).slice(0, 50),
       use_summary: Boolean(selection.use_summary),
     });
