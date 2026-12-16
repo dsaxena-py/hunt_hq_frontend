@@ -168,14 +168,14 @@ export function ApplicationForm({ app }: { app: Application }) {
               {files.map((q) => (
                 <li
                   key={q.id}
-                  className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50/60 px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-950/40"
+                  className="flex min-w-0 items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50/60 px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-950/40"
                 >
                   <span className="grid size-8 place-items-center rounded-lg bg-white shadow-sm dark:bg-neutral-800">
                     <Paperclip className="size-4 text-neutral-500" strokeWidth={1.8} aria-hidden />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-medium">{q.label}</span>
-                    <span className="block truncate text-xs text-neutral-500">
+                    <span className="block text-xs break-words text-neutral-500">
                       {q.value || (q.required ? "missing" : "none")}
                     </span>
                   </span>

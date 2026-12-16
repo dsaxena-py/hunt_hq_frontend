@@ -26,6 +26,7 @@ export interface Job {
   state?: string;
   country?: string;
   is_remote: boolean;
+  work_site?: "remote" | "hybrid" | "onsite";
   salary_min?: number;
   salary_max?: number;
   salary_period?: string;
@@ -39,12 +40,20 @@ export interface Job {
   search_query_id?: number;
 }
 
+export type WorkSite = "any" | "remote" | "hybrid" | "onsite";
+
 export interface SearchQuery {
   id: number;
+  role: string;
+  location: string;
+  work_site: WorkSite;
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_required: boolean;
+  /** Text sent to JSearch, built from role and location. */
   query: string;
   country: string;
   date_posted: "all" | "today" | "3days" | "week" | "month";
-  remote_only: boolean;
   employment_types: string;
   job_requirements: string;
   num_pages: number;
@@ -66,6 +75,8 @@ export interface FetchRun {
   trigger: "schedule" | "manual";
   found: number;
   created: number;
+  /** Jobs dropped by the search's salary or work-site filters. */
+  filtered: number;
   errors?: string;
 }
 
@@ -101,18 +112,120 @@ export interface Profile {
   salary_currency: string;
 }
 
+export interface ResumeRole {
+  title: string;
+  company: string;
+  location: string;
+  start: string;
+  end: string;
+  bullets: string[] | null;
+}
+
+export interface ResumeSchool {
+  school: string;
+  degree: string;
+  field: string;
+  start: string;
+  end: string;
+  details: string[] | null;
+}
+
+export interface ResumeProject {
+  name: string;
+  link: string;
+  bullets: string[] | null;
+}
+
+/** A resume read into sections (empty object until it has been read). */
+export interface ResumeDoc {
+  name?: string;
+  headline?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  links?: string[] | null;
+  summary?: string;
+  skills?: string[] | null;
+  experience?: ResumeRole[] | null;
+  education?: ResumeSchool[] | null;
+  projects?: ResumeProject[] | null;
+  certifications?: string[] | null;
+}
+
+/** "" when the server has no Claude key, so resumes aren't read. */
+export type ParseStatus = "" | "parsing" | "ready" | "failed";
+
 export interface Resume {
   id: number;
   uploaded_at: string;
   file_name: string;
   content_type: string;
   size: number;
+  parse_status: ParseStatus;
+  parse_error?: string;
+  parsed: ResumeDoc;
 }
 
 export interface ProfileResponse {
   email: string;
   profile: Profile;
   resume: Resume | null;
+  /** Claude is configured: resumes are read and can be tailored. */
+  ai_enabled: boolean;
+}
+
+export interface MissingSkill {
+  skill: string;
+  evidence: string;
+  importance: "required" | "preferred";
+}
+
+export interface BulletEdit {
+  id: string;
+  experience: number;
+  bullet: number;
+  original: string;
+  suggested: string;
+  reason: string;
+}
+
+export interface ReviewAnalysis {
+  score: number;
+  verdict: string;
+  matched: string[] | null;
+  missing: MissingSkill[] | null;
+  bullet_edits: BulletEdit[] | null;
+  summary_suggested: string;
+  summary_reason: string;
+  tips: string[] | null;
+}
+
+export interface ReviewSelection {
+  add_skills: string[] | null;
+  bullet_ids: string[] | null;
+  use_summary: boolean;
+}
+
+export interface ResumeReview {
+  id: number;
+  job_id: number;
+  status: "analyzing" | "ready" | "failed";
+  error?: string;
+  updated_at: string;
+  analysis: ReviewAnalysis;
+  selection: ReviewSelection;
+}
+
+export interface ResumeReviewResponse {
+  ai_enabled: boolean;
+  resume: { file_name: string; parse_status: ParseStatus; parse_error?: string } | null;
+  review: ResumeReview | null;
+  running: boolean;
+  /** The resume was replaced after this check. */
+  outdated: boolean;
+  /** The resume as read, and with the chosen changes applied. */
+  original?: ResumeDoc;
+  tailored?: ResumeDoc;
 }
 
 /**

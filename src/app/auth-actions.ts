@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import * as api from "@/lib/api";
-import { clearSessionCookie, safeNext, setSessionCookie } from "@/lib/session";
+import { clearSessionCookie, safeNext, setOnboarded, setSessionCookie } from "@/lib/session";
 import type { ActionResult } from "@/lib/types";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
@@ -32,7 +32,8 @@ export async function signUp(_prev: ActionResult | null, fd: FormData): Promise<
     return failAuth(err, fd);
   }
   await setSessionCookie(session.token, session.expires_at);
-  redirect("/profile?welcome=1");
+  await setOnboarded(false);
+  redirect("/welcome");
 }
 
 export async function signIn(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -43,7 +44,8 @@ export async function signIn(_prev: ActionResult | null, fd: FormData): Promise<
     return failAuth(err, fd);
   }
   await setSessionCookie(session.token, session.expires_at);
-  redirect(safeNext(fd.get("next")));
+  await setOnboarded(session.has_resume);
+  redirect(session.has_resume ? safeNext(fd.get("next")) : "/welcome");
 }
 
 export async function signOut(): Promise<void> {
@@ -53,5 +55,6 @@ export async function signOut(): Promise<void> {
     // Still clear the cookie locally if the backend call fails.
   }
   await clearSessionCookie();
+  await setOnboarded(false);
   redirect("/signin");
 }

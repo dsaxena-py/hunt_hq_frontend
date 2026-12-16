@@ -2,9 +2,10 @@ import { ArrowUpRight, CalendarDays, Clock, MapPin, Sparkles } from "lucide-reac
 import { ViewTransition, type CSSProperties } from "react";
 
 import { JobActions } from "@/components/JobCard";
+import { ResumeCoach } from "@/components/ResumeCoach";
 import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList } from "@/components/ui";
 import { ApiError, apiErrorMessage, getJob } from "@/lib/api";
-import { atsLabel, formatPosted, formatSalary } from "@/lib/format";
+import { atsLabel, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
 
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
   return (
@@ -83,6 +84,7 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
               ) : (
                 <Badge>Apply yourself · {atsLabel(job.apply_ats)}</Badge>
               )}
+              {formatWorkSite(job.work_site) && <Badge tone="blue">{formatWorkSite(job.work_site)}</Badge>}
               {salary && <Badge tone="amber">{salary}</Badge>}
               {job.status !== "new" && (
                 <Badge tone={job.status === "skipped" ? "neutral" : "ink"}>
@@ -96,6 +98,10 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
           </div>
         </div>
       </section>
+
+      <Reveal fallback={<SkeletonList rows={1} />}>
+        <ResumeCoach jobId={job.id} />
+      </Reveal>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
         <div className="space-y-4">

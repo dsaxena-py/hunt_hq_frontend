@@ -49,3 +49,41 @@ const atsNames: Record<string, string> = {
 };
 
 export const atsLabel = (ats: string) => atsNames[ats] ?? ats;
+
+const workSiteLabels: Record<string, string> = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
+
+/** "Remote", "Hybrid", "On-site", or null. */
+export function formatWorkSite(site?: string): string | null {
+  return (site && workSiteLabels[site]) || null;
+}
+
+/** A search's yearly salary filter, e.g. "$120k–$180k", "$120k+", "up to $90k". */
+export function formatSalaryRange(min: number | null, max: number | null): string | null {
+  if (min != null && max != null) return `${short(min)}–${short(max)}`;
+  if (min != null) return `${short(min)}+`;
+  if (max != null) return `up to ${short(max)}`;
+  return null;
+}
+
+const typeLabels: Record<string, string> = {
+  FULLTIME: "Full-time",
+  CONTRACTOR: "Contract",
+  PARTTIME: "Part-time",
+  INTERN: "Internship",
+};
+const experienceLabels: Record<string, string> = {
+  no_experience: "No experience",
+  under_3_years_experience: "Under 3 years",
+  more_than_3_years_experience: "3+ years",
+  no_degree: "No degree needed",
+};
+
+export function formatEmploymentTypes(v: string): string | null {
+  const parts = v.split(",").filter(Boolean).map((t) => typeLabels[t] ?? t);
+  return parts.length ? parts.join(", ") : null;
+}
+
+export function formatExperience(v: string): string | null {
+  const parts = v.split(",").filter(Boolean).map((t) => experienceLabels[t] ?? t);
+  return parts.length ? parts.join(", ") : null;
+}

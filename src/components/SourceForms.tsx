@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 
-import { addSearchQuery, addWorkdayCompany } from "@/app/actions";
+import { Briefcase, Building2, ChevronDown, Globe2, House, MapPin, Shuffle } from "lucide-react";
+
+import { addWorkdayCompany } from "@/app/actions";
 import type { ActionResult } from "@/lib/types";
 
 import { buttonClass, inputClass } from "./ui";
@@ -31,60 +33,185 @@ function submitted(state: ActionResult | null): Record<string, string> {
 const label = "mb-1.5 block text-xs font-medium text-neutral-600 dark:text-neutral-400";
 const submit = buttonClass.primary;
 
-export function SearchQueryForm() {
-  const [state, action, pending] = useActionState(addSearchQuery, null);
-  const f = submitted(state);
+const pill =
+  "inline-flex h-9 cursor-pointer select-none items-center gap-1.5 rounded-full border border-neutral-200 bg-white/70 px-3.5 text-sm text-neutral-600 transition peer-checked:border-neutral-900 peer-checked:bg-neutral-900 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-neutral-900 hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900/60 dark:text-neutral-300 dark:peer-checked:border-neutral-100 dark:peer-checked:bg-neutral-100 dark:peer-checked:text-neutral-900";
+
+const workSites = [
+  { value: "any", label: "Any", icon: Globe2 },
+  { value: "remote", label: "Remote", icon: House },
+  { value: "hybrid", label: "Hybrid", icon: Shuffle },
+  { value: "onsite", label: "On-site", icon: Building2 },
+];
+
+const employmentTypes = [
+  { value: "FULLTIME", label: "Full-time" },
+  { value: "CONTRACTOR", label: "Contract" },
+  { value: "PARTTIME", label: "Part-time" },
+  { value: "INTERN", label: "Internship" },
+];
+
+export interface SearchDefaults {
+  role?: string;
+  location?: string;
+  work_site?: string;
+  salary_min?: string;
+  salary_max?: string;
+}
+
+/**
+ * The search form: role, location, work site, salary and more. Used on the
+ * Searches page and in onboarding, with different actions.
+ */
+export function SearchForm({
+  action: serverAction,
+  defaults = {},
+  submitLabel = "Add search",
+  pendingLabel = "Adding…",
+  secondary,
+}: {
+  action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>;
+  defaults?: SearchDefaults;
+  submitLabel?: string;
+  pendingLabel?: string;
+  secondary?: React.ReactNode;
+}) {
+  const [state, action, pending] = useActionState(serverAction, null);
+  const f: Record<string, string> = { ...(defaults as Record<string, string>), ...submitted(state) };
+  const failed = state && !state.ok;
+  const types = failed ? (f.employment_types ?? "").split(",") : ["FULLTIME"];
   // Re-mount so selects show `f` too (React resets them to their first value).
   return (
-    <form key={JSON.stringify(f)} action={action} className="space-y-3">
-      <div>
-        <label htmlFor="query" className={label}>
-          Search (job title and location)
-        </label>
-        <input
-          id="query"
-          name="query"
-          required
-          defaultValue={f.query}
-          placeholder="growth engineer in new york"
-          className={inputClass}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <form key={JSON.stringify(f)} action={action} className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="date_posted" className={label}>
-            Posted within
+          <label htmlFor="role" className={label}>
+            Job role
           </label>
-          <select id="date_posted" name="date_posted" defaultValue={f.date_posted ?? "3days"} className={inputClass}>
-            <option value="today">Today</option>
-            <option value="3days">3 days</option>
-            <option value="week">A week</option>
-            <option value="month">A month</option>
-            <option value="all">Any time</option>
+          <div className="relative">
+            <Briefcase className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+            <input id="role" name="role" required maxLength={120} defaultValue={f.role} placeholder="Growth engineer" className={`${inputClass} pl-10`} />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="location" className={label}>
+            Location
+          </label>
+          <div className="relative">
+            <MapPin className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+            <input
+              id="location"
+              name="location"
+              maxLength={120}
+              defaultValue={f.location}
+              placeholder="New York, NY (or leave empty)"
+              className={`${inputClass} pl-10`}
+            />
+          </div>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend className={label}>Work site</legend>
+        <div className="flex flex-wrap gap-2">
+          {workSites.map(({ value, label: l, icon: Icon }) => (
+            <label key={value}>
+              <input type="radio" name="work_site" value={value} defaultChecked={(f.work_site || "any") === value} className="peer sr-only" />
+              <span className={pill}>
+                <Icon className="size-3.5" aria-hidden />
+                {l}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <legend className={label}>Salary per year</legend>
+        <div className="relative">
+          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-neutral-400">Min</span>
+          <input name="salary_min" inputMode="numeric" aria-label="Minimum salary per year" defaultValue={f.salary_min} placeholder="100k" className={`${inputClass} pl-12`} />
+        </div>
+        <div className="relative">
+          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-neutral-400">Max</span>
+          <input name="salary_max" inputMode="numeric" aria-label="Maximum salary per year" defaultValue={f.salary_max} placeholder="Any" className={`${inputClass} pl-12`} />
+        </div>
+        <label className="flex h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+          <input type="checkbox" name="salary_required" defaultChecked={f.salary_required === "on"} className="size-4" />
+          Only jobs that list a salary
+        </label>
+      </fieldset>
+
+      <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
+        <fieldset>
+          <legend className={label}>Job type</legend>
+          <div className="flex flex-wrap gap-2">
+            {employmentTypes.map(({ value, label: l }) => (
+              <label key={value}>
+                <input type="checkbox" name="employment_types" value={value} defaultChecked={types.includes(value)} className="peer sr-only" />
+                <span className={pill}>{l}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="sm:w-56">
+          <label htmlFor="experience" className={label}>
+            Experience
+          </label>
+          <select id="experience" name="experience" defaultValue={f.experience ?? ""} className={inputClass}>
+            <option value="">Any</option>
+            <option value="no_experience">No experience</option>
+            <option value="under_3_years_experience">Under 3 years</option>
+            <option value="more_than_3_years_experience">3 years or more</option>
+            <option value="no_degree">No degree needed</option>
           </select>
         </div>
-        <div>
-          <label htmlFor="country" className={label}>
-            Country
-          </label>
-          <input id="country" name="country" defaultValue={f.country ?? "us"} maxLength={2} className={inputClass} />
-        </div>
-        <div>
-          <label htmlFor="num_pages" className={label}>
-            Pages (10 jobs each)
-          </label>
-          <input id="num_pages" name="num_pages" type="number" min={1} max={20} defaultValue={f.num_pages ?? 1} className={inputClass} />
-        </div>
-        <label className="flex items-end gap-2 pb-2.5 text-sm">
-          <input type="checkbox" name="remote_only" defaultChecked={f.remote_only === "on"} className="size-4" />
-          Remote only
-        </label>
       </div>
-      <p className="text-xs text-neutral-500">Each page uses one JSearch credit per daily run.</p>
-      <div className="flex items-center gap-3">
+
+      <details className="group rounded-2xl border border-neutral-200 px-4 py-3 open:pb-4 dark:border-neutral-800">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-neutral-700 dark:text-neutral-300">
+          More options
+          <ChevronDown className="size-4 transition group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div>
+            <label htmlFor="date_posted" className={label}>
+              Posted within
+            </label>
+            <select id="date_posted" name="date_posted" defaultValue={f.date_posted ?? "3days"} className={inputClass}>
+              <option value="today">Today</option>
+              <option value="3days">3 days</option>
+              <option value="week">A week</option>
+              <option value="month">A month</option>
+              <option value="all">Any time</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="country" className={label}>
+              Country code
+            </label>
+            <input id="country" name="country" defaultValue={f.country ?? "us"} maxLength={2} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="num_pages" className={label}>
+              Pages (10 jobs each)
+            </label>
+            <input id="num_pages" name="num_pages" type="number" min={1} max={20} defaultValue={f.num_pages ?? 1} className={inputClass} />
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-neutral-500">Each page uses one JSearch credit per daily run.</p>
+      </details>
+
+      <p className="text-xs leading-relaxed text-neutral-500">
+        Salary filters use the pay listed in each posting (hourly and monthly pay are converted to yearly). Hybrid and on-site
+        are worked out from the posting’s text, so a few may be missed.
+      </p>
+
+      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={submit}>
-          {pending ? "Adding…" : "Add search"}
+          {pending && <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
+          {pending ? pendingLabel : submitLabel}
         </button>
+        {secondary}
         <Result state={state} />
       </div>
     </form>

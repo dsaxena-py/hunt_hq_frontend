@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 
 import * as api from "@/lib/api";
-import type { ActionResult, JobStatus } from "@/lib/types";
+import { searchInputFrom } from "@/lib/search-input";
+import type { ActionResult, JobStatus, ReviewSelection } from "@/lib/types";
 
 // These actions call the backend with the signed-in user's session token
 // (src/lib/api.ts). The backend checks it on every request; without a valid
@@ -40,13 +41,9 @@ function failForm(err: unknown, fd: FormData): ActionResult {
 
 export async function addSearchQuery(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
-    await api.createSearchQuery({
-      query: str(fd, "query"),
-      country: str(fd, "country") || "us",
-      date_posted: (str(fd, "date_posted") || "3days") as never,
-      remote_only: fd.get("remote_only") === "on",
-      num_pages: Number(str(fd, "num_pages") || 1),
-    });
+    const input = searchInputFrom(fd);
+    if (typeof input === "string") throw new api.ApiError(input, 400);
+    await api.createSearchQuery(input);
   } catch (err) {
     return failForm(err, fd);
   }
@@ -117,4 +114,30 @@ export async function fetchNow(): Promise<ActionResult> {
   }
   refresh();
   return { ok: true, message: "Fetching jobs… this takes a few seconds per search." };
+}
+
+export async function checkResume(jobId: number): Promise<ActionResult> {
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.startResumeReview(jobId);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function saveResumeChoices(jobId: number, selection: ReviewSelection): Promise<ActionResult> {
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.saveReviewSelection(jobId, {
+      add_skills: (selection.add_skills ?? []).map(String).slice(0, 25),
+      bullet_ids: (selection.bullet_ids ?? []).map(String).slice(0, 50),
+      use_summary: Boolean(selection.use_summary),
+    });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true, message: "Saved" };
 }

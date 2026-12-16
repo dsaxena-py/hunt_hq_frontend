@@ -30,3 +30,25 @@ export function safeNext(next: unknown): string {
   const s = typeof next === "string" ? next : "";
   return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "/";
 }
+
+/**
+ * Set once the user has uploaded a resume. The proxy sends signed-in users
+ * without it to /welcome. It only gates the UI; the backend holds the data.
+ */
+export const ONBOARDED_COOKIE = "hunt_onboarded";
+
+/** Only callable from Server Actions and Route Handlers. */
+export async function setOnboarded(done: boolean) {
+  const jar = await cookies();
+  if (!done) {
+    jar.delete(ONBOARDED_COOKIE);
+    return;
+  }
+  jar.set(ONBOARDED_COOKIE, "1", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+}

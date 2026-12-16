@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
 import { setJobStatus } from "@/app/actions";
-import { atsLabel, formatPosted, formatSalary } from "@/lib/format";
+import { atsLabel, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
 import type { Job } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
@@ -12,7 +12,8 @@ import { Badge, Card, Monogram, buttonClass } from "./ui";
 export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
   const salary = formatSalary(job);
   const posted = formatPosted(job.posted_at);
-  const location = [job.location, job.is_remote && !/remote/i.test(job.location ?? "") ? "Remote" : null]
+  const site = formatWorkSite(job.work_site) ?? (job.is_remote ? "Remote" : null);
+  const location = [job.location, site && !new RegExp(site, "i").test(job.location ?? "") ? site : null]
     .filter(Boolean)
     .join(" · ");
 

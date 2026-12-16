@@ -1,7 +1,8 @@
-import { Building2, Pause, Play, RefreshCw, Search, Trash2 } from "lucide-react";
+import { Building2, MapPin, Pause, Play, RefreshCw, Search, Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import {
+  addSearchQuery,
   fetchNow,
   removeSearchQuery,
   removeWorkdayCompany,
@@ -10,7 +11,7 @@ import {
 } from "@/app/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { SearchQueryForm, WorkdayCompanyForm } from "@/components/SourceForms";
+import { SearchForm, WorkdayCompanyForm } from "@/components/SourceForms";
 import { EmptyIllustration, SearchIllustration } from "@/components/illustrations";
 import {
   Badge,
@@ -24,7 +25,13 @@ import {
   SkeletonList,
 } from "@/components/ui";
 import { apiErrorMessage, listFetchRuns, listSearchQueries, listWorkdayCompanies } from "@/lib/api";
-import { formatDateTime } from "@/lib/format";
+import {
+  formatDateTime,
+  formatEmploymentTypes,
+  formatExperience,
+  formatSalaryRange,
+  formatWorkSite,
+} from "@/lib/format";
 
 export const metadata = { title: "Searches · Hunt HQ" };
 
@@ -67,7 +74,7 @@ export default function SourcesPage() {
             <SearchQueries />
           </Reveal>
           <Card className="anim-rise">
-            <SearchQueryForm />
+            <SearchForm action={addSearchQuery} />
           </Card>
         </section>
 
@@ -131,6 +138,7 @@ async function FetchRuns() {
                 <span className="text-neutral-600 tabular-nums dark:text-neutral-400">
                   <span className="font-semibold text-neutral-900 dark:text-neutral-100">{r.created}</span> new of{" "}
                   {r.found} found
+                  {r.filtered > 0 && <span className="text-neutral-500"> · {r.filtered} filtered out</span>}
                 </span>
               )}
             </div>
@@ -162,19 +170,35 @@ async function SearchQueries() {
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                 <Search className="size-4" aria-hidden />
               </span>
-              <div className="min-w-0">
-              <p className="truncate font-medium">{q.query}</p>
-              <p className="text-xs text-neutral-500">
-                {[
-                  `Posted ${datePostedLabel[q.date_posted] ?? q.date_posted}`,
-                  q.country.toUpperCase(),
-                  q.remote_only && "Remote only",
-                  `${q.num_pages} ${q.num_pages === 1 ? "page" : "pages"}`,
-                  !q.enabled && "Paused",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
+              <div className="min-w-0 space-y-1.5">
+                <p className="truncate font-medium">
+                  {q.role || q.query}
+                  {q.location && <span className="font-normal text-neutral-500"> · {q.location}</span>}
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {formatWorkSite(q.work_site) && (
+                    <Badge icon={<MapPin className="size-3" />}>{formatWorkSite(q.work_site)}</Badge>
+                  )}
+                  {(formatSalaryRange(q.salary_min, q.salary_max) || q.salary_required) && (
+                    <Badge tone="amber">
+                      {[formatSalaryRange(q.salary_min, q.salary_max), q.salary_required && "salary listed"]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Badge>
+                  )}
+                  {formatEmploymentTypes(q.employment_types) && <Badge>{formatEmploymentTypes(q.employment_types)}</Badge>}
+                  {formatExperience(q.job_requirements) && <Badge>{formatExperience(q.job_requirements)}</Badge>}
+                  <span className="text-xs text-neutral-500">
+                    {[
+                      `Posted ${datePostedLabel[q.date_posted] ?? q.date_posted}`,
+                      q.country.toUpperCase(),
+                      `${q.num_pages} ${q.num_pages === 1 ? "page" : "pages"}`,
+                      !q.enabled && "Paused",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </div>
               </div>
             </div>
             <div className="flex gap-1">
@@ -185,7 +209,7 @@ async function SearchQueries() {
               <ActionButton
                 action={removeSearchQuery.bind(null, q.id)}
                 variant="danger"
-                confirm={`Delete the search "${q.query}"? Jobs it already found are kept.`}
+                confirm={`Delete the search "${q.role || q.query}"? Jobs it already found are kept.`}
               >
                 <Trash2 className="size-3.5" aria-hidden />
                 Delete

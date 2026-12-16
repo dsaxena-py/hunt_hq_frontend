@@ -4,7 +4,20 @@ import { headers as nextHeaders } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getSessionToken } from "./session";
-import type { Application, ApplicationsResponse, FetchRun, Job, Profile, ProfileResponse, Resume, SearchQuery, User, WorkdayCompany } from "./types";
+import type {
+  Application,
+  ApplicationsResponse,
+  FetchRun,
+  Job,
+  Profile,
+  ProfileResponse,
+  Resume,
+  ResumeReviewResponse,
+  ReviewSelection,
+  SearchQuery,
+  User,
+  WorkdayCompany,
+} from "./types";
 
 /**
  * Client for the Hunt HQ backend. Runs only on the server: the session token
@@ -84,6 +97,7 @@ export interface Session {
   token: string;
   expires_at: string;
   user: User;
+  has_resume: boolean;
 }
 
 export const signUp = (body: { email: string; password: string; first_name: string; last_name: string }) =>
@@ -91,7 +105,7 @@ export const signUp = (body: { email: string; password: string; first_name: stri
 export const signIn = (body: { email: string; password: string }) =>
   request<Session>("/auth/signin", { method: "POST", body: JSON.stringify(body), auth: false });
 export const signOut = () => request<void>("/auth/signout", { method: "POST" });
-export const getMe = () => request<{ user: User }>("/auth/me");
+export const getMe = () => request<{ user: User; has_resume: boolean }>("/auth/me");
 
 export const getProfile = () => request<ProfileResponse>("/profile");
 export const updateProfile = (body: Profile) =>
@@ -102,20 +116,31 @@ export const uploadResume = (file: File) => {
   return request<{ resume: Resume }>("/profile/resume", { method: "PUT", body: fd });
 };
 export const deleteResume = () => request<void>("/profile/resume", { method: "DELETE" });
+export const readResumeAgain = () => request<{ resume: Resume }>("/profile/resume/read", { method: "POST" });
 
-/** Raw response for streaming the resume file to the browser. */
-export async function downloadResume(): Promise<Response> {
+/** Raw response for streaming a file from the backend to the browser. */
+async function download(path: string): Promise<Response> {
   const token = await getSessionToken();
   if (!token) redirect("/signin");
-  return fetch(`${baseURL()}/api/v1/profile/resume`, {
+  return fetch(`${baseURL()}/api/v1${path}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });
 }
 
+export const downloadResume = () => download("/profile/resume");
+export const downloadTailoredResume = (jobId: number) => download(`/jobs/${jobId}/resume.pdf`);
+
+export const getResumeReview = (jobId: number) => request<ResumeReviewResponse>(`/jobs/${jobId}/resume-review`);
+export const startResumeReview = (jobId: number) =>
+  request<ResumeReviewResponse>(`/jobs/${jobId}/resume-review`, { method: "POST" });
+export const saveReviewSelection = (jobId: number, body: ReviewSelection) =>
+  request<ResumeReviewResponse>(`/jobs/${jobId}/resume-review/selection`, { method: "PUT", body: JSON.stringify(body) });
+
 export interface JobFilters {
   status?: string;
   route?: string;
+  work_site?: string;
   q?: string;
   limit?: number;
   offset?: number;
@@ -135,9 +160,14 @@ export const updateJob = (id: number, body: { status: string }) =>
   request<Job>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const listSearchQueries = () => request<{ search_queries: SearchQuery[] }>("/search-queries");
-export const createSearchQuery = (body: Partial<SearchQuery>) =>
+/** Search fields the backend accepts; clear_* removes a salary bound. */
+export type SearchQueryInput = Partial<Omit<SearchQuery, "id" | "query">> & {
+  clear_salary_min?: boolean;
+  clear_salary_max?: boolean;
+};
+export const createSearchQuery = (body: SearchQueryInput) =>
   request<SearchQuery>("/search-queries", { method: "POST", body: JSON.stringify(body) });
-export const updateSearchQuery = (id: number, body: Partial<SearchQuery>) =>
+export const updateSearchQuery = (id: number, body: SearchQueryInput) =>
   request<SearchQuery>(`/search-queries/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 export const deleteSearchQuery = (id: number) => request<void>(`/search-queries/${id}`, { method: "DELETE" });
 

@@ -249,7 +249,7 @@ export function ResumeSection({ resume }: { resume: Resume | null }) {
             </p>
             </div>
           </div>
-          <ActionButton action={removeResume} variant="danger" confirm="Remove your resume?" pendingText="Removing…">
+          <ActionButton action={removeResume} variant="danger" confirm="Remove your resume? Hunt HQ needs one to apply and tailor, so you’ll be asked to upload another." pendingText="Removing…">
             Remove
           </ActionButton>
         </div>

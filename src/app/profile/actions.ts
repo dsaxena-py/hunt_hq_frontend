@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 
 import * as api from "@/lib/api";
+import { setOnboarded } from "@/lib/session";
 import type { ActionResult, Profile, RemotePreference, WorkAuthorization } from "@/lib/types";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -84,6 +85,7 @@ export async function uploadResume(_prev: ActionResult | null, fd: FormData): Pr
   } catch (err) {
     return { ok: false, error: api.apiErrorMessage(err) };
   }
+  await setOnboarded(true);
   refresh();
   return { ok: true, message: "Resume uploaded" };
 }
@@ -91,6 +93,18 @@ export async function uploadResume(_prev: ActionResult | null, fd: FormData): Pr
 export async function removeResume(): Promise<ActionResult> {
   try {
     await api.deleteResume();
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  // Without a resume the proxy sends the user back to /welcome to add one.
+  await setOnboarded(false);
+  refresh();
+  return { ok: true };
+}
+
+export async function readResumeAgain(): Promise<ActionResult> {
+  try {
+    await api.readResumeAgain();
   } catch (err) {
     return { ok: false, error: api.apiErrorMessage(err) };
   }
