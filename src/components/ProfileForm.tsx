@@ -6,7 +6,7 @@ import { removeResume, saveProfile, uploadResume } from "@/app/profile/actions";
 import type { ActionResult, Profile, Resume } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
-import { Card, inputClass } from "./ui";
+import { Card, SectionTitle, buttonClass, inputClass } from "./ui";
 
 const label = "mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400";
 
@@ -104,10 +104,9 @@ const yesNoOptions: [string, string][] = [
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <Card className="space-y-4">
+    <Card className="anim-rise space-y-5">
       <div>
-        <h2 className="font-semibold">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-neutral-500">{description}</p>}
+        <SectionTitle hint={description}>{title}</SectionTitle>
       </div>
       {children}
     </Card>
@@ -215,12 +214,9 @@ export function ProfileForm({ email, profile }: { email: string; profile: Profil
         </div>
       </Section>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-neutral-200 bg-neutral-50/95 px-4 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95">
-        <button
-          type="submit"
-          disabled={pending}
-          className="h-10 rounded-lg bg-emerald-600 px-5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-70"
-        >
+      <div className="sticky bottom-4 z-10 flex items-center gap-3 rounded-[26px] border border-neutral-200/80 bg-white/85 p-2 shadow-[0_18px_40px_-18px_rgb(31_28_25/0.45)] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/85">
+        <button type="submit" disabled={pending} className={buttonClass.primary}>
+          {pending && <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
           {pending ? "Saving…" : "Save profile"}
         </button>
         <Message state={state} />
@@ -238,8 +234,12 @@ export function ResumeSection({ resume }: { resume: Resume | null }) {
   return (
     <Section title="Resume" description="PDF or DOCX, up to 5 MB. Used when applying.">
       {resume ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-neutral-50 px-3 py-2 text-sm dark:bg-neutral-800/50">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/70 p-3 text-sm dark:border-neutral-800 dark:bg-neutral-950/40">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-12 w-10 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white font-mono text-[10px] font-semibold text-red-700 uppercase shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-red-300">
+              {resume.file_name.split(".").pop()}
+            </span>
+            <div className="min-w-0">
             <a href="/profile/resume" className="block truncate font-medium hover:underline">
               {resume.file_name}
             </a>
@@ -247,6 +247,7 @@ export function ResumeSection({ resume }: { resume: Resume | null }) {
               {formatSize(resume.size)} · uploaded{" "}
               {new Date(resume.uploaded_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
             </p>
+            </div>
           </div>
           <ActionButton action={removeResume} variant="danger" confirm="Remove your resume?" pendingText="Removing…">
             Remove
@@ -255,20 +256,19 @@ export function ResumeSection({ resume }: { resume: Resume | null }) {
       ) : (
         <p className="text-sm text-neutral-500">No resume uploaded yet.</p>
       )}
-      <form action={action} className="flex flex-wrap items-center gap-3">
+      <form
+        action={action}
+        className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-4 dark:border-neutral-700 dark:bg-neutral-950/30"
+      >
         <input
           type="file"
           name="file"
           required
           accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           aria-label="Resume file"
-          className="text-sm file:mr-3 file:h-9 file:rounded-lg file:border-0 file:bg-neutral-900 file:px-3 file:text-sm file:font-medium file:text-white hover:file:bg-neutral-700 dark:file:bg-white dark:file:text-neutral-900"
+          className="min-w-0 flex-1 text-sm text-neutral-600 file:mr-3 file:h-9 file:cursor-pointer file:rounded-full file:border file:border-neutral-300 file:bg-white file:px-4 file:text-sm file:font-medium file:text-neutral-800 hover:file:border-neutral-400 dark:text-neutral-400 dark:file:border-neutral-700 dark:file:bg-neutral-900 dark:file:text-neutral-100"
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="h-9 rounded-lg border border-neutral-300 px-3 text-sm font-medium hover:bg-neutral-50 disabled:cursor-wait disabled:opacity-70 dark:border-neutral-700 dark:hover:bg-neutral-800"
-        >
+        <button type="submit" disabled={pending} className={buttonClass.primary}>
           {pending ? "Uploading…" : resume ? "Replace" : "Upload"}
         </button>
         <Message state={state} />

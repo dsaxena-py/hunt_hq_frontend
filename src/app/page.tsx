@@ -1,8 +1,21 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 
+import { CountUp } from "@/components/CountUp";
+import { MorningIllustration } from "@/components/illustrations";
 import { JobCard } from "@/components/JobCard";
-import { ErrorBox, SkeletonList, inputClass } from "@/components/ui";
+import { Segmented } from "@/components/Segmented";
+import {
+  EmptyState,
+  ErrorBox,
+  PageHero,
+  PageTransition,
+  Reveal,
+  SkeletonList,
+  buttonClass,
+  inputClass,
+} from "@/components/ui";
 import { apiErrorMessage, listJobs } from "@/lib/api";
 
 const PAGE_SIZE = 30;
@@ -20,7 +33,7 @@ const routeTabs = [
   { value: "manual", label: "Apply yourself" },
 ];
 
-type Search = { status?: string; route?: string; q?: string; page?: string };
+type JobSearch = { status?: string; route?: string; q?: string; page?: string };
 
 function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
@@ -28,18 +41,63 @@ function first(v: string | string[] | undefined) {
 
 export default function JobsPage({ searchParams }: PageProps<"/">) {
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Jobs</h1>
-      <Suspense fallback={<SkeletonList />}>
-        <JobsView searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <PageTransition>
+      <div className="space-y-8">
+        <PageHero
+          eyebrow="Your morning board"
+          title={
+            <>
+              Fresh roles, <em className="text-neutral-500">every morning.</em>
+            </>
+          }
+          illustration={<MorningIllustration />}
+        >
+          <p>Gathered from LinkedIn, Indeed, Glassdoor, Monster and company career sites at 8:45, while you sleep.</p>
+          <Suspense fallback={<div className="mt-5 h-14" />}>
+            <Stats />
+          </Suspense>
+        </PageHero>
+        <Reveal fallback={<SkeletonList />}>
+          <JobsView searchParams={searchParams} />
+        </Reveal>
+      </div>
+    </PageTransition>
+  );
+}
+
+async function Stats() {
+  let fresh, auto, applied;
+  try {
+    [fresh, auto, applied] = await Promise.all([
+      listJobs({ status: "new", limit: 1 }),
+      listJobs({ status: "new", route: "auto", limit: 1 }),
+      listJobs({ status: "applied", limit: 1 }),
+    ]);
+  } catch {
+    return null;
+  }
+  const stats = [
+    { label: "New", value: fresh.total },
+    { label: "Auto apply", value: auto.total },
+    { label: "Applied", value: applied.total },
+  ];
+  return (
+    <dl className="mt-5 flex gap-6 sm:gap-8">
+      {stats.map((st, n) => (
+        <div key={st.label} className="anim-rise" style={{ "--i": n + 3 } as CSSProperties}>
+          <dt className="text-xs tracking-wide text-neutral-500 uppercase">{st.label}</dt>
+          <dd className="font-display text-4xl leading-none text-neutral-900 dark:text-neutral-50">
+            <CountUp value={st.value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
 async function JobsView({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const sp = await searchParams;
-  const s: Search = {
+  const s: JobSearch = {
     status: first(sp.status) ?? "new",
     route: first(sp.route) ?? "",
     q: first(sp.q) ?? "",
@@ -47,7 +105,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
   };
   const page = Math.max(1, Number(s.page) || 1);
 
-  const href = (patch: Partial<Search>) => {
+  const href = (patch: Partial<JobSearch>) => {
     const next = { ...s, page: undefined, ...patch };
     const qs = new URLSearchParams();
     if (next.status && next.status !== "new") qs.set("status", next.status);
@@ -75,27 +133,34 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs items={statusTabs} current={s.status!} href={(v) => href({ status: v })} />
-        <form action="/" className="flex gap-2 sm:w-72">
+        <Segmented items={statusTabs.map((t) => ({ label: t.label, href: href({ status: t.value }), active: t.value === s.status }))} />
+        <form action="/" className="relative sm:w-72">
           {s.status !== "new" && <input type="hidden" name="status" value={s.status} />}
           {s.route && <input type="hidden" name="route" value={s.route} />}
-          <input name="q" defaultValue={s.q} placeholder="Search title or company" className={inputClass} aria-label="Search jobs" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-neutral-400" strokeWidth={1.8} aria-hidden />
+          <input
+            name="q"
+            defaultValue={s.q}
+            placeholder="Search title or company"
+            className={`${inputClass} rounded-full pl-10`}
+            aria-label="Search jobs"
+          />
         </form>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <Tabs items={routeTabs} current={s.route!} href={(v) => href({ route: v })} small />
-        <p className="shrink-0 text-sm text-neutral-500">
+        <Segmented size="sm" items={routeTabs.map((t) => ({ label: t.label, href: href({ route: t.value }), active: t.value === s.route }))} />
+        <p className="shrink-0 text-sm text-neutral-500 tabular-nums">
           {data.total} {data.total === 1 ? "job" : "jobs"}
         </p>
       </div>
 
       {data.jobs.length === 0 ? (
-        <EmptyState status={s.status!} filtered={Boolean(s.q || s.route)} />
+        <JobsEmpty status={s.status!} filtered={Boolean(s.q || s.route)} />
       ) : (
         <ul className="space-y-3">
-          {data.jobs.map((job) => (
+          {data.jobs.map((job, n) => (
             <li key={job.id}>
-              <JobCard job={job} />
+              <JobCard job={job} index={n} />
             </li>
           ))}
         </ul>
@@ -104,7 +169,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
       {pages > 1 && (
         <nav className="flex items-center justify-between pt-2 text-sm" aria-label="Pagination">
           {page > 1 ? (
-            <Link href={href({ page: String(page - 1) })} className="rounded-lg px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+            <Link href={href({ page: String(page - 1) })} className={buttonClass.secondary}>
               ← Previous
             </Link>
           ) : (
@@ -114,7 +179,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
             Page {page} of {pages}
           </span>
           {page < pages ? (
-            <Link href={href({ page: String(page + 1) })} className="rounded-lg px-3 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+            <Link href={href({ page: String(page + 1) })} className={buttonClass.secondary}>
               Next →
             </Link>
           ) : (
@@ -126,53 +191,18 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
   );
 }
 
-function Tabs({
-  items,
-  current,
-  href,
-  small,
-}: {
-  items: { value: string; label: string }[];
-  current: string;
-  href: (value: string) => string;
-  small?: boolean;
-}) {
+function JobsEmpty({ status, filtered }: { status: string; filtered: boolean }) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-lg bg-neutral-100 p-1 dark:bg-neutral-900">
-      {items.map((t) => {
-        const active = t.value === current;
-        return (
-          <Link
-            key={t.value}
-            href={href(t.value)}
-            aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-md px-3 ${small ? "py-1 text-xs" : "py-1.5 text-sm"} font-medium transition-colors ${
-              active
-                ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-white"
-                : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            }`}
-          >
-            {t.label}
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
-function EmptyState({ status, filtered }: { status: string; filtered: boolean }) {
-  return (
-    <div className="rounded-xl border border-dashed border-neutral-300 p-10 text-center dark:border-neutral-700">
-      <p className="font-medium">{filtered ? "No jobs match these filters" : status === "new" ? "No new jobs" : "Nothing here yet"}</p>
+    <EmptyState title={filtered ? "No jobs match these filters" : status === "new" ? "All caught up" : "Nothing here yet"}>
       {status === "new" && !filtered && (
-        <p className="mt-1 text-sm text-neutral-500">
-          New jobs arrive with the daily fetch. Add searches or fetch now on the{" "}
-          <Link href="/sources" className="text-emerald-700 underline dark:text-emerald-400">
+        <p>
+          New jobs arrive with the morning fetch. Add searches or fetch now on the{" "}
+          <Link href="/sources" transitionTypes={["nav-tab"]} className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-neutral-100">
             Searches
           </Link>{" "}
           page.
         </p>
       )}
-    </div>
+    </EmptyState>
   );
 }

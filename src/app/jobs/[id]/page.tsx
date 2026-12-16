@@ -1,21 +1,21 @@
-import Link from "next/link";
-import { Suspense } from "react";
+import { ArrowUpRight, CalendarDays, Clock, MapPin, Sparkles } from "lucide-react";
+import { ViewTransition, type CSSProperties } from "react";
 
 import { JobActions } from "@/components/JobCard";
-import { Badge, Card, ErrorBox, SkeletonList } from "@/components/ui";
+import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList } from "@/components/ui";
 import { ApiError, apiErrorMessage, getJob } from "@/lib/api";
 import { atsLabel, formatPosted, formatSalary } from "@/lib/format";
 
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
   return (
-    <div className="space-y-4">
-      <Link href="/" className="text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white">
-        ← All jobs
-      </Link>
-      <Suspense fallback={<SkeletonList rows={2} />}>
-        <JobDetails params={params} />
-      </Suspense>
-    </div>
+    <PageTransition>
+      <div className="space-y-5">
+        <BackLink href="/">All jobs</BackLink>
+        <Reveal fallback={<SkeletonList rows={2} />}>
+          <JobDetails params={params} />
+        </Reveal>
+      </div>
+    </PageTransition>
   );
 }
 
@@ -38,69 +38,107 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
 
   return (
     <div className="space-y-4">
-      <Card>
-        <h1 className="text-xl font-semibold leading-snug">{job.title}</h1>
-        <p className="mt-1 text-neutral-600 dark:text-neutral-400">
-          {job.company_website ? (
-            <a href={job.company_website} target="_blank" rel="noopener noreferrer" className="hover:underline">
-              {job.company}
-            </a>
-          ) : (
-            job.company
-          )}
-          {job.location && ` · ${job.location}`}
-          {job.is_remote && !/remote/i.test(job.location ?? "") && " · Remote"}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {job.apply_route === "auto" ? (
-            <Badge tone="green">Auto apply · {atsLabel(job.apply_ats)}</Badge>
-          ) : (
-            <Badge>Apply yourself · {atsLabel(job.apply_ats)}</Badge>
-          )}
-          {salary && <Badge tone="blue">{salary}</Badge>}
-          {job.employment_type && <Badge>{job.employment_type}</Badge>}
-          {posted && <Badge>Posted {posted}</Badge>}
-          {job.status !== "new" && <Badge tone={job.status === "skipped" ? "amber" : "green"}>{job.status}</Badge>}
+      <section className="anim-rise relative overflow-hidden rounded-[28px] border border-neutral-200/80 bg-gradient-to-br from-white via-neutral-50 to-amber-50/60 p-6 sm:p-8 dark:border-neutral-800 dark:from-neutral-900 dark:via-neutral-900 dark:to-amber-950/20">
+        <div className="paper-dots pointer-events-none absolute inset-0 opacity-50" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+          <Monogram name={job.company} logo={job.company_logo} size="lg" />
+          <div className="min-w-0 flex-1">
+            <ViewTransition name={`job-title-${job.id}`} share="morph" default="none">
+              <h1 className="text-3xl leading-tight text-neutral-900 sm:text-4xl dark:text-neutral-50">{job.title}</h1>
+            </ViewTransition>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-600 dark:text-neutral-400">
+              <span className="font-medium text-neutral-800 dark:text-neutral-200">
+                {job.company_website ? (
+                  <a href={job.company_website} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {job.company}
+                  </a>
+                ) : (
+                  job.company
+                )}
+              </span>
+              {(job.location || job.is_remote) && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="size-3.5" strokeWidth={1.8} aria-hidden />
+                  {[job.location, job.is_remote && !/remote/i.test(job.location ?? "") ? "Remote" : null].filter(Boolean).join(" · ")}
+                </span>
+              )}
+              {posted && (
+                <span className="inline-flex items-center gap-1">
+                  <CalendarDays className="size-3.5" strokeWidth={1.8} aria-hidden />
+                  Posted {posted}
+                </span>
+              )}
+              {job.employment_type && (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="size-3.5" strokeWidth={1.8} aria-hidden />
+                  {job.employment_type}
+                </span>
+              )}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {job.apply_route === "auto" ? (
+                <Badge tone="green" icon={<Sparkles className="size-3" strokeWidth={2} aria-hidden />}>
+                  Auto apply · {atsLabel(job.apply_ats)}
+                </Badge>
+              ) : (
+                <Badge>Apply yourself · {atsLabel(job.apply_ats)}</Badge>
+              )}
+              {salary && <Badge tone="amber">{salary}</Badge>}
+              {job.status !== "new" && (
+                <Badge tone={job.status === "skipped" ? "neutral" : "ink"}>
+                  {job.status[0].toUpperCase() + job.status.slice(1)}
+                </Badge>
+              )}
+            </div>
+            <div className="mt-6">
+              <JobActions job={job} />
+            </div>
+          </div>
         </div>
-        <div className="mt-4">
-          <JobActions job={job} />
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
+        <div className="space-y-4">
+          {highlights.map(([heading, items], n) => (
+            <Card key={heading} className="anim-rise" style={{ "--i": n + 1 } as CSSProperties}>
+              <h2 className="font-display text-2xl">{heading}</h2>
+              <ul className="mt-3 space-y-2 text-sm text-neutral-700 dark:text-neutral-300">
+                {items.map((item, i) => (
+                  <li key={i} className="flex gap-2.5">
+                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ))}
+
+          {job.description && (
+            <Card className="anim-rise" style={{ "--i": highlights.length + 1 } as CSSProperties}>
+              <h2 className="font-display text-2xl">About the role</h2>
+              <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-neutral-700 dark:text-neutral-300">
+                {job.description}
+              </p>
+            </Card>
+          )}
         </div>
-      </Card>
-
-      {highlights.map(([heading, items]) => (
-        <Card key={heading}>
-          <h2 className="font-medium">{heading}</h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700 dark:text-neutral-300">
-            {items.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        </Card>
-      ))}
-
-      {job.description && (
-        <Card>
-          <h2 className="font-medium">Description</h2>
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-            {job.description}
-          </p>
-        </Card>
-      )}
+        <aside className="space-y-4">
 
       {job.apply_options && job.apply_options.length > 0 && (
-        <Card>
-          <h2 className="font-medium">Where to apply</h2>
+        <Card className="anim-rise lg:sticky lg:top-24" style={{ "--i": 2 } as CSSProperties}>
+          <h2 className="font-display text-2xl">Where to apply</h2>
           <p className="mt-1 text-xs text-neutral-500">
             Every listing found for this job. Some sites list postings from other companies, so check before applying
             anywhere other than the main link.
           </p>
           <ul className="mt-3 divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
             {job.apply_options.map((o) => (
-              <li key={o.link} className="flex items-center justify-between gap-3 py-2">
-                <a href={o.link} target="_blank" rel="noopener noreferrer" className="min-w-0 truncate hover:underline">
-                  {o.publisher || atsLabel(o.ats)}
+              <li key={o.link} className="flex flex-col gap-1 py-2.5">
+                <a href={o.link} target="_blank" rel="noopener noreferrer" className="group flex min-w-0 items-center gap-1 hover:underline">
+                  <span className="truncate">{o.publisher || atsLabel(o.ats)}</span>
+                  <ArrowUpRight className="size-3.5 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
                 </a>
-                <span className="flex shrink-0 gap-1">
+                <span className="flex flex-wrap gap-1">
                   {o.link === job.apply_link && <Badge tone="green">Main link</Badge>}
                   <Badge>{atsLabel(o.ats)}</Badge>
                 </span>
@@ -109,6 +147,8 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
           </ul>
         </Card>
       )}
+        </aside>
+      </div>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { LogoMark } from "@/components/illustrations";
 import { UserMenu } from "@/components/UserMenu";
 
 import "./globals.css";
@@ -17,6 +18,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
   title: "Hunt HQ",
   description: "Your daily job hunt, in one place.",
@@ -24,43 +32,44 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#151311" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
-        <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90">
-          <nav className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 sm:gap-6">
-            <Link href="/" className="shrink-0 font-semibold tracking-tight whitespace-nowrap">
-              Hunt HQ
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+    >
+      <body className="relative flex min-h-full flex-col bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+          <div className="paper-dots absolute inset-0" />
+          <div className="absolute -top-40 left-1/2 h-[28rem] w-[60rem] -translate-x-1/2 rounded-full bg-amber-100/50 blur-3xl dark:bg-amber-900/10" />
+          <div className="absolute top-60 -right-40 h-96 w-96 rounded-full bg-emerald-100/50 blur-3xl dark:bg-emerald-900/10" />
+          <div className="grain absolute inset-0" />
+        </div>
+        <header
+          style={{ viewTransitionName: "site-header" }}
+          className="sticky top-0 z-20 border-b border-neutral-200/60 bg-neutral-50/75 backdrop-blur-xl dark:border-neutral-800/60 dark:bg-neutral-950/75"
+        >
+          <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
+            <Link href="/" transitionTypes={["nav-tab"]} className="group flex shrink-0 items-center gap-2.5">
+              <LogoMark className="size-8 text-neutral-900 transition-transform duration-500 group-hover:-rotate-6 dark:text-neutral-100 dark:[--logo-fg:#1f1c19]" />
+              <span className="hidden font-display text-[1.35rem] leading-none tracking-tight whitespace-nowrap min-[420px]:inline">
+                Hunt HQ
+              </span>
             </Link>
-            <Link href="/" className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">
-              Jobs
-            </Link>
-            <Link
-              href="/apply"
-              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            >
-              Apply
-            </Link>
-            <Link
-              href="/sources"
-              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            >
-              Searches
-            </Link>
-            <div className="ml-auto">
-              <Suspense>
-                <UserMenu />
-              </Suspense>
-            </div>
-          </nav>
+            <Suspense>
+              <UserMenu />
+            </Suspense>
+          </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+        <footer className="mx-auto w-full max-w-5xl px-4 pb-8 text-xs text-neutral-400">
+          Fresh jobs every morning at 8:45.
+        </footer>
       </body>
     </html>
   );

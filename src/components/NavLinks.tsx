@@ -1,0 +1,50 @@
+"use client";
+
+import { Briefcase, Compass, Send } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [
+  { href: "/", label: "Jobs", icon: Briefcase, match: (p: string) => p === "/" || p.startsWith("/jobs") },
+  { href: "/apply", label: "Apply", icon: Send, match: (p: string) => p.startsWith("/apply") },
+  { href: "/sources", label: "Searches", icon: Compass, match: (p: string) => p.startsWith("/sources") },
+];
+
+/** Top-level sections, with a pill that slides to the current one. */
+export function NavLinks() {
+  const path = usePathname();
+  return (
+    <LayoutGroup>
+      <div className="flex items-center gap-0.5 rounded-full border border-neutral-200/80 bg-white/70 p-1 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70">
+        {links.map(({ href, label, icon: Icon, match }) => {
+          const active = match(path);
+          return (
+            <Link
+              key={href}
+              href={href}
+              transitionTypes={["nav-tab"]}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors ${
+                active
+                  ? "text-neutral-50 dark:text-neutral-900"
+                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-neutral-900 dark:bg-neutral-100"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <Icon className="relative size-4 shrink-0" strokeWidth={1.8} aria-hidden />
+              <span className="relative hidden sm:inline">{label}</span>
+              <span className="sr-only sm:hidden">{label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </LayoutGroup>
+  );
+}

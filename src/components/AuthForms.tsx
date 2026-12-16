@@ -7,11 +7,10 @@ import { useActionState } from "react";
 import { signIn, signUp } from "@/app/auth-actions";
 import type { ActionResult } from "@/lib/types";
 
-import { inputClass } from "./ui";
+import { buttonClass, inputClass } from "./ui";
 
-const label = "mb-1 block text-sm font-medium";
-const submit =
-  "h-10 w-full rounded-lg bg-emerald-600 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-70";
+const label = "mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300";
+const submit = `${buttonClass.primary} h-11 w-full`;
 
 function ErrorText({ state }: { state: ActionResult | null }) {
   if (!state || state.ok) return null;
@@ -54,7 +53,7 @@ export function SignInForm() {
       </button>
       <p className="text-center text-sm text-neutral-500">
         New to Hunt HQ?{" "}
-        <Link href="/signup" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+        <Link href="/signup" className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 dark:text-neutral-100">
           Create an account
         </Link>
       </p>
@@ -127,7 +126,7 @@ export function SignUpForm() {
       </button>
       <p className="text-center text-sm text-neutral-500">
         Already have an account?{" "}
-        <Link href="/signin" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+        <Link href="/signin" className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 dark:text-neutral-100">
           Sign in
         </Link>
       </p>

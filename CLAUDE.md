@@ -20,6 +20,15 @@ Next.js app for Hunt HQ, written in TypeScript. The backend is a separate repo: 
 - Apply (`src/app/apply/`): the review form (`ApplicationForm.tsx`) uses controlled inputs and submits through `onSubmit` + `startTransition(formAction)` instead of `action=`, so React doesn't reset the selects. It re-syncs from the server when `app.updated_at` changes (Next.js keeps visited pages alive and refreshes them in the background). Only changed answers are sent, so untouched ones keep their source (profile, Claude).
 - Tailwind CSS v4; shared bits in `src/components/ui.tsx`.
 
+## Design system
+
+- Neutral, warm palette: `globals.css` redefines Tailwind's scales in `@theme` (neutral = warm stone, emerald = sage, sky = dusty blue, amber = clay, red = brick), so the usual class names give the muted colors. Headings use Instrument Serif (`font-display`, and every `h1`).
+- Buttons: use `buttonClass.primary | secondary | ghost | danger` from `ui.tsx` (ink pills). Inputs: `inputClass`, `textareaClass`.
+- Page layout: wrap pages in `<PageTransition>` and start with `<PageHero eyebrow title illustration actions>`; use `<Reveal fallback>` instead of `<Suspense>` for data blocks (slides the content in), `SectionTitle`, `EmptyState`, `Card` (`interactive` for hover lift), `Badge` (`dot`, `pulse`).
+- Illustrations: inline SVGs in `src/components/illustrations.tsx`, colored through the `--ill-*` CSS variables (with dark-mode values). Put CSS animation classes (`ill-float`, `ill-spin`, ...) on an inner `<g>`, never on an element with a `transform` attribute: the animation replaces the attribute.
+- Motion: CSS entrance classes `anim-rise | anim-fade | anim-pop`, staggered with the `--i` CSS variable; `motion/react` for the sliding nav/segment pills (`layoutId`) and `CountUp`; React `<ViewTransition>` for page transitions (links set `transitionTypes`: `nav-forward`, `nav-back`, `nav-tab`) and shared-title morphs (`name="job-title-<id>"`, `share="morph"`). Everything turns off under `prefers-reduced-motion`.
+- Company logos go through `LogoImage`, which falls back to an initial when the image fails.
+
 ## Checks
 
 - `npx next typegen && npx tsc --noEmit`, `npm run lint`, `npm run build`

@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { addSearchQuery, addWorkdayCompany } from "@/app/actions";
 import type { ActionResult } from "@/lib/types";
 
-import { inputClass } from "./ui";
+import { buttonClass, inputClass } from "./ui";
 
 function Result({ state }: { state: ActionResult | null }) {
   if (!state) return null;
@@ -28,9 +28,8 @@ function submitted(state: ActionResult | null): Record<string, string> {
   return state && !state.ok ? (state.fields ?? {}) : {};
 }
 
-const label = "block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1";
-const submit =
-  "h-10 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200";
+const label = "mb-1.5 block text-xs font-medium text-neutral-600 dark:text-neutral-400";
+const submit = buttonClass.primary;
 
 export function SearchQueryForm() {
   const [state, action, pending] = useActionState(addSearchQuery, null);
@@ -77,7 +76,7 @@ export function SearchQueryForm() {
           <input id="num_pages" name="num_pages" type="number" min={1} max={20} defaultValue={f.num_pages ?? 1} className={inputClass} />
         </div>
         <label className="flex items-end gap-2 pb-2.5 text-sm">
-          <input type="checkbox" name="remote_only" defaultChecked={f.remote_only === "on"} className="size-4 accent-emerald-600" />
+          <input type="checkbox" name="remote_only" defaultChecked={f.remote_only === "on"} className="size-4" />
           Remote only
         </label>
       </div>

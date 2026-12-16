@@ -1,16 +1,22 @@
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
 import { getProfile } from "@/lib/api";
 import { getSessionToken } from "@/lib/session";
 
-/** Header links for the signed-in user. Reads the session, so render inside <Suspense>. */
+import { NavLinks } from "./NavLinks";
+import { buttonClass } from "./ui";
+
+/** Header navigation for the signed-in user. Reads the session, so render inside <Suspense>. */
 export async function UserMenu() {
   if (!(await getSessionToken())) {
     return (
-      <Link href="/signin" className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-        Sign in
-      </Link>
+      <div className="ml-auto">
+        <Link href="/signin" className={buttonClass.secondary}>
+          Sign in
+        </Link>
+      </div>
     );
   }
   let name = "Profile";
@@ -21,21 +27,28 @@ export async function UserMenu() {
     // Fall back to a generic label; the page itself shows any error.
   }
   return (
-    <div className="flex items-center gap-1 sm:gap-3">
-      <Link
-        href="/profile"
-        className="max-w-[5rem] truncate text-sm sm:max-w-[9rem] text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-      >
-        {name}
-      </Link>
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="rounded-md px-2 py-1 text-sm text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+    <>
+      <nav aria-label="Main" className="mx-auto">
+        <NavLinks />
+      </nav>
+      <div className="flex items-center gap-1">
+        <Link
+          href="/profile"
+          transitionTypes={["nav-tab"]}
+          className="press flex items-center gap-2 rounded-full py-1 pr-1 pl-1 text-sm text-neutral-700 hover:bg-neutral-900/5 sm:pr-3 dark:text-neutral-300 dark:hover:bg-white/5"
         >
-          Sign out
-        </button>
-      </form>
-    </div>
+          <span className="grid size-8 place-items-center rounded-full bg-amber-100 font-display text-base text-amber-900 ring-2 ring-white dark:bg-amber-900 dark:text-amber-100 dark:ring-neutral-900">
+            {(name.trim()[0] ?? "?").toUpperCase()}
+          </span>
+          <span className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
+        </Link>
+        <form action={signOut}>
+          <button type="submit" className={`${buttonClass.ghost} size-9 px-0`} title="Sign out">
+            <LogOut className="size-4" strokeWidth={1.8} aria-hidden />
+            <span className="sr-only">Sign out</span>
+          </button>
+        </form>
+      </div>
+    </>
   );
 }

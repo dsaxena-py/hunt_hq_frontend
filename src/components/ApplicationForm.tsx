@@ -1,11 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { Check, FileText, Paperclip, Send, Sparkles, UserRound } from "lucide-react";
+import { startTransition, useActionState, useState, type CSSProperties } from "react";
 
 import { saveApplication } from "@/app/apply/actions";
 import type { ActionResult, Answer, Application } from "@/lib/types";
 
-import { Badge, Card, inputClass, textareaClass } from "./ui";
+import { Badge, Card, SectionTitle, buttonClass, inputClass, textareaClass } from "./ui";
 
 const sourceLabel: Record<Answer["source"], string> = {
   profile: "From profile",
@@ -99,7 +100,10 @@ export function ApplicationForm({ app }: { app: Application }) {
   const renderQuestion = (q: Answer) => {
     const err = fieldErrors[q.id];
     return (
-      <div key={q.id} className="space-y-1">
+      <div
+        key={q.id}
+        className={`space-y-1.5 rounded-xl transition-colors ${q.needs_review ? "-mx-3 bg-amber-50/70 px-3 py-3 dark:bg-amber-950/30" : ""}`}
+      >
         <input type="hidden" name="$q" value={q.id} />
         <input type="hidden" name={`$orig:${q.id}`} value={q.value} />
         <div className="flex flex-wrap items-center gap-2">
@@ -107,8 +111,27 @@ export function ApplicationForm({ app }: { app: Application }) {
             {q.label}
             {q.required && <span className="text-red-600"> *</span>}
           </label>
-          {q.source && <Badge tone={q.source === "ai" ? "blue" : "neutral"}>{sourceLabel[q.source]}</Badge>}
-          {q.needs_review && <Badge tone="amber">Needs you</Badge>}
+          {q.source && (
+            <Badge
+              tone={q.source === "ai" ? "blue" : q.source === "user" ? "green" : "neutral"}
+              icon={
+                q.source === "ai" ? (
+                  <Sparkles className="size-3" strokeWidth={2} aria-hidden />
+                ) : q.source === "user" ? (
+                  <Check className="size-3" strokeWidth={2.4} aria-hidden />
+                ) : (
+                  <UserRound className="size-3" strokeWidth={2} aria-hidden />
+                )
+              }
+            >
+              {sourceLabel[q.source]}
+            </Badge>
+          )}
+          {q.needs_review && (
+            <Badge tone="amber" pulse>
+              Needs you
+            </Badge>
+          )}
         </div>
         <QuestionInput
           q={q}
@@ -139,13 +162,23 @@ export function ApplicationForm({ app }: { app: Application }) {
     >
       <fieldset disabled={!editable || pending} className="space-y-6">
         {files.length > 0 && (
-          <Card className="space-y-2">
-            <h2 className="font-semibold">Attachments</h2>
-            <ul className="space-y-1 text-sm">
+          <Card className="anim-rise space-y-3" style={{ "--i": 1 } as CSSProperties}>
+            <SectionTitle>Attachments</SectionTitle>
+            <ul className="grid gap-2 text-sm sm:grid-cols-2">
               {files.map((q) => (
-                <li key={q.id} className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{q.label}</span>
-                  <span className="text-neutral-500">{q.value || (q.required ? "missing" : "none")}</span>
+                <li
+                  key={q.id}
+                  className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50/60 px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-950/40"
+                >
+                  <span className="grid size-8 place-items-center rounded-lg bg-white shadow-sm dark:bg-neutral-800">
+                    <Paperclip className="size-4 text-neutral-500" strokeWidth={1.8} aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-medium">{q.label}</span>
+                    <span className="block truncate text-xs text-neutral-500">
+                      {q.value || (q.required ? "missing" : "none")}
+                    </span>
+                  </span>
                   {q.needs_review && q.note && <span className="text-xs text-amber-700">{q.note}</span>}
                 </li>
               ))}
@@ -153,15 +186,19 @@ export function ApplicationForm({ app }: { app: Application }) {
           </Card>
         )}
 
-        <Card className="space-y-2">
+        <Card className="anim-rise space-y-3" style={{ "--i": 2 } as CSSProperties}>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold">Cover letter</h2>
-            {app.cover_letter && <Badge tone="blue">Drafted by Claude</Badge>}
+            <SectionTitle>Cover letter</SectionTitle>
+            {app.cover_letter && (
+              <Badge tone="blue" icon={<FileText className="size-3" strokeWidth={2} aria-hidden />}>
+                Drafted by Claude
+              </Badge>
+            )}
           </div>
           <textarea
             name="cover_letter"
             rows={12}
-            className={textareaClass}
+            className={`${textareaClass} font-[450] leading-7`}
             value={coverLetter}
             onChange={(e) => setCoverLetter(e.target.value)}
             placeholder={hasCoverLetterQuestion ? "Write a cover letter, or leave empty to skip it." : "Optional."}
@@ -169,18 +206,15 @@ export function ApplicationForm({ app }: { app: Application }) {
         </Card>
 
         {questions.length > 0 && (
-          <Card className="space-y-4">
-            <h2 className="font-semibold">Questions</h2>
+          <Card className="anim-rise space-y-4" style={{ "--i": 3 } as CSSProperties}>
+            <SectionTitle hint="Filled from your profile, or drafted by Claude. Edit anything.">Questions</SectionTitle>
             {questions.map(renderQuestion)}
           </Card>
         )}
 
         {personal.length > 0 && (
-          <Card className="space-y-4">
-            <div>
-              <h2 className="font-semibold">Voluntary self-identification</h2>
-              <p className="text-sm text-neutral-500">Never filled in for you. Leave blank to skip.</p>
-            </div>
+          <Card className="anim-rise space-y-4" style={{ "--i": 4 } as CSSProperties}>
+            <SectionTitle hint="Never filled in for you. Leave blank to skip.">Voluntary self-identification</SectionTitle>
             {personal.map(renderQuestion)}
           </Card>
         )}
@@ -193,28 +227,23 @@ export function ApplicationForm({ app }: { app: Application }) {
       </fieldset>
 
       {editable && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-neutral-200 bg-white/95 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95">
-          <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3 px-4 py-3">
-            <button
-              type="submit"
-              name="intent"
-              value="approve"
-              disabled={pending}
-              className="inline-flex h-10 items-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
-            >
+        <div className="fixed inset-x-0 bottom-4 z-10 px-4">
+          <div className="anim-rise mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-[26px] border border-neutral-200/80 bg-white/85 p-2 shadow-[0_18px_40px_-18px_rgb(31_28_25/0.45)] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/85" style={{ "--i": 5 } as CSSProperties}>
+            <button type="submit" name="intent" value="approve" disabled={pending} className={buttonClass.primary}>
+              {pending ? (
+                <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+              ) : (
+                <Send className="size-4" strokeWidth={1.8} aria-hidden />
+              )}
               {pending ? "Saving…" : app.status === "approved" ? "Save and re-approve" : "Save and approve"}
             </button>
-            <button
-              type="submit"
-              disabled={pending}
-              className="inline-flex h-10 items-center rounded-lg border border-neutral-300 px-4 text-sm font-medium hover:bg-neutral-50 disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800"
-            >
+            <button type="submit" disabled={pending} className={buttonClass.ghost}>
               Save
             </button>
             {state && (
               <p
                 role={state.ok ? "status" : "alert"}
-                className={`text-sm ${state.ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
+                className={`anim-rise px-2 text-sm ${state.ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
               >
                 {state.ok ? state.message : state.error}
               </p>

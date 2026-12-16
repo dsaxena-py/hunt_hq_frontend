@@ -1,10 +1,24 @@
+import { ChevronRight, FileText, Send, Sparkles, Wand2 } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
+import { ViewTransition, type CSSProperties } from "react";
 
 import { approveAllReady, prepareApplications } from "@/app/apply/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { Badge, Card, ErrorBox, SkeletonList } from "@/components/ui";
+import { CountUp } from "@/components/CountUp";
+import { DoneIllustration, PlaneIllustration, PreparingIllustration } from "@/components/illustrations";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  ErrorBox,
+  Monogram,
+  PageHero,
+  PageTransition,
+  Reveal,
+  SectionTitle,
+  SkeletonList,
+} from "@/components/ui";
 import { apiErrorMessage, listApplications } from "@/lib/api";
 import { atsLabel } from "@/lib/format";
 import type { Application, ApplicationStatus } from "@/lib/types";
@@ -13,18 +27,27 @@ export const metadata = { title: "Apply · Hunt HQ" };
 
 export default function ApplyPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Apply</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Applications for Greenhouse, Lever and Ashby jobs, filled in from your profile and resume. Review what needs
-          you, then approve the rest in one tap.
-        </p>
+    <PageTransition>
+      <div className="space-y-8">
+        <PageHero
+          eyebrow="Apply to all"
+          title={
+            <>
+              Ready when you are, <em className="text-neutral-500">one tap away.</em>
+            </>
+          }
+          illustration={<PlaneIllustration />}
+        >
+          <p>
+            Greenhouse, Lever and Ashby applications, filled in from your profile and resume, with a cover letter
+            drafted by Claude. Review what needs you, then approve the rest.
+          </p>
+        </PageHero>
+        <Reveal fallback={<SkeletonList rows={3} />}>
+          <Applications />
+        </Reveal>
       </div>
-      <Suspense fallback={<SkeletonList rows={3} />}>
-        <Applications />
-      </Suspense>
-    </div>
+    </PageTransition>
   );
 }
 
@@ -53,112 +76,176 @@ async function Applications() {
   const ready = counts.ready ?? 0;
   const byStatus = (s: ApplicationStatus) => applications.filter((a) => a.status === s);
 
+  const busy = preparing || (counts.preparing ?? 0) > 0;
   return (
-    <div className="space-y-6">
-      <AutoRefresh active={preparing || (counts.preparing ?? 0) > 0} />
+    <div className="space-y-8">
+      <AutoRefresh active={busy} />
 
-      <Card className="flex flex-wrap items-center justify-between gap-4">
-        <div className="text-sm">
-          <p className="text-base font-semibold">
-            {ready === 0 ? "Nothing ready to approve" : `${ready} ready to approve`}
-          </p>
-          <p className="text-neutral-500">
-            {preparing
-              ? "Preparing applications…"
-              : can_prepare > 0
-                ? `${can_prepare} auto-apply job${can_prepare === 1 ? "" : "s"} not prepared yet.`
-                : "New auto-apply jobs are prepared after each morning's fetch."}
-          </p>
+      <div className="relative overflow-hidden rounded-3xl bg-neutral-900 p-6 text-neutral-50 shadow-[0_20px_50px_-24px_rgb(31_28_25/0.6)] sm:p-7 dark:bg-neutral-100 dark:text-neutral-900">
+        <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-amber-300/20 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-10 size-56 rounded-full bg-emerald-300/15 blur-2xl" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-5">
+            <div className="font-display text-6xl leading-none tabular-nums">
+              <CountUp value={ready} />
+            </div>
+            <div className="text-sm">
+              <p className="text-base font-medium">{ready === 1 ? "application ready" : "applications ready"}</p>
+              <p className="mt-0.5 flex items-center gap-2 text-neutral-400 dark:text-neutral-500">
+                {busy ? (
+                  <>
+                    <PreparingIllustration className="h-6 w-14 [--ill-ink:currentColor] [--ill-paper:var(--color-amber-200)]" />
+                    Preparing applications…
+                  </>
+                ) : can_prepare > 0 ? (
+                  `${can_prepare} more auto-apply job${can_prepare === 1 ? "" : "s"} waiting to be prepared.`
+                ) : (
+                  "New auto-apply jobs are prepared after each morning’s fetch."
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-start gap-2">
+            {can_prepare > 0 && !busy && (
+              <ActionButton action={prepareApplications.bind(null, undefined)} pendingText="Starting…" variant="secondary">
+                <Wand2 className="size-4" strokeWidth={1.8} aria-hidden />
+                Prepare {can_prepare}
+              </ActionButton>
+            )}
+            {ready > 0 && (
+              <ActionButton
+                action={approveAllReady}
+                variant="secondary"
+                pendingText="Approving…"
+                confirm={`Approve ${ready} application${ready === 1 ? "" : "s"}? Check any you haven't read first.`}
+              >
+                <Send className="size-4" strokeWidth={1.8} aria-hidden />
+                Approve all {ready}
+              </ActionButton>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap items-start gap-2">
-          {can_prepare > 0 && !preparing && (
-            <ActionButton action={prepareApplications.bind(null, undefined)} pendingText="Starting…">
-              Prepare {can_prepare}
-            </ActionButton>
-          )}
-          {ready > 0 && (
-            <ActionButton
-              action={approveAllReady}
-              variant="primary"
-              pendingText="Approving…"
-              confirm={`Approve ${ready} application${ready === 1 ? "" : "s"}? Check any you haven't read first.`}
-            >
-              Approve all {ready}
-            </ActionButton>
-          )}
-        </div>
-      </Card>
+      </div>
 
       {!ai_enabled && (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          Claude isn&apos;t set up on the backend (ANTHROPIC_API_KEY), so there are no cover letters and custom
-          questions are left for you.
+        <p className="anim-rise flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+          <Sparkles className="mt-0.5 size-4 shrink-0" strokeWidth={1.8} aria-hidden />
+          Claude isn&apos;t set up on the backend (ANTHROPIC_API_KEY), so there are no cover letters and custom questions
+          are left for you.
         </p>
       )}
 
       {applications.length === 0 ? (
-        <Card className="text-sm text-neutral-500">
-          No applications yet. Jobs marked <Badge tone="green">Auto</Badge> on the{" "}
-          <Link href="/" className="underline">
+        <EmptyState title="No applications yet">
+          Jobs marked <Badge tone="green">Auto apply</Badge> on the{" "}
+          <Link href="/" transitionTypes={["nav-tab"]} className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-neutral-100">
             Jobs
           </Link>{" "}
-          page can be prepared here.
-        </Card>
+          page are prepared here.
+        </EmptyState>
       ) : (
-        sections.map(({ status, title, hint }) => {
+        <>
+          {ready === 0 && !busy && (counts.needs_review ?? 0) === 0 && (
+            <div className="anim-rise flex flex-col items-center gap-1 text-center">
+              <DoneIllustration className="w-40" />
+              <p className="font-display text-2xl">All caught up</p>
+              <p className="text-sm text-neutral-500">Nothing is waiting on you right now.</p>
+            </div>
+          )}
+          {sections.map(({ status, title, hint }) => {
           const list = byStatus(status);
           if (list.length === 0) return null;
           return (
-            <section key={status} className="space-y-2">
-              <h2 className="text-lg font-semibold">
-                {title} <span className="text-neutral-400">{list.length}</span>
-              </h2>
-              {hint && <p className="text-sm text-neutral-500">{hint}</p>}
-              <ul className="space-y-2">
-                {list.map((a) => (
-                  <ApplicationRow key={a.id} app={a} />
+            <section key={status} className="space-y-3">
+              <SectionTitle count={list.length} hint={hint}>
+                {title}
+              </SectionTitle>
+              <ul className="space-y-2.5">
+                {list.map((a, n) => (
+                  <ApplicationRow key={a.id} app={a} index={n} />
                 ))}
               </ul>
             </section>
           );
-        })
+          })}
+        </>
       )}
     </div>
   );
 }
 
-function ApplicationRow({ app }: { app: Application }) {
+const statusTone: Record<ApplicationStatus, { tone: "neutral" | "green" | "blue" | "amber" | "ink"; label: string }> = {
+  preparing: { tone: "neutral", label: "Preparing" },
+  needs_review: { tone: "amber", label: "Needs you" },
+  ready: { tone: "green", label: "Ready" },
+  approved: { tone: "ink", label: "Approved" },
+  submitted: { tone: "ink", label: "Submitted" },
+  needs_you: { tone: "amber", label: "Finish on site" },
+  failed: { tone: "amber", label: "Couldn’t prepare" },
+};
+
+function ApplicationRow({ app, index }: { app: Application; index: number }) {
   const open = (app.answers ?? []).filter((q) => q.needs_review).length;
+  const total = (app.answers ?? []).filter((q) => q.type !== "file").length;
+  const done = (app.answers ?? []).filter((q) => q.type !== "file" && q.value).length;
   const clickable = app.status !== "preparing";
+  const st = statusTone[app.status];
   const body = (
-    <Card className={clickable ? "transition-colors hover:border-neutral-400 dark:hover:border-neutral-600" : ""}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate font-medium">{app.job?.title ?? `Job ${app.job_id}`}</p>
+    <Card interactive={clickable} className="group">
+      <div className="flex items-center gap-4">
+        <Monogram name={app.job?.company ?? "?"} logo={app.job?.company_logo} />
+        <div className="min-w-0 flex-1">
+          <ViewTransition name={`app-title-${app.id}`} share="morph" default="none">
+            <p className="truncate font-semibold text-neutral-900 dark:text-neutral-50">{app.job?.title ?? `Job ${app.job_id}`}</p>
+          </ViewTransition>
           <p className="truncate text-sm text-neutral-500">
             {app.job?.company}
             {app.job?.location ? ` · ${app.job.location}` : ""}
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge>{atsLabel(app.ats)}</Badge>
-          {open > 0 && app.status === "needs_review" && (
-            <Badge tone="amber">
-              {open} to answer
-            </Badge>
+          {total > 0 && app.status !== "failed" && (
+            <div className="mt-2.5 flex items-center gap-2">
+              <div className="h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-[width] duration-700"
+                  style={{ width: `${Math.round((done / total) * 100)}%` }}
+                />
+              </div>
+              <span className="text-xs text-neutral-500 tabular-nums">
+                {done}/{total} answered
+              </span>
+            </div>
           )}
-          {app.cover_letter && <Badge tone="blue">Cover letter</Badge>}
+          {app.status === "failed" && app.error && (
+            <p className="mt-1.5 text-sm text-red-700 dark:text-red-300">{app.error}</p>
+          )}
         </div>
+        <div className="hidden flex-col items-end gap-1.5 sm:flex">
+          <Badge tone={st.tone} dot pulse={app.status === "preparing"}>
+            {open > 0 && app.status === "needs_review" ? `${open} to answer` : st.label}
+          </Badge>
+          <div className="flex gap-1.5">
+            <Badge>{atsLabel(app.ats)}</Badge>
+            {app.cover_letter && (
+              <Badge tone="blue" icon={<FileText className="size-3" strokeWidth={2} aria-hidden />}>
+                Letter
+              </Badge>
+            )}
+          </div>
+        </div>
+        {clickable && (
+          <ChevronRight
+            className="size-5 shrink-0 text-neutral-300 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-neutral-500"
+            strokeWidth={1.8}
+            aria-hidden
+          />
+        )}
       </div>
-      {app.status === "failed" && app.error && (
-        <p className="mt-2 text-sm text-red-600 dark:text-red-400">{app.error}</p>
-      )}
     </Card>
   );
   return (
-    <li>
+    <li className="anim-rise" style={{ "--i": Math.min(index, 8) } as CSSProperties}>
       {clickable ? (
-        <Link href={`/apply/${app.id}`} className="block">
+        <Link href={`/apply/${app.id}`} transitionTypes={["nav-forward"]} className="block rounded-2xl">
           {body}
         </Link>
       ) : (
