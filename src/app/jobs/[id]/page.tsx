@@ -1,10 +1,13 @@
 import { ArrowUpRight, CalendarDays, Clock, MapPin, Sparkles } from "lucide-react";
 import { ViewTransition, type CSSProperties } from "react";
 
+import { ApplyOptions } from "@/components/ApplyOptions";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { JobActions } from "@/components/JobCard";
 import { ResumeCoach } from "@/components/ResumeCoach";
 import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList } from "@/components/ui";
-import { ApiError, apiErrorMessage, getJob } from "@/lib/api";
+import { ApiError, apiErrorMessage, getAutoApplyOptions, getJob } from "@/lib/api";
+import type { Job } from "@/lib/types";
 import { atsLabel, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
 
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
@@ -93,11 +96,15 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
               )}
             </div>
             <div className="mt-6">
-              <JobActions job={job} />
+              <JobActions job={job} withApply={false} />
             </div>
           </div>
         </div>
       </section>
+
+      <Reveal fallback={<SkeletonList rows={1} />}>
+        <ApplyPanel job={job} />
+      </Reveal>
 
       <Reveal fallback={<SkeletonList rows={1} />}>
         <ResumeCoach jobId={job.id} />
@@ -156,5 +163,22 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
         </aside>
       </div>
     </div>
+  );
+}
+
+async function ApplyPanel({ job }: { job: Job }) {
+  let options;
+  try {
+    options = await getAutoApplyOptions(job.id);
+  } catch (err) {
+    return <ErrorBox title="Couldn't load the apply options" message={apiErrorMessage(err)} />;
+  }
+  const status = options.application?.status;
+  const moving = status === "preparing" || status === "approved" || status === "submitting";
+  return (
+    <>
+      <AutoRefresh active={moving} />
+      <ApplyOptions job={job} options={options} />
+    </>
   );
 }

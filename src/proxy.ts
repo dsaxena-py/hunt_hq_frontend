@@ -14,7 +14,8 @@ const ONBOARDING_PATHS = ["/welcome", "/profile/resume"];
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
+  // The extension's API checks its own token.
+  if (PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/ext/api/")) return NextResponse.next();
   if (request.cookies.has(SESSION_COOKIE)) {
     if (request.cookies.has(ONBOARDED_COOKIE) || ONBOARDING_PATHS.includes(pathname)) {
       return NextResponse.next();

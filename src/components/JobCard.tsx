@@ -70,10 +70,11 @@ export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
   );
 }
 
-export function JobActions({ job }: { job: Job }) {
+/** `withApply` false leaves out Apply and Mark applied (the job page has its own apply options). */
+export function JobActions({ job, withApply = true }: { job: Job; withApply?: boolean }) {
   return (
     <div className="flex shrink-0 flex-wrap items-start gap-1.5">
-      {job.apply_link && (
+      {withApply && job.apply_link && (
         <a href={job.apply_link} target="_blank" rel="noopener noreferrer" className={buttonClass.primary}>
           Apply
           <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden />
@@ -81,10 +82,12 @@ export function JobActions({ job }: { job: Job }) {
       )}
       {job.status === "new" || job.status === "ready" ? (
         <>
-          <ActionButton action={setJobStatus.bind(null, job.id, "applied")} pendingText="Saving…">
-            <Check className="size-4" strokeWidth={2} aria-hidden />
-            Mark applied
-          </ActionButton>
+          {withApply && (
+            <ActionButton action={setJobStatus.bind(null, job.id, "applied")} pendingText="Saving…">
+              <Check className="size-4" strokeWidth={2} aria-hidden />
+              Mark applied
+            </ActionButton>
+          )}
           <ActionButton action={setJobStatus.bind(null, job.id, "skipped")} variant="ghost" pendingText="Skipping…">
             <X className="size-4" strokeWidth={2} aria-hidden />
             Skip

@@ -1,4 +1,4 @@
-import { LogOut } from "lucide-react";
+import { LogOut, Puzzle } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
@@ -32,6 +32,15 @@ export async function UserMenu() {
         <NavLinks />
       </nav>
       <div className="flex items-center gap-1">
+        <Link
+          href="/extension"
+          transitionTypes={["nav-tab"]}
+          className={`${buttonClass.ghost} size-9 px-0`}
+          title="Browser extension"
+        >
+          <Puzzle className="size-4" strokeWidth={1.8} aria-hidden />
+          <span className="sr-only">Browser extension</span>
+        </Link>
         <Link
           href="/profile"
           transitionTypes={["nav-tab"]}

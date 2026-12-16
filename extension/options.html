@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hunt HQ Auto Apply settings</title><link rel="stylesheet" href="ui.css"><style>body{max-width:520px;margin:40px auto;padding:0 20px}</style></head>
+<body>
+  <div class="top"><img class="logo" src="icons/48.png" alt=""><h1>Hunt HQ Auto Apply</h1></div>
+  <form id="f">
+    <label for="appUrl">Hunt HQ address</label>
+    <input id="appUrl" type="url" required placeholder="http://localhost:3000">
+    <p class="muted">Where you open Hunt HQ. After changing it, connect again from Hunt HQ’s Extension page.</p>
+    <label class="check"><input id="autoSubmit" type="checkbox"> Submit by itself when every question is answered</label>
+    <label for="submitDelay">Seconds to review before it submits</label>
+    <input id="submitDelay" type="number" min="3" max="120">
+    <div class="row"><button class="btn primary">Save</button><span class="muted" id="msg" role="status"></span></div>
+  </form>
+  <div class="box">
+    <div id="conn" class="muted"></div>
+    <div class="row"><button class="btn" id="disconnect" type="button">Disconnect</button></div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

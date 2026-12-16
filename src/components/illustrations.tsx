@@ -139,6 +139,48 @@ export function PlaneIllustration(props: Props) {
   );
 }
 
+/** A browser window with a form filling itself in, and a puzzle piece: the extension. */
+export function ExtensionIllustration(props: Props) {
+  return (
+    <Svg viewBox="0 0 360 240" {...props}>
+      <ellipse cx="180" cy="142" rx="160" ry="88" fill={sand} opacity="0.55" />
+      <g transform="translate(64 44)">
+        <rect x="0" y="0" width="200" height="146" rx="12" fill={paper} {...line} />
+        <path d="M0 26h200" {...line} />
+        <circle cx="14" cy="13" r="3.5" fill={clay} />
+        <circle cx="26" cy="13" r="3.5" fill={sand} />
+        <circle cx="38" cy="13" r="3.5" fill={sage} />
+        <rect x="56" y="7" width="120" height="12" rx="6" fill={stone} opacity="0.5" />
+        <path d="M18 44h50" {...line} strokeWidth={1.8} />
+        <rect x="18" y="52" width="164" height="16" rx="5" fill={paper} {...line} strokeWidth={1.6} />
+        <path className="ill-draw" style={len(80, 0)} d="M26 60h80" stroke={sageDeep} strokeWidth={3} strokeLinecap="round" />
+        <path d="M18 80h40" {...line} strokeWidth={1.8} />
+        <rect x="18" y="88" width="164" height="16" rx="5" fill={paper} {...line} strokeWidth={1.6} />
+        <path className="ill-draw" style={len(60, 1)} d="M26 96h60" stroke={sageDeep} strokeWidth={3} strokeLinecap="round" />
+        <rect x="18" y="116" width="70" height="20" rx="10" fill={ink} />
+        <path d="M34 126h38" stroke={paper} strokeWidth={2.4} strokeLinecap="round" />
+      </g>
+      <g transform="translate(236 118)">
+        <g className="ill-bob">
+          <path
+            d="M10 18h16c0-9 4-14 11-14s11 5 11 14h16v18c-9 0-14 4-14 11s5 11 14 11v18H10V60c9 0 14-4 14-11S19 38 10 38Z"
+            fill={clay}
+            {...line}
+          />
+        </g>
+      </g>
+      <g transform="translate(206 150)">
+        <g className="ill-float" style={i(1)}>
+          <path d="M0 0 L0 30 L8 22 L14 34 L19 31 L13 20 L24 20 Z" fill={paper} {...line} strokeWidth={1.8} />
+        </g>
+      </g>
+      <Sparkle x={300} y={92} k={0} />
+      <Sparkle x={44} y={86} s={0.8} k={1} fill={sageDeep} />
+      <Sparkle x={278} y={42} s={0.6} k={2} />
+    </Svg>
+  );
+}
+
 /** A magnifier scanning a map with pins: searches. */
 export function SearchIllustration(props: Props) {
   return (

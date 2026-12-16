@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import * as api from "@/lib/api";
-import type { ActionResult } from "@/lib/types";
+import type { ActionResult, ResumeChoice } from "@/lib/types";
 
 function fail(err: unknown): ActionResult {
   return { ok: false, error: api.apiErrorMessage(err) };
@@ -26,16 +26,20 @@ export async function prepareApplications(jobIds?: number[]): Promise<ActionResu
   return { ok: true, message: `Preparing ${res.queued} application${res.queued === 1 ? "" : "s"}…` };
 }
 
-/** The one tap: approves every application that is ready. */
-export async function approveAllReady(): Promise<ActionResult> {
+/**
+ * The one tap: approves every ready application for the extension to send.
+ * With "tailored", jobs that have a tailored resume use it.
+ */
+export async function approveAllReady(resume: ResumeChoice = "uploaded"): Promise<ActionResult> {
+  if (resume !== "uploaded" && resume !== "tailored") return { ok: false, error: "Invalid request" };
   let res;
   try {
-    res = await api.approveApplications({ all_ready: true });
+    res = await api.approveApplications({ all_ready: true, resume });
   } catch (err) {
     return fail(err);
   }
   refresh();
-  return { ok: true, message: `Approved ${res.approved}.` };
+  return { ok: true, message: `Queued ${res.approved} for the extension.` };
 }
 
 export async function discardApplication(id: number): Promise<ActionResult> {

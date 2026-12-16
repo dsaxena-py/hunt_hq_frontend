@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 
 import { ProfileIllustration } from "@/components/illustrations";
+import { ProfileCompletion } from "@/components/ProfileCompletion";
 import { ProfileForm, ResumeSection } from "@/components/ProfileForm";
 import { ErrorBox, PageHero, PageTransition, Reveal, SkeletonList } from "@/components/ui";
 import { apiErrorMessage, getProfile } from "@/lib/api";
@@ -41,8 +42,9 @@ async function ProfileView({ searchParams }: { searchParams: PageProps<"/profile
           </p>
         </div>
       )}
+      <ProfileCompletion completion={data.completion} />
       <ResumeSection resume={data.resume} />
-      <ProfileForm email={data.email} profile={data.profile} />
+      <ProfileForm email={data.email} profile={data.profile} completion={data.completion} />
     </div>
   );
 }

@@ -4,7 +4,14 @@ import { refresh } from "next/cache";
 
 import * as api from "@/lib/api";
 import { setOnboarded } from "@/lib/session";
-import type { ActionResult, Profile, RemotePreference, WorkAuthorization } from "@/lib/types";
+import type {
+  ActionResult,
+  EducationLevel,
+  Profile,
+  RemotePreference,
+  StartAvailability,
+  WorkAuthorization,
+} from "@/lib/types";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
@@ -40,15 +47,28 @@ export async function saveProfile(_prev: ActionResult | null, fd: FormData): Pro
   const years = int(fd, "years_experience");
   const salary = int(fd, "min_salary");
   if (Number.isNaN(years)) return { ok: false, error: "Years of experience must be a number", fields: fieldsOf(fd) };
-  if (Number.isNaN(salary)) return { ok: false, error: "Minimum salary must be a number", fields: fieldsOf(fd) };
+  if (Number.isNaN(salary)) return { ok: false, error: "Expected salary must be a number", fields: fieldsOf(fd) };
 
   const profile: Profile = {
     first_name: str(fd, "first_name"),
     last_name: str(fd, "last_name"),
+    preferred_name: str(fd, "preferred_name"),
+    pronouns: str(fd, "pronouns"),
     phone: str(fd, "phone"),
+    address_line1: str(fd, "address_line1"),
+    address_line2: str(fd, "address_line2"),
     city: str(fd, "city"),
     state: str(fd, "state"),
+    postal_code: str(fd, "postal_code"),
     country: str(fd, "country"),
+    date_of_birth: str(fd, "date_of_birth"),
+    citizenship: str(fd, "citizenship"),
+    education_level: str(fd, "education_level") as EducationLevel,
+    start_availability: str(fd, "start_availability") as StartAvailability,
+    gender: str(fd, "gender"),
+    ethnicity: str(fd, "ethnicity"),
+    veteran: str(fd, "veteran"),
+    disability: str(fd, "disability"),
     linkedin_url: str(fd, "linkedin_url"),
     github_url: str(fd, "github_url"),
     portfolio_url: str(fd, "portfolio_url"),

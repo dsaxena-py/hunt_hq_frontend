@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import { getSessionToken } from "./session";
 import type {
+  AutoApplyOptions,
+  ResumeChoice,
   Application,
   ApplicationsResponse,
   FetchRun,
@@ -192,9 +194,16 @@ export const updateApplication = (
   id: number,
   body: { answers?: { id: string; value: string }[]; cover_letter?: string },
 ) => request<Application>(`/applications/${id}`, { method: "PATCH", body: JSON.stringify(body) });
-export const approveApplications = (body: { ids?: number[]; all_ready?: boolean }) =>
+export const approveApplications = (body: { ids?: number[]; all_ready?: boolean; resume?: ResumeChoice }) =>
   request<{ approved: number; skipped: number }>("/applications/approve", {
     method: "POST",
     body: JSON.stringify(body),
   });
 export const deleteApplication = (id: number) => request<void>(`/applications/${id}`, { method: "DELETE" });
+
+export const getExtensionStatus = () => request<{ connected: boolean; last_used_at: string | null }>("/extension");
+export const connectExtension = () => request<{ token: string }>("/extension/token", { method: "POST" });
+export const disconnectExtension = () => request<void>("/extension/token", { method: "DELETE" });
+export const getAutoApplyOptions = (jobId: number) => request<AutoApplyOptions>(`/jobs/${jobId}/auto-apply`);
+export const autoApply = (jobId: number, resume: ResumeChoice) =>
+  request<Application>(`/jobs/${jobId}/auto-apply`, { method: "POST", body: JSON.stringify({ resume }) });

@@ -90,7 +90,7 @@ export function ApplicationForm({ app }: { app: Application }) {
     null,
   );
   const fieldErrors = state && !state.ok ? (state.fields ?? {}) : {};
-  const editable = !["preparing", "submitted", "failed"].includes(app.status);
+  const editable = !["preparing", "submitting", "submitted", "failed"].includes(app.status);
   const hasCoverLetterQuestion = answers.some((q) => q.type === "file" && /cover/i.test(q.id + q.label));
 
   const files = answers.filter((q) => q.type === "file");
@@ -235,7 +235,7 @@ export function ApplicationForm({ app }: { app: Application }) {
               ) : (
                 <Send className="size-4" strokeWidth={1.8} aria-hidden />
               )}
-              {pending ? "Saving…" : app.status === "approved" ? "Save and re-approve" : "Save and approve"}
+              {pending ? "Saving…" : app.status === "approved" ? "Save and re-queue" : "Save and approve"}
             </button>
             <button type="submit" disabled={pending} className={buttonClass.ghost}>
               Save

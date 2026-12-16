@@ -89,13 +89,31 @@ export interface User {
 export type WorkAuthorization = "" | "citizen" | "permanent" | "visa" | "student" | "needs_permit";
 export type RemotePreference = "" | "any" | "remote" | "hybrid" | "onsite";
 
+export type EducationLevel = "" | "high_school" | "associate" | "bachelor" | "master" | "doctorate" | "other";
+export type StartAvailability = "" | "immediately" | "2_weeks" | "1_month" | "2_months" | "3_months";
+
 export interface Profile {
   first_name: string;
   last_name: string;
+  preferred_name: string;
+  pronouns: string;
   phone: string;
+  address_line1: string;
+  address_line2: string;
   city: string;
   state: string;
+  postal_code: string;
   country: string;
+  /** YYYY-MM-DD */
+  date_of_birth: string;
+  citizenship: string;
+  education_level: EducationLevel;
+  start_availability: StartAvailability;
+  /** Voluntary self-identification; "decline" is always allowed. */
+  gender: string;
+  ethnicity: string;
+  veteran: string;
+  disability: string;
   linkedin_url: string;
   github_url: string;
   portfolio_url: string;
@@ -172,6 +190,35 @@ export interface ProfileResponse {
   resume: Resume | null;
   /** Claude is configured: resumes are read and can be tailored. */
   ai_enabled: boolean;
+  completion: Completion;
+}
+
+export interface MissingField {
+  /** Profile field name, or "resume". */
+  field: string;
+  label: string;
+  section: "resume" | "contact" | "personal" | "links" | "experience" | "work" | "self_id";
+}
+
+/** How much of what auto apply needs is in the profile. */
+export interface Completion {
+  percent: number;
+  done: number;
+  total: number;
+  missing: MissingField[];
+}
+
+export type ResumeChoice = "uploaded" | "tailored";
+
+/** GET /jobs/:id/auto-apply */
+export interface AutoApplyOptions {
+  supported: boolean;
+  ats: string;
+  completion: Completion;
+  extension_connected: boolean;
+  has_tailored: boolean;
+  resume_file_name: string;
+  application: Application | null;
 }
 
 export interface MissingSkill {
@@ -253,6 +300,7 @@ export type ApplicationStatus =
   | "needs_review"
   | "ready"
   | "approved"
+  | "submitting"
   | "submitted"
   | "needs_you"
   | "failed";
@@ -303,6 +351,10 @@ export interface Application {
   prepared_at: string | null;
   approved_at: string | null;
   submitted_at: string | null;
+  resume_choice: ResumeChoice;
+  auto_submit: boolean;
+  /** What the extension needs from the user, when status is needs_you. */
+  submit_note?: string;
 }
 
 export interface ApplicationsResponse {

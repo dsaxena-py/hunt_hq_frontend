@@ -1,9 +1,10 @@
-import { ChevronRight, FileText, Send, Sparkles, Wand2 } from "lucide-react";
+import { ChevronRight, FileText, Sparkles, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
-import { approveAllReady, prepareApplications } from "@/app/apply/actions";
+import { prepareApplications } from "@/app/apply/actions";
 import { ActionButton } from "@/components/ActionButton";
+import { ApproveAll } from "@/components/ApproveAll";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { CountUp } from "@/components/CountUp";
 import { DoneIllustration, PlaneIllustration, PreparingIllustration } from "@/components/illustrations";
@@ -19,7 +20,7 @@ import {
   SectionTitle,
   SkeletonList,
 } from "@/components/ui";
-import { apiErrorMessage, listApplications } from "@/lib/api";
+import { apiErrorMessage, getExtensionStatus, getProfile, listApplications } from "@/lib/api";
 import { atsLabel } from "@/lib/format";
 import type { Application, ApplicationStatus } from "@/lib/types";
 
@@ -40,7 +41,7 @@ export default function ApplyPage() {
         >
           <p>
             Greenhouse, Lever and Ashby applications, filled in from your profile and resume, with a cover letter
-            drafted by Claude. Review what needs you, then approve the rest.
+            drafted by Claude. Review what needs you, then the browser extension sends the rest.
           </p>
         </PageHero>
         <Reveal fallback={<SkeletonList rows={3} />}>
@@ -52,23 +53,28 @@ export default function ApplyPage() {
 }
 
 const sections: { status: ApplicationStatus; title: string; hint?: string }[] = [
-  { status: "needs_you", title: "Needs you", hint: "Couldn't be sent automatically. Finish these on the site." },
+  {
+    status: "needs_you",
+    title: "Needs you",
+    hint: "The extension stopped on these. Finish them in the tab it opened, or open the job to try again.",
+  },
   { status: "needs_review", title: "Needs your answers", hint: "Some required questions need you." },
   { status: "ready", title: "Ready to approve" },
   { status: "preparing", title: "Preparing" },
+  { status: "submitting", title: "Sending now", hint: "The extension is filling these in." },
   {
     status: "approved",
-    title: "Approved",
-    hint: "Automatic sending is the next piece being built. Until then, open each one and apply on the site.",
+    title: "Queued for the extension",
+    hint: "The extension opens them one at a time while your browser is open.",
   },
   { status: "failed", title: "Couldn't prepare" },
   { status: "submitted", title: "Submitted" },
 ];
 
 async function Applications() {
-  let data;
+  let data, profile, extension;
   try {
-    data = await listApplications();
+    [data, profile, extension] = await Promise.all([listApplications(), getProfile(), getExtensionStatus()]);
   } catch (err) {
     return <ErrorBox title="Couldn't load applications" message={apiErrorMessage(err)} />;
   }
@@ -77,9 +83,10 @@ async function Applications() {
   const byStatus = (s: ApplicationStatus) => applications.filter((a) => a.status === s);
 
   const busy = preparing || (counts.preparing ?? 0) > 0;
+  const sending = (counts.approved ?? 0) + (counts.submitting ?? 0) > 0;
   return (
     <div className="space-y-8">
-      <AutoRefresh active={busy} />
+      <AutoRefresh active={busy || sending} intervalMs={busy ? 3000 : 8000} />
 
       <div className="relative overflow-hidden rounded-3xl bg-neutral-900 p-6 text-neutral-50 shadow-[0_20px_50px_-24px_rgb(31_28_25/0.6)] sm:p-7 dark:bg-neutral-100 dark:text-neutral-900">
         <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-amber-300/20 blur-2xl" />
@@ -113,15 +120,12 @@ async function Applications() {
               </ActionButton>
             )}
             {ready > 0 && (
-              <ActionButton
-                action={approveAllReady}
-                variant="secondary"
-                pendingText="Approving…"
-                confirm={`Approve ${ready} application${ready === 1 ? "" : "s"}? Check any you haven't read first.`}
-              >
-                <Send className="size-4" strokeWidth={1.8} aria-hidden />
-                Approve all {ready}
-              </ActionButton>
+              <ApproveAll
+                ready={ready}
+                profilePercent={profile.completion.percent}
+                profileDone={profile.completion.missing.length === 0}
+                extensionConnected={extension.connected}
+              />
             )}
           </div>
         </div>
@@ -178,7 +182,8 @@ const statusTone: Record<ApplicationStatus, { tone: "neutral" | "green" | "blue"
   preparing: { tone: "neutral", label: "Preparing" },
   needs_review: { tone: "amber", label: "Needs you" },
   ready: { tone: "green", label: "Ready" },
-  approved: { tone: "ink", label: "Approved" },
+  approved: { tone: "ink", label: "Queued for extension" },
+  submitting: { tone: "blue", label: "Sending…" },
   submitted: { tone: "ink", label: "Submitted" },
   needs_you: { tone: "amber", label: "Finish on site" },
   failed: { tone: "amber", label: "Couldn’t prepare" },

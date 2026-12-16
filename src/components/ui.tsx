@@ -69,11 +69,13 @@ export function ErrorBox({ title = "Something went wrong", message }: { title?: 
 }
 
 export function Card({
+  id,
   children,
   className = "",
   interactive,
   style,
 }: {
+  id?: string;
   children: ReactNode;
   className?: string;
   /** Lift on hover (for clickable cards). */
@@ -82,6 +84,7 @@ export function Card({
 }) {
   return (
     <div
+      id={id}
       style={style}
       className={`rounded-2xl border border-neutral-200/80 bg-white/80 p-5 shadow-[0_1px_2px_rgb(31_28_25/0.04),0_8px_24px_-16px_rgb(31_28_25/0.12)] backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/70 ${interactive ? "lift hover:border-neutral-300 dark:hover:border-neutral-700" : ""} ${className}`}
     >
