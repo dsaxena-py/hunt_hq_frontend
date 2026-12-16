@@ -35,8 +35,9 @@ const submit =
 export function SearchQueryForm() {
   const [state, action, pending] = useActionState(addSearchQuery, null);
   const f = submitted(state);
+  // Re-mount so selects show `f` too (React resets them to their first value).
   return (
-    <form action={action} className="space-y-3">
+    <form key={JSON.stringify(f)} action={action} className="space-y-3">
       <div>
         <label htmlFor="query" className={label}>
           Search (job title and location)

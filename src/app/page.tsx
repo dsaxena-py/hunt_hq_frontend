@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { JobCard } from "@/components/JobCard";
 import { ErrorBox, SkeletonList, inputClass } from "@/components/ui";
-import { listJobs } from "@/lib/api";
+import { apiErrorMessage, listJobs } from "@/lib/api";
 
 const PAGE_SIZE = 30;
 
@@ -68,7 +68,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
       offset: (page - 1) * PAGE_SIZE,
     });
   } catch (err) {
-    return <ErrorBox title="Couldn't load jobs" message={(err as Error).message} />;
+    return <ErrorBox title="Couldn't load jobs" message={apiErrorMessage(err)} />;
   }
   const pages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
 

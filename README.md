@@ -4,6 +4,8 @@ Dashboard for Hunt HQ, built with Next.js 16 (App Router, Cache Components), Typ
 
 ## Pages
 
+- **Sign up / Sign in** (`/signup`, `/signin`): email and password accounts. Each user sees only their own jobs and searches.
+- **Profile** (`/profile`): contact details, links, experience, work authorization, what you're looking for, and your resume (PDF or DOCX, up to 5 MB).
 - **Jobs** (`/`): jobs fetched each morning. Filter by New, Applied, Skipped or All, and by **Auto apply** (Greenhouse, Lever or Ashby on the employer's own board) or **Apply yourself**. Open the application, mark it applied, or skip it.
 - **Job details** (`/jobs/:id`): description, highlights, salary and every place the job is listed.
 - **Searches** (`/sources`): manage JSearch searches and Workday companies, fetch now, and see recent fetches and their errors.
@@ -15,19 +17,17 @@ Dashboard for Hunt HQ, built with Next.js 16 (App Router, Cache Components), Typ
    ```bash
    cp .env.example .env.local
    ```
-   Set `HUNT_API_URL` to the backend (e.g. `http://localhost:8080`) and `HUNT_API_TOKEN` to the backend's `API_TOKEN`.
+   Set `HUNT_API_URL` to the backend (e.g. `http://localhost:8080`).
 3. Run it:
    ```bash
    npm install
    npm run dev
    ```
-   Open http://localhost:3000.
+   Open http://localhost:3000 and create an account. The first account takes over any jobs and searches created before accounts existed.
 
 ## How it talks to the backend
 
-All backend calls happen on the server (`src/lib/api.ts`, marked `server-only`), and changes go through Server Actions (`src/app/actions.ts`). The API token never reaches the browser.
-
-Set `DASHBOARD_PASSWORD` to protect the whole dashboard with a browser password prompt (`src/proxy.ts`). Do this before putting it online: anyone who can open the dashboard can use the backend through it.
+All backend calls happen on the server (`src/lib/api.ts`, marked `server-only`), and changes go through Server Actions. Signing in stores the backend's session token in an httpOnly cookie (`hunt_session`), so browser scripts can't read it. `src/proxy.ts` sends visitors without a session cookie to `/signin`; the backend validates the session on every request, and an expired session also lands on `/signin`.
 
 ## Scripts
 

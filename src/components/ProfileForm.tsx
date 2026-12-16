@@ -1,0 +1,278 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { removeResume, saveProfile, uploadResume } from "@/app/profile/actions";
+import type { ActionResult, Profile, Resume } from "@/lib/types";
+
+import { ActionButton } from "./ActionButton";
+import { Card, inputClass } from "./ui";
+
+const label = "mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400";
+
+function Message({ state }: { state: ActionResult | null }) {
+  if (!state) return null;
+  return state.ok ? (
+    <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+      {state.message}
+    </p>
+  ) : (
+    <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+      {state.error}
+    </p>
+  );
+}
+
+const yn = (v: boolean | null) => (v === true ? "yes" : v === false ? "no" : "");
+
+/** Profile values as the form's string fields. */
+function toFields(p: Profile): Record<string, string> {
+  return {
+    first_name: p.first_name,
+    last_name: p.last_name,
+    phone: p.phone,
+    city: p.city,
+    state: p.state,
+    country: p.country,
+    linkedin_url: p.linkedin_url,
+    github_url: p.github_url,
+    portfolio_url: p.portfolio_url,
+    current_title: p.current_title,
+    current_company: p.current_company,
+    years_experience: p.years_experience?.toString() ?? "",
+    work_authorization: p.work_authorization,
+    needs_sponsorship: yn(p.needs_sponsorship),
+    willing_to_relocate: yn(p.willing_to_relocate),
+    target_titles: (p.target_titles ?? []).join(", "),
+    target_locations: (p.target_locations ?? []).join(", "),
+    remote_preference: p.remote_preference,
+    min_salary: p.min_salary?.toString() ?? "",
+    salary_currency: p.salary_currency || "USD",
+  };
+}
+
+function Field({
+  name,
+  label: text,
+  f,
+  hint,
+  ...props
+}: { name: string; label: string; f: Record<string, string>; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div>
+      <label htmlFor={name} className={label}>
+        {text}
+      </label>
+      <input id={name} name={name} defaultValue={f[name]} className={inputClass} {...props} />
+      {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
+    </div>
+  );
+}
+
+function Select({
+  name,
+  label: text,
+  f,
+  options,
+}: {
+  name: string;
+  label: string;
+  f: Record<string, string>;
+  options: [string, string][];
+}) {
+  return (
+    <div>
+      <label htmlFor={name} className={label}>
+        {text}
+      </label>
+      <select id={name} name={name} defaultValue={f[name]} className={inputClass}>
+        {options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+const yesNoOptions: [string, string][] = [
+  ["", "Not set"],
+  ["yes", "Yes"],
+  ["no", "No"],
+];
+
+function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  return (
+    <Card className="space-y-4">
+      <div>
+        <h2 className="font-semibold">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-neutral-500">{description}</p>}
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+export function ProfileForm({ email, profile }: { email: string; profile: Profile }) {
+  const [state, action, pending] = useActionState(saveProfile, null);
+  // After a failed save, show what was submitted; otherwise the saved profile.
+  const f = state && !state.ok && state.fields ? state.fields : toFields(profile);
+
+  // React resets forms after an action, and resets <select>s to the value they
+  // had when first rendered. Re-mounting when the values change keeps every
+  // field, including selects, showing `f`.
+  return (
+    <form key={JSON.stringify(f)} action={action} className="space-y-4">
+      <Section title="Contact" description="Used to fill in the contact section of applications.">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field name="first_name" label="First name" autoComplete="given-name" f={f} />
+          <Field name="last_name" label="Last name" autoComplete="family-name" f={f} />
+          <div>
+            <label htmlFor="email" className={label}>
+              Email
+            </label>
+            <input id="email" value={email} readOnly disabled className={`${inputClass} opacity-70`} />
+          </div>
+          <Field name="phone" label="Phone" type="tel" autoComplete="tel" placeholder="+1 555 010 0100" f={f} />
+          <Field name="city" label="City" autoComplete="address-level2" f={f} />
+          <Field name="state" label="State / region" autoComplete="address-level1" f={f} />
+          <Field name="country" label="Country" autoComplete="country-name" f={f} />
+        </div>
+      </Section>
+
+      <Section title="Links">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field name="linkedin_url" label="LinkedIn" placeholder="linkedin.com/in/you" f={f} />
+          <Field name="github_url" label="GitHub" placeholder="github.com/you" f={f} />
+          <Field name="portfolio_url" label="Portfolio or website" placeholder="you.dev" f={f} />
+        </div>
+      </Section>
+
+      <Section title="Experience">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field name="current_title" label="Current title" f={f} />
+          <Field name="current_company" label="Current company" f={f} />
+          <Field name="years_experience" label="Years of experience" type="number" min={0} max={70} f={f} />
+        </div>
+      </Section>
+
+      <Section
+        title="Work authorization"
+        description="Applications almost always ask these. They're only used when you apply."
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Select
+            name="work_authorization"
+            label="Status in the country you're applying in"
+            f={f}
+            options={[
+              ["", "Not set"],
+              ["citizen", "Citizen"],
+              ["permanent", "Permanent resident / green card"],
+              ["visa", "Work visa (e.g. H-1B)"],
+              ["student", "Student visa with work permit (e.g. F-1 OPT)"],
+              ["needs_permit", "Not yet authorized"],
+            ]}
+          />
+          <Select name="needs_sponsorship" label="Need visa sponsorship now or later?" f={f} options={yesNoOptions} />
+          <Select name="willing_to_relocate" label="Willing to relocate?" f={f} options={yesNoOptions} />
+        </div>
+      </Section>
+
+      <Section title="What you're looking for">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field
+            name="target_titles"
+            label="Job titles"
+            placeholder="Growth Engineer, Full Stack Engineer"
+            hint="Separate with commas."
+            f={f}
+          />
+          <Field
+            name="target_locations"
+            label="Locations"
+            placeholder="New York, Remote"
+            hint="Separate with commas."
+            f={f}
+          />
+          <Select
+            name="remote_preference"
+            label="Work arrangement"
+            f={f}
+            options={[
+              ["", "Not set"],
+              ["any", "Any"],
+              ["remote", "Remote only"],
+              ["hybrid", "Hybrid"],
+              ["onsite", "On-site"],
+            ]}
+          />
+          <div className="grid grid-cols-[1fr_6rem] gap-2">
+            <Field name="min_salary" label="Minimum yearly salary" inputMode="numeric" placeholder="140000" f={f} />
+            <Field name="salary_currency" label="Currency" maxLength={3} f={f} />
+          </div>
+        </div>
+      </Section>
+
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t border-neutral-200 bg-neutral-50/95 px-4 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95">
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-10 rounded-lg bg-emerald-600 px-5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-70"
+        >
+          {pending ? "Saving…" : "Save profile"}
+        </button>
+        <Message state={state} />
+      </div>
+    </form>
+  );
+}
+
+function formatSize(bytes: number) {
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function ResumeSection({ resume }: { resume: Resume | null }) {
+  const [state, action, pending] = useActionState(uploadResume, null);
+  return (
+    <Section title="Resume" description="PDF or DOCX, up to 5 MB. Used when applying.">
+      {resume ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-neutral-50 px-3 py-2 text-sm dark:bg-neutral-800/50">
+          <div className="min-w-0">
+            <a href="/profile/resume" className="block truncate font-medium hover:underline">
+              {resume.file_name}
+            </a>
+            <p className="text-xs text-neutral-500">
+              {formatSize(resume.size)} · uploaded{" "}
+              {new Date(resume.uploaded_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+            </p>
+          </div>
+          <ActionButton action={removeResume} variant="danger" confirm="Remove your resume?" pendingText="Removing…">
+            Remove
+          </ActionButton>
+        </div>
+      ) : (
+        <p className="text-sm text-neutral-500">No resume uploaded yet.</p>
+      )}
+      <form action={action} className="flex flex-wrap items-center gap-3">
+        <input
+          type="file"
+          name="file"
+          required
+          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          aria-label="Resume file"
+          className="text-sm file:mr-3 file:h-9 file:rounded-lg file:border-0 file:bg-neutral-900 file:px-3 file:text-sm file:font-medium file:text-white hover:file:bg-neutral-700 dark:file:bg-white dark:file:text-neutral-900"
+        />
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-9 rounded-lg border border-neutral-300 px-3 text-sm font-medium hover:bg-neutral-50 disabled:cursor-wait disabled:opacity-70 dark:border-neutral-700 dark:hover:bg-neutral-800"
+        >
+          {pending ? "Uploading…" : resume ? "Replace" : "Upload"}
+        </button>
+        <Message state={state} />
+      </form>
+    </Section>
+  );
+}

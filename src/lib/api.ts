@@ -1,10 +1,14 @@
 import "server-only";
 
-import type { FetchRun, Job, SearchQuery, WorkdayCompany } from "./types";
+import { headers as nextHeaders } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { getSessionToken } from "./session";
+import type { FetchRun, Job, Profile, ProfileResponse, Resume, SearchQuery, User, WorkdayCompany } from "./types";
 
 /**
- * Client for the Hunt HQ backend. Runs only on the server so the API token
- * never reaches the browser.
+ * Client for the Hunt HQ backend. Runs only on the server: the session token
+ * lives in an httpOnly cookie and never reaches browser code.
  */
 
 export class ApiError extends Error {
@@ -17,20 +21,42 @@ export class ApiError extends Error {
   }
 }
 
-function config() {
+/** The error's message if it's an ApiError; anything else (including Next.js redirects) is rethrown. */
+export function apiErrorMessage(err: unknown): string {
+  if (err instanceof ApiError) return err.message;
+  throw err;
+}
+
+function baseURL() {
   const base = process.env.HUNT_API_URL;
   if (!base) {
     throw new ApiError("HUNT_API_URL is not set. Add it to .env.local, e.g. HUNT_API_URL=http://localhost:8080", 0);
   }
-  return { base: base.replace(/\/+$/, ""), token: process.env.HUNT_API_TOKEN };
+  return base.replace(/\/+$/, "");
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const { base, token } = config();
+type RequestOptions = RequestInit & {
+  /** Send the signed-in user's session token (default true). */
+  auth?: boolean;
+};
+
+async function request<T>(path: string, { auth = true, ...init }: RequestOptions = {}): Promise<T> {
+  const base = baseURL();
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
-  if (init.body) headers.set("Content-Type", "application/json");
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (typeof init.body === "string") headers.set("Content-Type", "application/json");
+
+  let token: string | undefined;
+  if (auth) {
+    token = await getSessionToken();
+    if (!token) redirect("/signin");
+    headers.set("Authorization", `Bearer ${token}`);
+  } else {
+    // Let the backend rate-limit sign-ins by the visitor's address, not this server's.
+    const h = await nextHeaders();
+    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip");
+    if (ip) headers.set("X-Forwarded-For", ip);
+  }
 
   let res: Response;
   try {
@@ -38,16 +64,50 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     throw new ApiError(`Can't reach the Hunt HQ backend at ${base}. Is it running?`, 0);
   }
+  if (res.status === 401 && auth) {
+    // Session expired or revoked.
+    redirect("/signin?expired=1");
+  }
   if (res.status === 204) return undefined as T;
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401) {
-      throw new ApiError("The backend rejected the API token. Check HUNT_API_TOKEN matches the backend's API_TOKEN.", 401);
-    }
     throw new ApiError(body?.error ?? `Backend returned HTTP ${res.status}`, res.status);
   }
   return body as T;
+}
+
+export interface Session {
+  token: string;
+  expires_at: string;
+  user: User;
+}
+
+export const signUp = (body: { email: string; password: string; first_name: string; last_name: string }) =>
+  request<Session>("/auth/signup", { method: "POST", body: JSON.stringify(body), auth: false });
+export const signIn = (body: { email: string; password: string }) =>
+  request<Session>("/auth/signin", { method: "POST", body: JSON.stringify(body), auth: false });
+export const signOut = () => request<void>("/auth/signout", { method: "POST" });
+export const getMe = () => request<{ user: User }>("/auth/me");
+
+export const getProfile = () => request<ProfileResponse>("/profile");
+export const updateProfile = (body: Profile) =>
+  request<ProfileResponse>("/profile", { method: "PUT", body: JSON.stringify(body) });
+export const uploadResume = (file: File) => {
+  const fd = new FormData();
+  fd.set("file", file);
+  return request<{ resume: Resume }>("/profile/resume", { method: "PUT", body: fd });
+};
+export const deleteResume = () => request<void>("/profile/resume", { method: "DELETE" });
+
+/** Raw response for streaming the resume file to the browser. */
+export async function downloadResume(): Promise<Response> {
+  const token = await getSessionToken();
+  if (!token) redirect("/signin");
+  return fetch(`${baseURL()}/api/v1/profile/resume`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
 }
 
 export interface JobFilters {

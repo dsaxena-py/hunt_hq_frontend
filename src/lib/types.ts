@@ -69,6 +69,52 @@ export interface FetchRun {
   errors?: string;
 }
 
+export interface User {
+  id: number;
+  email: string;
+  created_at: string;
+}
+
+export type WorkAuthorization = "" | "citizen" | "permanent" | "visa" | "student" | "needs_permit";
+export type RemotePreference = "" | "any" | "remote" | "hybrid" | "onsite";
+
+export interface Profile {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  city: string;
+  state: string;
+  country: string;
+  linkedin_url: string;
+  github_url: string;
+  portfolio_url: string;
+  current_title: string;
+  current_company: string;
+  years_experience: number | null;
+  work_authorization: WorkAuthorization;
+  needs_sponsorship: boolean | null;
+  willing_to_relocate: boolean | null;
+  target_titles: string[] | null;
+  target_locations: string[] | null;
+  remote_preference: RemotePreference;
+  min_salary: number | null;
+  salary_currency: string;
+}
+
+export interface Resume {
+  id: number;
+  uploaded_at: string;
+  file_name: string;
+  content_type: string;
+  size: number;
+}
+
+export interface ProfileResponse {
+  email: string;
+  profile: Profile;
+  resume: Resume | null;
+}
+
 /**
  * Result of a server action, shown by forms. On failure, `fields` holds what
  * was submitted so the form can show it again (React clears forms after submit).

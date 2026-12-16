@@ -11,7 +11,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { SearchQueryForm, WorkdayCompanyForm } from "@/components/SourceForms";
 import { Badge, Card, ErrorBox, SkeletonList } from "@/components/ui";
-import { listFetchRuns, listSearchQueries, listWorkdayCompanies } from "@/lib/api";
+import { apiErrorMessage, listFetchRuns, listSearchQueries, listWorkdayCompanies } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata = { title: "Searches · Hunt HQ" };
@@ -74,7 +74,7 @@ async function FetchRuns() {
   try {
     runs = (await listFetchRuns(5)).fetch_runs;
   } catch (err) {
-    return <ErrorBox title="Couldn't load fetch history" message={(err as Error).message} />;
+    return <ErrorBox title="Couldn't load fetch history" message={apiErrorMessage(err)} />;
   }
   const running = runs.some((r) => !r.finished_at);
   if (runs.length === 0) {
@@ -114,7 +114,7 @@ async function SearchQueries() {
   try {
     items = (await listSearchQueries()).search_queries;
   } catch (err) {
-    return <ErrorBox title="Couldn't load searches" message={(err as Error).message} />;
+    return <ErrorBox title="Couldn't load searches" message={apiErrorMessage(err)} />;
   }
   if (items.length === 0) return <p className="text-sm text-neutral-500">No searches yet. Add one below.</p>;
   return (
@@ -160,7 +160,7 @@ async function WorkdayCompanies() {
   try {
     items = (await listWorkdayCompanies()).workday_companies;
   } catch (err) {
-    return <ErrorBox title="Couldn't load Workday companies" message={(err as Error).message} />;
+    return <ErrorBox title="Couldn't load Workday companies" message={apiErrorMessage(err)} />;
   }
   if (items.length === 0) return <p className="text-sm text-neutral-500">No companies yet.</p>;
   return (

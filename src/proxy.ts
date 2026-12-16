@@ -1,35 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+// Must match SESSION_COOKIE in src/lib/session.ts (that module is server-only).
+const SESSION_COOKIE = "hunt_session";
+const PUBLIC_PATHS = ["/signin", "/signup"];
+
 /**
- * Optional password protection for the whole dashboard, including its server
- * actions. Set DASHBOARD_PASSWORD to turn it on; the browser then asks for a
- * username (anything) and that password.
+ * Sends signed-out visitors to /signin. This only checks that a session
+ * cookie exists; the backend validates it on every request.
  */
 export function proxy(request: NextRequest) {
-  const password = process.env.DASHBOARD_PASSWORD;
-  if (!password) return NextResponse.next();
-
-  const header = request.headers.get("authorization") ?? "";
-  if (header.startsWith("Basic ")) {
-    try {
-      const decoded = atob(header.slice(6));
-      const given = decoded.slice(decoded.indexOf(":") + 1);
-      if (safeEqual(given, password)) return NextResponse.next();
-    } catch {
-      // malformed header: fall through to 401
-    }
+  const { pathname, search } = request.nextUrl;
+  if (PUBLIC_PATHS.includes(pathname) || request.cookies.has(SESSION_COOKIE)) {
+    return NextResponse.next();
   }
-  return new NextResponse("Authentication required", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Hunt HQ", charset="UTF-8"' },
-  });
-}
-
-function safeEqual(a: string, b: string) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
+  const url = request.nextUrl.clone();
+  url.pathname = "/signin";
+  url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+  return NextResponse.redirect(url);
 }
 
 export const config = {

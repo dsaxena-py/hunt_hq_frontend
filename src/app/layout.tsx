@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+
+import { UserMenu } from "@/components/UserMenu";
 
 import "./globals.css";
 
@@ -31,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90">
-          <nav className="mx-auto flex h-14 max-w-4xl items-center gap-6 px-4">
+          <nav className="mx-auto flex h-14 max-w-4xl items-center gap-4 px-4 sm:gap-6">
             <Link href="/" className="font-semibold tracking-tight">
               Hunt HQ
             </Link>
@@ -44,6 +47,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
               Searches
             </Link>
+            <div className="ml-auto">
+              <Suspense>
+                <UserMenu />
+              </Suspense>
+            </div>
           </nav>
         </header>
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">{children}</main>

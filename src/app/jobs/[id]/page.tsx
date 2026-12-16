@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { JobActions } from "@/components/JobCard";
 import { Badge, Card, ErrorBox, SkeletonList } from "@/components/ui";
-import { ApiError, getJob } from "@/lib/api";
+import { ApiError, apiErrorMessage, getJob } from "@/lib/api";
 import { atsLabel, formatPosted, formatSalary } from "@/lib/format";
 
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
@@ -29,7 +29,7 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
     job = await getJob(num);
   } catch (err) {
     const notFound = err instanceof ApiError && err.status === 404;
-    return <ErrorBox title={notFound ? "Job not found" : "Couldn't load this job"} message={(err as Error).message} />;
+    return <ErrorBox title={notFound ? "Job not found" : "Couldn't load this job"} message={apiErrorMessage(err)} />;
   }
 
   const salary = formatSalary(job);

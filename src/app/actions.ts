@@ -5,11 +5,13 @@ import { refresh } from "next/cache";
 import * as api from "@/lib/api";
 import type { ActionResult, JobStatus } from "@/lib/types";
 
-// Every request, including these actions, passes the dashboard password
-// check in src/proxy.ts when DASHBOARD_PASSWORD is set.
+// These actions call the backend with the signed-in user's session token
+// (src/lib/api.ts). The backend checks it on every request; without a valid
+// session the user is sent to /signin.
 
+/** Turns a backend error into a form message. Redirects and bugs are rethrown. */
 function fail(err: unknown): ActionResult {
-  return { ok: false, error: err instanceof Error ? err.message : "Something went wrong" };
+  return { ok: false, error: api.apiErrorMessage(err) };
 }
 
 const statuses: JobStatus[] = ["new", "ready", "applied", "skipped"];
