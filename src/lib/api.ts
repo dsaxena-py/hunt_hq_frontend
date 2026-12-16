@@ -4,7 +4,7 @@ import { headers as nextHeaders } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getSessionToken } from "./session";
-import type { FetchRun, Job, Profile, ProfileResponse, Resume, SearchQuery, User, WorkdayCompany } from "./types";
+import type { Application, ApplicationsResponse, FetchRun, Job, Profile, ProfileResponse, Resume, SearchQuery, User, WorkdayCompany } from "./types";
 
 /**
  * Client for the Hunt HQ backend. Runs only on the server: the session token
@@ -15,6 +15,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** Per-field messages, when the backend sends them. */
+    readonly fields?: Record<string, string>,
   ) {
     super(message);
     this.name = "ApiError";
@@ -41,7 +43,6 @@ type RequestOptions = RequestInit & {
 };
 
 async function request<T>(path: string, { auth = true, ...init }: RequestOptions = {}): Promise<T> {
-  const base = baseURL();
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (typeof init.body === "string") headers.set("Content-Type", "application/json");
@@ -57,6 +58,8 @@ async function request<T>(path: string, { auth = true, ...init }: RequestOptions
     const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip");
     if (ip) headers.set("X-Forwarded-For", ip);
   }
+  // Read after cookies/headers so pages calling the API are never prerendered.
+  const base = baseURL();
 
   let res: Response;
   try {
@@ -72,7 +75,7 @@ async function request<T>(path: string, { auth = true, ...init }: RequestOptions
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new ApiError(body?.error ?? `Backend returned HTTP ${res.status}`, res.status);
+    throw new ApiError(body?.error ?? `Backend returned HTTP ${res.status}`, res.status, body?.fields);
   }
   return body as T;
 }
@@ -147,3 +150,21 @@ export const deleteWorkdayCompany = (id: number) => request<void>(`/workday-comp
 
 export const startFetch = () => request<FetchRun>("/fetch-runs", { method: "POST" });
 export const listFetchRuns = (limit = 10) => request<{ fetch_runs: FetchRun[] }>(`/fetch-runs?limit=${limit}`);
+
+export const listApplications = () => request<ApplicationsResponse>("/applications");
+export const getApplication = (id: number) => request<Application>(`/applications/${id}`);
+export const prepareApplications = (jobIds?: number[]) =>
+  request<{ queued: number; message?: string }>("/applications/prepare", {
+    method: "POST",
+    body: JSON.stringify(jobIds?.length ? { job_ids: jobIds } : {}),
+  });
+export const updateApplication = (
+  id: number,
+  body: { answers?: { id: string; value: string }[]; cover_letter?: string },
+) => request<Application>(`/applications/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const approveApplications = (body: { ids?: number[]; all_ready?: boolean }) =>
+  request<{ approved: number; skipped: number }>("/applications/approve", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+export const deleteApplication = (id: number) => request<void>(`/applications/${id}`, { method: "DELETE" });

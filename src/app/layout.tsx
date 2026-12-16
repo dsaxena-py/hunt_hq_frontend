@@ -34,12 +34,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90">
-          <nav className="mx-auto flex h-14 max-w-4xl items-center gap-4 px-4 sm:gap-6">
-            <Link href="/" className="font-semibold tracking-tight">
+          <nav className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 sm:gap-6">
+            <Link href="/" className="shrink-0 font-semibold tracking-tight whitespace-nowrap">
               Hunt HQ
             </Link>
             <Link href="/" className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">
               Jobs
+            </Link>
+            <Link
+              href="/apply"
+              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+            >
+              Apply
             </Link>
             <Link
               href="/sources"

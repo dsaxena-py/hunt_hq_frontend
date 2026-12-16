@@ -16,6 +16,8 @@ Next.js app for Hunt HQ, written in TypeScript. The backend is a separate repo: 
 - Backend calls only from the server: `src/lib/api.ts` (`server-only`). Mutations are Server Actions (`src/app/actions.ts`, `src/app/auth-actions.ts`, `src/app/profile/actions.ts`) that call `refresh()` afterwards.
 - `redirect()` works by throwing. In `catch` blocks use `apiErrorMessage(err)`, which rethrows anything that isn't an `ApiError`, so redirects aren't swallowed.
 - React clears forms after an action, so failed form actions return the submitted `fields` and forms use them as `defaultValue`. Forms with `<select>`s also need `key={JSON.stringify(fields)}`, because React resets selects to their first-render value.
+- `src/lib/api.ts` reads `HUNT_API_URL` only after the cookie/header lookup, so pages that call the backend are never prerendered at build time. Keep it that way.
+- Apply (`src/app/apply/`): the review form (`ApplicationForm.tsx`) uses controlled inputs and submits through `onSubmit` + `startTransition(formAction)` instead of `action=`, so React doesn't reset the selects. It re-syncs from the server when `app.updated_at` changes (Next.js keeps visited pages alive and refreshes them in the background). Only changed answers are sent, so untouched ones keep their source (profile, Claude).
 - Tailwind CSS v4; shared bits in `src/components/ui.tsx`.
 
 ## Checks

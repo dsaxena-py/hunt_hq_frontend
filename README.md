@@ -9,6 +9,7 @@ Dashboard for Hunt HQ, built with Next.js 16 (App Router, Cache Components), Typ
 - **Jobs** (`/`): jobs fetched each morning. Filter by New, Applied, Skipped or All, and by **Auto apply** (Greenhouse, Lever or Ashby on the employer's own board) or **Apply yourself**. Open the application, mark it applied, or skip it.
 - **Job details** (`/jobs/:id`): description, highlights, salary and every place the job is listed.
 - **Searches** (`/sources`): manage JSearch searches and Workday companies, fetch now, and see recent fetches and their errors.
+- **Apply** (`/apply`): applications prepared for auto-apply jobs (Greenhouse, Lever, Ashby). Review answers and cover letters at `/apply/[id]`, then approve everything ready in one tap. Nothing is sent without approval; automatic sending is not built yet.
 
 ## Getting started
 

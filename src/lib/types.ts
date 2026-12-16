@@ -122,3 +122,68 @@ export interface ProfileResponse {
 export type ActionResult =
   | { ok: true; message?: string }
   | { ok: false; error: string; fields?: Record<string, string> };
+
+export type ApplicationStatus =
+  | "preparing"
+  | "needs_review"
+  | "ready"
+  | "approved"
+  | "submitted"
+  | "needs_you"
+  | "failed";
+
+export type AnswerType = "text" | "textarea" | "select" | "multi_select" | "file";
+
+export interface Answer {
+  id: string;
+  label: string;
+  type: AnswerType;
+  required: boolean;
+  options?: string[];
+  /** multi_select values are joined with "\n" */
+  value: string;
+  source: "" | "profile" | "ai" | "user";
+  needs_review: boolean;
+  sensitive?: boolean;
+  note?: string;
+}
+
+export interface Application {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  job_id: number;
+  job?: Pick<
+    Job,
+    | "id"
+    | "title"
+    | "company"
+    | "company_logo"
+    | "location"
+    | "is_remote"
+    | "posted_at"
+    | "apply_link"
+    | "salary_min"
+    | "salary_max"
+    | "salary_period"
+    | "status"
+  >;
+  status: ApplicationStatus;
+  ats: string;
+  apply_link: string;
+  answers: Answer[] | null;
+  cover_letter: string;
+  questions_complete: boolean;
+  error?: string;
+  prepared_at: string | null;
+  approved_at: string | null;
+  submitted_at: string | null;
+}
+
+export interface ApplicationsResponse {
+  applications: Application[];
+  counts: Partial<Record<ApplicationStatus, number>>;
+  preparing: boolean;
+  can_prepare: number;
+  ai_enabled: boolean;
+}

@@ -49,3 +49,6 @@ export function SkeletonList({ rows = 4 }: { rows?: number }) {
 
 export const inputClass =
   "h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-neutral-700 dark:bg-neutral-950";
+
+/** inputClass for multi-line text. */
+export const textareaClass = inputClass.replace("h-10", "min-h-24") + " py-2 leading-relaxed";

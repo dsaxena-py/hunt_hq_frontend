@@ -21,10 +21,10 @@ export async function UserMenu() {
     // Fall back to a generic label; the page itself shows any error.
   }
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-1 sm:gap-3">
       <Link
         href="/profile"
-        className="max-w-[9rem] truncate text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+        className="max-w-[5rem] truncate text-sm sm:max-w-[9rem] text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
       >
         {name}
       </Link>
