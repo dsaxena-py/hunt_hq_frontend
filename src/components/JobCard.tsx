@@ -17,8 +17,8 @@ export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
     .join(" · ");
 
   return (
-    <Card interactive className="anim-rise group relative" style={{ "--i": Math.min(index, 10) } as CSSProperties}>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <Card interactive className="anim-rise group relative @container h-full" style={{ "--i": Math.min(index, 10) } as CSSProperties}>
+      <div className="flex flex-col gap-4 @2xl:flex-row @2xl:items-start @2xl:justify-between">
         <div className="flex min-w-0 gap-4">
           <Monogram name={job.company} logo={job.company_logo} />
           <div className="min-w-0">

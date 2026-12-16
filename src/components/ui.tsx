@@ -169,7 +169,7 @@ export function PageHero({
           )}
         </div>
         {illustration && (
-          <div className="anim-fade -my-4 hidden w-64 shrink-0 sm:block lg:w-80" style={{ "--i": 2 } as CSSProperties}>
+          <div className="anim-fade -my-4 hidden w-64 shrink-0 sm:block lg:w-80 2xl:w-96" style={{ "--i": 2 } as CSSProperties}>
             {illustration}
           </div>
         )}

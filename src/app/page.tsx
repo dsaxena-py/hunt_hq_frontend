@@ -157,7 +157,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
       {data.jobs.length === 0 ? (
         <JobsEmpty status={s.status!} filtered={Boolean(s.q || s.route)} />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 2xl:grid-cols-2">
           {data.jobs.map((job, n) => (
             <li key={job.id}>
               <JobCard job={job} index={n} />

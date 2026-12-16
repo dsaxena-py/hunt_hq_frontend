@@ -54,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           style={{ viewTransitionName: "site-header" }}
           className="sticky top-0 z-20 border-b border-neutral-200/60 bg-neutral-50/75 backdrop-blur-xl dark:border-neutral-800/60 dark:bg-neutral-950/75"
         >
-          <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 2xl:max-w-7xl">
             <Link href="/" transitionTypes={["nav-tab"]} className="group flex shrink-0 items-center gap-2.5">
               <LogoMark className="size-8 text-neutral-900 transition-transform duration-500 group-hover:-rotate-6 dark:text-neutral-100 dark:[--logo-fg:#1f1c19]" />
               <span className="hidden font-display text-[1.35rem] leading-none tracking-tight whitespace-nowrap min-[420px]:inline">
@@ -66,8 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
-        <footer className="mx-auto w-full max-w-5xl px-4 pb-8 text-xs text-neutral-400">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 2xl:max-w-7xl">{children}</main>
+        <footer className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 2xl:max-w-7xl text-xs text-neutral-400">
           Fresh jobs every morning at 8:45.
         </footer>
       </body>
