@@ -1,0 +1,337 @@
+import { LegalPage, List, Term, type LegalSection } from "@/components/LegalPage";
+import { legal } from "@/lib/legal";
+
+export const metadata = { title: "Privacy Policy · Hunt HQ" };
+
+const { product, operator, operatorLocation, contactEmail, minimumAge, graceDays } = legal;
+
+const sections: LegalSection[] = [
+  {
+    id: "summary",
+    title: "The short version",
+    body: (
+      <List>
+        <li>We collect what you give us (your account, profile and resume) and what we need to find jobs and prepare applications for you.</li>
+        <li>Applications go to an employer only when you approve them, and they are sent from your own browser.</li>
+        <li>Claude, an AI model made by Anthropic, reads your resume and job postings to suggest changes and draft answers. It never receives your date of birth, home address or self-identification answers.</li>
+        <li>We don&apos;t sell your data, and we don&apos;t use it for advertising.</li>
+        <li>You can see and change your details at any time, and ask us to delete your account.</li>
+      </List>
+    ),
+  },
+  {
+    id: "who",
+    title: "Who we are",
+    body: (
+      <p>
+        {product} is run by {operator}, based in {operatorLocation} (&ldquo;we&rdquo;, &ldquo;us&rdquo;). We are responsible for
+        the personal data described here. You can reach us at {contactEmail}.
+      </p>
+    ),
+  },
+  {
+    id: "collect",
+    title: "What we collect",
+    body: (
+      <>
+        <List>
+          <li>
+            <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
+            password itself.
+          </li>
+          <li>
+            <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
+            current title and company, years of experience, education, work authorization and visa sponsorship needs, willingness
+            to relocate, start date, expected salary and the jobs and locations you want.
+          </li>
+          <li>
+            <Term>Voluntary self-identification:</Term> gender, race or ethnicity, veteran status and disability status, if you
+            choose to give them. &ldquo;Prefer not to say&rdquo; is always an option. See{" "}
+            <a href="#sensitive" className="underline underline-offset-4">
+              section 5
+            </a>
+            .
+          </li>
+          <li>
+            <Term>Resume:</Term> the file you upload and the details read from it (experience, education, skills, projects), plus
+            any tailored versions you make for specific jobs.
+          </li>
+          <li>
+            <Term>Job searches and jobs:</Term> the searches you set up, the job listings we find for you, and what you do with
+            them (applied, skipped).
+          </li>
+          <li>
+            <Term>Applications:</Term> the answers, cover letters and resume choices prepared for each application, and whether it
+            was sent.
+          </li>
+          <li>
+            <Term>Browser extension:</Term> a connection key for the extension and when it last checked in. See{" "}
+            <a href="#extension" className="underline underline-offset-4">
+              section 8
+            </a>
+            .
+          </li>
+          <li>
+            <Term>Technical data:</Term> sign-in cookies (see{" "}
+            <a href="#cookies" className="underline underline-offset-4">
+              section 9
+            </a>
+            ), and your IP address, which we hold in memory for 15 minutes to limit repeated sign-in attempts. Our hosting
+            providers keep standard server logs (such as IP address, time and page requested) for security and troubleshooting.
+          </li>
+          <li>
+            <Term>Payment details:</Term> we don&apos;t collect any today. When paid plans start, a payment provider will handle
+            card details, and we will update this policy before that happens.
+          </li>
+        </List>
+      </>
+    ),
+  },
+  {
+    id: "use",
+    title: "How we use it",
+    body: (
+      <>
+        <p>We use your data only to run {product} for you:</p>
+        <List>
+          <li>to find jobs that match your searches each morning;</li>
+          <li>to read your resume and compare it with job postings, and to build tailored resumes from the changes you pick;</li>
+          <li>to prepare application answers and cover letters, and to fill in application forms when you approve them;</li>
+          <li>to keep your account secure, prevent abuse, and fix problems;</li>
+          <li>to tell you about important changes to {product}, your trial or your subscription.</li>
+        </List>
+        <p>
+          Where privacy law asks for a legal basis, we rely on performing our contract with you for the above, on your consent for
+          voluntary self-identification, and on our legitimate interest in keeping the service secure.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "sensitive",
+    title: "Sensitive details",
+    body: (
+      <>
+        <p>
+          Date of birth, citizenship and voluntary self-identification (gender, race or ethnicity, veteran and disability status)
+          are sensitive. We handle them this way:
+        </p>
+        <List>
+          <li>Self-identification is optional. You can choose &ldquo;Prefer not to say&rdquo; for each question, or change your answer at any time.</li>
+          <li>
+            These details are used only to answer the same questions on application forms you approve, exactly as you saved them.
+            We never guess them, and the AI model never answers them or sees them.
+          </li>
+          <li>Employers usually ask self-identification questions on a voluntary form that they keep separate from your application.</li>
+        </List>
+      </>
+    ),
+  },
+  {
+    id: "ai",
+    title: "How AI is used",
+    body: (
+      <>
+        <p>
+          {product} uses Claude, an AI model provided by Anthropic, PBC through its API. When you upload a resume, check it against
+          a job, or prepare an application, we send Anthropic:
+        </p>
+        <List>
+          <li>the text of your resume;</li>
+          <li>
+            from your profile: your name, city and region, current title and company, years of experience, work authorization,
+            sponsorship and relocation answers, work arrangement, expected salary and profile links;
+          </li>
+          <li>the job posting and the questions on the application form.</li>
+        </List>
+        <p>
+          We don&apos;t send your date of birth, home address, citizenship or self-identification answers. Anthropic processes this data to
+          return a result to us. Under its commercial terms, Anthropic does not use data sent through its API to train its models.
+        </p>
+        <p>
+          The AI only makes suggestions: skills are added to your resume only when you tick them, and you can review every
+          answer before an application is sent. AI output can be wrong, so please read what is prepared for you.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "share",
+    title: "Who we share it with",
+    body: (
+      <>
+        <List>
+          <li>
+            <Term>Employers you apply to.</Term> When you approve an application, it is sent to the employer through their hiring
+            system (such as Greenhouse, Lever or Ashby), from your own browser. What they do with it is covered by their own
+            privacy policy.
+          </li>
+          <li>
+            <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
+            Anthropic (AI processing, see above), Supabase (database hosting), our application and website hosting providers, and
+            JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
+            profile or resume.
+          </li>
+          <li>
+            <Term>Legal reasons.</Term> If the law requires it, or to protect the rights, safety or property of our users, the
+            public or us.
+          </li>
+          <li>
+            <Term>Business changes.</Term> If {product} is sold or merged, your data may move to the new owner, who must keep
+            protecting it as this policy says.
+          </li>
+        </List>
+        <p>We don&apos;t sell your personal data, share it for advertising, or let others use it for their own purposes.</p>
+      </>
+    ),
+  },
+  {
+    id: "extension",
+    title: "The browser extension",
+    body: (
+      <>
+        <p>The {product} extension sends the applications you approve. It:</p>
+        <List>
+          <li>runs only on {product} pages and on Greenhouse, Lever and Ashby application pages;</li>
+          <li>
+            acts only on tabs it opened itself for an application you approved, and then reads only that form&apos;s questions
+            so it can fill them in;
+          </li>
+          <li>
+            keeps its connection key and your settings in your browser&apos;s extension storage. The key works only for sending
+            applications, and {product} pages can&apos;t read it;
+          </li>
+          <li>doesn&apos;t record your browsing history or read other websites.</li>
+        </List>
+        <p>
+          The data it handles is used only to fill in and send your applications. It is not sold, not used for advertising,
+          and not used for any purpose other than that.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "cookies",
+    title: "Cookies",
+    body: (
+      <>
+        <p>We use two cookies, both needed for {product} to work:</p>
+        <List>
+          <li>
+            <Term>hunt_session</Term> keeps you signed in. Scripts on the page can&apos;t read it, and the sign-in it holds expires
+            after 30 days without use.
+          </li>
+          <li>
+            <Term>hunt_onboarded</Term> remembers that you finished setting up, so you aren&apos;t sent back to the welcome page.
+          </li>
+        </List>
+        <p>We don&apos;t use analytics, advertising or tracking cookies.</p>
+      </>
+    ),
+  },
+  {
+    id: "retention",
+    title: "How long we keep it",
+    body: (
+      <List>
+        <li>We keep your data while your account is open, so your searches, resume and applications are there when you come back.</li>
+        <li>When you replace or remove your resume, the old file is deleted.</li>
+        <li>
+          If your trial or subscription ends and you don&apos;t renew, we keep your data for {graceDays} days so you can come back,
+          then we may delete your account.
+        </li>
+        <li>
+          When you ask us to delete your account, we delete your data within 30 days. Copies in our database backups are
+          overwritten on a rolling schedule after that.
+        </li>
+        <li>Sign-ins expire after 30 days without use, and the extension&apos;s key after 180 days.</li>
+      </List>
+    ),
+  },
+  {
+    id: "security",
+    title: "Security",
+    body: (
+      <p>
+        Data travels over encrypted connections (HTTPS). Passwords are stored as secure hashes, and sign-in and extension keys are
+        stored only as hashes. Each account can see only its own data. No system is perfectly secure, so please use a strong
+        password that you don&apos;t use anywhere else, and tell us at {contactEmail} if you think your account has been misused.
+      </p>
+    ),
+  },
+  {
+    id: "rights",
+    title: "Your choices and rights",
+    body: (
+      <>
+        <List>
+          <li>See and correct your details on your Profile page at any time.</li>
+          <li>Remove your resume, discard prepared applications, and disconnect the extension yourself.</li>
+          <li>Ask us for a copy of your data, or to delete your account, by writing to {contactEmail}.</li>
+          <li>Withdraw your self-identification answers at any time by choosing &ldquo;Prefer not to say&rdquo;.</li>
+        </List>
+        <p>
+          Depending on where you live (for example the European Union, the United Kingdom or California), you may also have the
+          right to object to or restrict how we use your data, and to complain to your data protection authority. We answer
+          requests within 30 days and don&apos;t treat you differently for using these rights.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "transfers",
+    title: "International transfers",
+    body: (
+      <p>
+        Our service providers may store or process your data in countries other than yours, including the United States. Where
+        the law requires it, we rely on safeguards such as the European Commission&apos;s standard contractual clauses.
+      </p>
+    ),
+  },
+  {
+    id: "children",
+    title: "Children",
+    body: (
+      <p>
+        {product} is not for anyone under {minimumAge}. We don&apos;t knowingly collect data from children; if we learn we have, we
+        delete it.
+      </p>
+    ),
+  },
+  {
+    id: "changes",
+    title: "Changes to this policy",
+    body: (
+      <p>
+        If we change this policy, we will update the date at the top. For important changes, we will tell you by email or in{" "}
+        {product} before they take effect.
+      </p>
+    ),
+  },
+  {
+    id: "contact",
+    title: "Contact",
+    body: (
+      <p>
+        For questions or requests about your data, write to {operator} at {contactEmail}.
+      </p>
+    ),
+  },
+];
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      eyebrow="Legal"
+      title="Privacy Policy"
+      intro={
+        <p>
+          {product} helps you find jobs and apply to them. To do that it needs personal details, some of them sensitive. This
+          page explains what we collect, why, who sees it, and the choices you have.
+        </p>
+      }
+      sections={sections}
+      other={{ href: "/terms", label: "Terms of Service" }}
+    />
+  );
+}

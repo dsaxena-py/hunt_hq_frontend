@@ -67,8 +67,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 2xl:max-w-7xl">{children}</main>
-        <footer className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 2xl:max-w-7xl text-xs text-neutral-400">
-          Fresh jobs every morning at 8:45.
+        <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-8 text-xs text-neutral-400 sm:px-6 2xl:max-w-7xl">
+          <span>Fresh jobs every morning at 8:45.</span>
+          <nav aria-label="Legal" className="flex gap-4">
+            <Link href="/privacy" className="hover:text-neutral-700 dark:hover:text-neutral-200">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-neutral-700 dark:hover:text-neutral-200">
+              Terms
+            </Link>
+          </nav>
         </footer>
       </body>
     </html>

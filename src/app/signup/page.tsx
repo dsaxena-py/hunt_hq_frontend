@@ -1,11 +1,12 @@
 import { AuthShell } from "@/components/AuthShell";
 import { SignUpForm } from "@/components/AuthForms";
+import { legal } from "@/lib/legal";
 
 export const metadata = { title: "Create account · Hunt HQ" };
 
 export default function SignUpPage() {
   return (
-    <AuthShell title={<>Start your <em>hunt.</em></>} subtitle="Fresh jobs every morning, in one place.">
+    <AuthShell title={<>Start your <em>hunt.</em></>} subtitle={`Fresh jobs every morning, in one place. Free for ${legal.trialDays} days.`}>
       <SignUpForm />
     </AuthShell>
   );

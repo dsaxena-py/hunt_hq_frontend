@@ -27,7 +27,7 @@ Hunt HQ is expected at `http://localhost:3000`. If it runs somewhere else, open 
 
 ## Privacy
 
-The extension holds its own key, which only works for applying (it can't read or change the rest of your account). It talks only to Hunt HQ and to the application forms it opens. Hunt HQ pages never see the key.
+The extension holds its own key, which only works for applying (it can't read or change the rest of your account). It talks only to Hunt HQ and to the application forms it opens. Hunt HQ pages never see the key. The full Privacy Policy is at `/privacy` on your Hunt HQ site.
 
 ## Files
 

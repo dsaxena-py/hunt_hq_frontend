@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 
 import { signIn, signUp } from "@/app/auth-actions";
+import { legal } from "@/lib/legal";
 import type { ActionResult } from "@/lib/types";
 
 import { buttonClass, inputClass } from "./ui";
@@ -122,8 +123,19 @@ export function SignUpForm() {
       </div>
       <ErrorText state={state} />
       <button type="submit" disabled={pending} className={submit}>
-        {pending ? "Creating account…" : "Create account"}
+        {pending ? "Creating account…" : `Start ${legal.trialDays}-day free trial`}
       </button>
+      <p className="text-center text-xs leading-relaxed text-neutral-500">
+        No card needed. By creating an account you agree to the{" "}
+        <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200">
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200">
+          Privacy Policy
+        </Link>
+        .
+      </p>
       <p className="text-center text-sm text-neutral-500">
         Already have an account?{" "}
         <Link href="/signin" className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 dark:text-neutral-100">

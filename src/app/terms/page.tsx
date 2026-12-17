@@ -1,0 +1,324 @@
+import { LegalPage, List, Term, type LegalSection } from "@/components/LegalPage";
+import { legal } from "@/lib/legal";
+
+export const metadata = { title: "Terms of Service · Hunt HQ" };
+
+const { product, operator, contactEmail, governingLaw, venue, trialDays, graceDays, minimumAge } = legal;
+
+const sections: LegalSection[] = [
+  {
+    id: "agreement",
+    title: "Agreement",
+    body: (
+      <>
+        <p>
+          These terms are an agreement between you and {operator} (&ldquo;we&rdquo;, &ldquo;us&rdquo;), which runs {product}.
+          By creating an account or using {product}, including its browser extension, you agree to these terms and to our{" "}
+          <a href="/privacy" className="underline underline-offset-4">
+            Privacy Policy
+          </a>
+          . If you don&apos;t agree, please don&apos;t use {product}.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "service",
+    title: "What Hunt HQ does",
+    body: (
+      <>
+        <p>{product} is a tool for your own job search. It:</p>
+        <List>
+          <li>finds job listings that match the searches you set up;</li>
+          <li>uses AI to compare your resume with a job and suggest changes, and builds a tailored resume from the ones you pick;</li>
+          <li>prepares application answers and cover letters from your profile and resume;</li>
+          <li>
+            with the browser extension, fills in and sends applications you approve on supported hiring systems (currently
+            Greenhouse, Lever and Ashby). Other jobs are applied to by you, on the employer&apos;s site.
+          </li>
+        </List>
+        <p>
+          We may change, add or remove features over time. If a change takes away something important you pay for, we will tell
+          you in advance.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "accounts",
+    title: "Your account",
+    body: (
+      <List>
+        <li>You must be at least {minimumAge} years old and legally able to enter into this agreement.</li>
+        <li>An account is for one person, applying for jobs for themselves. Don&apos;t share it or use it to apply on someone else&apos;s behalf.</li>
+        <li>Give accurate information and keep it up to date. Employers rely on what is sent in your name.</li>
+        <li>
+          Keep your password and the browser extension&apos;s connection safe. You are responsible for what happens in your
+          account; tell us at {contactEmail} if you think someone else has used it.
+        </li>
+      </List>
+    ),
+  },
+  {
+    id: "trial",
+    title: "Free trial and subscription",
+    body: (
+      <>
+        <List>
+          <li>
+            <Term>Free trial.</Term> New accounts get a {trialDays}-day free trial with full access, starting when you create your
+            account. You don&apos;t need to give payment details to start it. One free trial per person.
+          </li>
+          <li>
+            <Term>After the trial.</Term> {product} is a paid service. To keep using it after the trial, you need a paid
+            subscription. We will show you the price and plan details before you subscribe, and we never charge you without your
+            agreement.
+          </li>
+          <li>
+            <Term>If you don&apos;t subscribe,</Term> we may pause your access, including job searches and sending applications.
+            Your data stays for {graceDays} days so you can subscribe and pick up where you left off; after that we may delete it,
+            as our Privacy Policy explains.
+          </li>
+          <li>
+            <Term>Billing.</Term> Subscriptions are paid in advance for each billing period and renew automatically until you
+            cancel. Prices may not include taxes, which are added where required.
+          </li>
+          <li>
+            <Term>Cancelling.</Term> You can cancel at any time; you keep access until the end of the period you paid for. Fees
+            already paid are not refunded, except where the law requires it or we say otherwise.
+          </li>
+          <li>
+            <Term>Price changes.</Term> We will tell you at least 30 days before a price change affects you, so you can cancel
+            first if you prefer.
+          </li>
+        </List>
+      </>
+    ),
+  },
+  {
+    id: "applying",
+    title: "Applying with Hunt HQ",
+    body: (
+      <>
+        <List>
+          <li>
+            <Term>You decide what is sent.</Term> An application is sent only after you approve it, by choosing Auto apply on a
+            job or approving ready applications. You are the applicant, and you are responsible for each application sent from
+            your account.
+          </li>
+          <li>
+            <Term>Review before approving.</Term> Read the answers, cover letter and resume before you approve. The extension
+            shows a countdown before it submits a form, and you can stop it to check the form yourself.
+          </li>
+          <li>
+            <Term>Some questions are yours to answer.</Term> {product} doesn&apos;t accept consent or legal statements for you,
+            doesn&apos;t solve CAPTCHAs, and answers voluntary self-identification questions only with what you saved in your
+            profile.
+          </li>
+          <li>
+            <Term>Other sites&apos; rules.</Term> Job boards, employers and hiring systems have their own terms. You are responsible
+            for following them when you apply, including any limits they place on automated tools.
+          </li>
+          <li>
+            <Term>No guarantee of results.</Term> We don&apos;t promise interviews, offers or any outcome. Hiring decisions are
+            made by employers, and we are not an employer, recruiter or employment agency.
+          </li>
+        </List>
+      </>
+    ),
+  },
+  {
+    id: "ai",
+    title: "AI-generated content",
+    body: (
+      <>
+        <p>
+          {product} uses AI to read resumes, suggest changes and draft answers and cover letters. It is told to use only facts from
+          your resume and profile, but AI can make mistakes: it may misread something, misjudge a job, or write something that
+          isn&apos;t right for you.
+        </p>
+        <p>
+          Treat AI output as a draft. Only add skills you really have, and make sure everything sent in your name is true. You are
+          responsible for the content of your applications and resumes.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "content",
+    title: "Your content",
+    body: (
+      <>
+        <p>
+          You keep ownership of everything you add to {product}, such as your resume, profile and answers (&ldquo;your
+          content&rdquo;). You give us permission to store, process and send your content only as needed to provide {product}{" "}
+          to you, including sending it to the AI provider and service providers described in our Privacy Policy, and to employers
+          when you approve an application.
+        </p>
+        <p>You confirm you have the right to use your content this way, and that it is accurate.</p>
+      </>
+    ),
+  },
+  {
+    id: "use",
+    title: "Acceptable use",
+    body: (
+      <>
+        <p>Don&apos;t use {product} to:</p>
+        <List>
+          <li>send false, misleading or someone else&apos;s information to employers;</li>
+          <li>apply for jobs on behalf of other people, or run more than one account for yourself;</li>
+          <li>harass, spam or overwhelm employers or hiring systems;</li>
+          <li>break the law or anyone else&apos;s rights;</li>
+          <li>
+            get around limits or security, access other users&apos; data, scrape or copy the service, or reverse-engineer it except
+            where the law allows;
+          </li>
+          <li>upload malware or anything that could harm {product} or its users.</li>
+        </List>
+      </>
+    ),
+  },
+  {
+    id: "third-parties",
+    title: "Other services",
+    body: (
+      <p>
+        {product} shows job listings from other sources and works with sites we don&apos;t control, such as job boards, employer
+        career pages and hiring systems. Listings may be inaccurate, out of date or removed, and those sites may change in ways
+        that stop {product} from working with them. We aren&apos;t responsible for other sites or what they do with information
+        you send them.
+      </p>
+    ),
+  },
+  {
+    id: "extension",
+    title: "The browser extension",
+    body: (
+      <p>
+        We give you a personal, non-transferable licence to use the {product} extension with your account. It acts only for
+        applications you approve, and you can disconnect or uninstall it at any time. We may update it to keep it working with
+        hiring systems.
+      </p>
+    ),
+  },
+  {
+    id: "ours",
+    title: "Our property",
+    body: (
+      <p>
+        {product}, including its software, design and branding, belongs to us or our licensors. These terms don&apos;t give you any
+        rights to it beyond using the service as described here. If you send us feedback, we may use it freely.
+      </p>
+    ),
+  },
+  {
+    id: "ending",
+    title: "Ending your account",
+    body: (
+      <>
+        <p>
+          You can stop using {product} at any time and ask us to delete your account by writing to {contactEmail}.
+        </p>
+        <p>
+          We may suspend or close your account if you break these terms, misuse {product}, or if we must for legal reasons. Where
+          reasonable, we will tell you first and give you a chance to fix the problem. If we stop offering {product} altogether,
+          we will give you notice and refund any fees paid for time you can&apos;t use.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "disclaimers",
+    title: "Disclaimers",
+    body: (
+      <p>
+        {product} is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. To the extent the law allows, we make no
+        promises that it will be uninterrupted, error-free, or that job listings, AI suggestions or form filling will be complete
+        or correct, and we disclaim implied warranties such as merchantability, fitness for a particular purpose and
+        non-infringement.
+      </p>
+    ),
+  },
+  {
+    id: "liability",
+    title: "Limits on liability",
+    body: (
+      <>
+        <p>
+          To the extent the law allows, we are not liable for indirect, incidental, special or consequential losses, or for lost
+          job opportunities, income or data, arising from your use of {product}. Our total liability for any claim relating to{" "}
+          {product} is limited to the greater of the amount you paid us in the 12 months before the claim and 50 US dollars.
+        </p>
+        <p>
+          Nothing in these terms limits liability that can&apos;t be limited by law, or your rights as a consumer under the laws of
+          the country you live in.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "indemnity",
+    title: "Your responsibility to us",
+    body: (
+      <p>
+        If someone makes a claim against us because of content you sent through {product} or because you broke these terms or
+        another site&apos;s rules, you agree to cover our reasonable costs of dealing with it, to the extent the law allows.
+      </p>
+    ),
+  },
+  {
+    id: "changes",
+    title: "Changes to these terms",
+    body: (
+      <p>
+        We may update these terms. We will change the date at the top, and for important changes we will tell you by email or in{" "}
+        {product} at least 30 days before they take effect. If you keep using {product} after that, the new terms apply; if you
+        don&apos;t agree, you can cancel before then.
+      </p>
+    ),
+  },
+  {
+    id: "law",
+    title: "Governing law",
+    body: (
+      <p>
+        These terms are governed by the laws of {governingLaw}. Disputes will be heard by the courts of {venue}, unless the law of
+        the country you live in gives you the right to bring a claim where you live.
+      </p>
+    ),
+  },
+  {
+    id: "general",
+    title: "General",
+    body: (
+      <p>
+        These terms and the Privacy Policy are the whole agreement between you and us about {product}. If part of them can&apos;t
+        be enforced, the rest still applies. If we don&apos;t enforce a right straight away, we haven&apos;t given it up. You may
+        not transfer your account or these terms to anyone else; we may transfer them if {product} is sold or reorganised.
+      </p>
+    ),
+  },
+  {
+    id: "contact",
+    title: "Contact",
+    body: <p>Questions about these terms? Write to {operator} at {contactEmail}.</p>,
+  },
+];
+
+export default function TermsPage() {
+  return (
+    <LegalPage
+      eyebrow="Legal"
+      title="Terms of Service"
+      intro={
+        <p>
+          The rules for using {product}: what it does, your {trialDays}-day free trial and subscription, and what you and we are
+          each responsible for when applications are sent in your name.
+        </p>
+      }
+      sections={sections}
+      other={{ href: "/privacy", label: "Privacy Policy" }}
+    />
+  );
+}

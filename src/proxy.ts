@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 // Must match SESSION_COOKIE and ONBOARDED_COOKIE in src/lib/session.ts (that module is server-only).
 const SESSION_COOKIE = "hunt_session";
 const ONBOARDED_COOKIE = "hunt_onboarded";
-const PUBLIC_PATHS = ["/signin", "/signup"];
+// Reachable signed out (and before onboarding).
+const PUBLIC_PATHS = ["/signin", "/signup", "/privacy", "/terms"];
 // Reachable before a resume is uploaded.
 const ONBOARDING_PATHS = ["/welcome", "/profile/resume"];
 
