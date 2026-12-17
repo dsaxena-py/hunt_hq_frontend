@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Compass, Send } from "lucide-react";
+import { BarChart3, Briefcase, Compass, Send } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +9,7 @@ const links = [
   { href: "/", label: "Jobs", icon: Briefcase, match: (p: string) => p === "/" || p.startsWith("/jobs") },
   { href: "/apply", label: "Apply", icon: Send, match: (p: string) => p.startsWith("/apply") },
   { href: "/sources", label: "Searches", icon: Compass, match: (p: string) => p.startsWith("/sources") },
+  { href: "/report", label: "Report", icon: BarChart3, match: (p: string) => p.startsWith("/report") },
 ];
 
 /** Top-level sections, with a pill that slides to the current one. */

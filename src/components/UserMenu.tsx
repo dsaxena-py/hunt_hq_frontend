@@ -2,13 +2,14 @@ import { LogOut, Puzzle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
-import { getProfile } from "@/lib/api";
+import { getProfile, listAlerts } from "@/lib/api";
 import { getSessionToken } from "@/lib/session";
-import type { Trial } from "@/lib/types";
+import type { Alert, Trial } from "@/lib/types";
 
+import { AlertsBell } from "./AlertsBell";
 import { NavLinks } from "./NavLinks";
 import { TrialChip } from "./Trial";
-import { buttonClass } from "./ui";
+import { buttonClass, iconButtonClass } from "./ui";
 
 /** Header navigation for the signed-in user. Reads the session, so render inside <Suspense>. */
 export async function UserMenu() {
@@ -24,11 +25,17 @@ export async function UserMenu() {
   let name = "Profile";
   let trial: Trial | undefined;
   let admin = false;
+  let alerts: Alert[] = [];
+  let unread = 0;
   try {
-    const { email, profile, trial: t, is_admin } = await getProfile();
+    const [{ email, profile, trial: t, is_admin }, a] = await Promise.all([
+      getProfile(),
+      listAlerts().catch(() => ({ alerts: [], unread: 0 })),
+    ]);
     name = profile.first_name || email;
     trial = t;
     admin = is_admin;
+    ({ alerts, unread } = a);
   } catch {
     // Fall back to a generic label; the page itself shows any error.
   }
@@ -39,26 +46,30 @@ export async function UserMenu() {
       </nav>
       <div className="flex items-center gap-1">
         {trial && <TrialChip trial={trial} />}
-        {admin && (
+        <AlertsBell alerts={alerts} unread={unread} />
+        {/* Desktop-only: the extension needs a desktop browser, and space is short on phones. */}
+        <div className="hidden items-center gap-1 sm:flex">
+          {admin && (
+            <Link
+              href="/admin/trials"
+              transitionTypes={["nav-tab"]}
+              className={iconButtonClass}
+              title="Trial requests"
+            >
+              <ShieldCheck className="size-4" strokeWidth={1.8} aria-hidden />
+              <span className="sr-only">Trial requests</span>
+            </Link>
+          )}
           <Link
-            href="/admin/trials"
+            href="/extension"
             transitionTypes={["nav-tab"]}
-            className={`${buttonClass.ghost} size-9 px-0`}
-            title="Trial requests"
+            className={iconButtonClass}
+            title="Browser extension"
           >
-            <ShieldCheck className="size-4" strokeWidth={1.8} aria-hidden />
-            <span className="sr-only">Trial requests</span>
+            <Puzzle className="size-4" strokeWidth={1.8} aria-hidden />
+            <span className="sr-only">Browser extension</span>
           </Link>
-        )}
-        <Link
-          href="/extension"
-          transitionTypes={["nav-tab"]}
-          className={`${buttonClass.ghost} size-9 px-0`}
-          title="Browser extension"
-        >
-          <Puzzle className="size-4" strokeWidth={1.8} aria-hidden />
-          <span className="sr-only">Browser extension</span>
-        </Link>
+        </div>
         <Link
           href="/profile"
           transitionTypes={["nav-tab"]}
@@ -70,7 +81,7 @@ export async function UserMenu() {
           <span className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
         </Link>
         <form action={signOut}>
-          <button type="submit" className={`${buttonClass.ghost} size-9 px-0`} title="Sign out">
+          <button type="submit" className={iconButtonClass} title="Sign out">
             <LogOut className="size-4" strokeWidth={1.8} aria-hidden />
             <span className="sr-only">Sign out</span>
           </button>

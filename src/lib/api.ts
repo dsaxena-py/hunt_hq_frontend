@@ -6,6 +6,12 @@ import { redirect } from "next/navigation";
 import { getSessionToken } from "./session";
 import type {
   AdminTrialRequest,
+  Alert,
+  InterviewPrepResponse,
+  Outcome,
+  Report,
+  VisaData,
+  WatchedCompany,
   AutoApplyOptions,
   ResumeChoice,
   Application,
@@ -146,6 +152,10 @@ export interface JobFilters {
   route?: string;
   work_site?: string;
   q?: string;
+  /** likely: the posting or the employer's filings point to sponsorship; open: the posting doesn't rule it out. */
+  visa?: "likely" | "open" | "";
+  /** any, or one outcome. */
+  outcome?: string;
   limit?: number;
   offset?: number;
 }
@@ -160,7 +170,7 @@ export function listJobs(f: JobFilters) {
 
 export const getJob = (id: number) => request<Job>(`/jobs/${id}`);
 
-export const updateJob = (id: number, body: { status: string }) =>
+export const updateJob = (id: number, body: { status?: string; outcome?: Outcome }) =>
   request<Job>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 
 export const listSearchQueries = () => request<{ search_queries: SearchQuery[] }>("/search-queries");
@@ -216,3 +226,26 @@ export const listTrialRequests = (status: "pending" | "decided") =>
   request<{ requests: AdminTrialRequest[] }>(`/admin/trial-requests?status=${status}`);
 export const decideTrialRequest = (id: number, body: { decision: "approve" | "decline"; days?: number; response?: string }) =>
   request<TrialExtensionRequest>(`/admin/trial-requests/${id}`, { method: "POST", body: JSON.stringify(body) });
+
+export const getVisaData = () => request<VisaData>("/visa-data");
+
+export const listWatchlist = () => request<{ watchlist: WatchedCompany[]; max: number }>("/watchlist");
+export type WatchInput = { link?: string; name?: string; keywords?: string; location?: string; enabled?: boolean };
+export const createWatch = (body: WatchInput) =>
+  request<WatchedCompany>("/watchlist", { method: "POST", body: JSON.stringify(body) });
+export const updateWatch = (id: number, body: WatchInput) =>
+  request<WatchedCompany>(`/watchlist/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteWatch = (id: number) => request<void>(`/watchlist/${id}`, { method: "DELETE" });
+export const checkWatch = (id: number) =>
+  request<{ new: number; watch: WatchedCompany }>(`/watchlist/${id}/check`, { method: "POST" });
+
+export const listAlerts = (limit = 12) => request<{ alerts: Alert[]; unread: number }>(`/alerts?limit=${limit}`);
+export const markAlertsRead = (ids?: number[]) =>
+  request<void>("/alerts/read", { method: "POST", body: JSON.stringify({ ids: ids ?? [] }) });
+
+export const getInterviewPrep = (jobId: number) => request<InterviewPrepResponse>(`/jobs/${jobId}/interview-prep`);
+export const startInterviewPrep = (jobId: number) =>
+  request<InterviewPrepResponse>(`/jobs/${jobId}/interview-prep`, { method: "POST" });
+
+export const getReport = (weeksAgo = 0) =>
+  request<{ report: Report; time_zone: string }>(`/report?weeks_ago=${weeksAgo}`);

@@ -1,4 +1,4 @@
-import { Building2, MapPin, Pause, Play, RefreshCw, Search, Trash2 } from "lucide-react";
+import { Building2, Eye, MapPin, Pause, Play, RefreshCw, Search, Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import {
@@ -9,7 +9,9 @@ import {
   setSearchQueryEnabled,
   setWorkdayCompanyEnabled,
 } from "@/app/actions";
+import { checkWatchNow, removeWatch, setWatchEnabled } from "@/app/feature-actions";
 import { ActionButton } from "@/components/ActionButton";
+import { WatchEditForm, WatchForm } from "@/components/WatchForms";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { SearchForm, WorkdayCompanyForm } from "@/components/SourceForms";
 import { EmptyIllustration, SearchIllustration } from "@/components/illustrations";
@@ -24,7 +26,7 @@ import {
   SectionTitle,
   SkeletonList,
 } from "@/components/ui";
-import { apiErrorMessage, listFetchRuns, listSearchQueries, listWorkdayCompanies } from "@/lib/api";
+import { apiErrorMessage, listFetchRuns, listSearchQueries, listWatchlist, listWorkdayCompanies } from "@/lib/api";
 import {
   formatDateTime,
   formatEmploymentTypes,
@@ -76,6 +78,15 @@ export default function SourcesPage() {
           <Card className="anim-rise">
             <SearchForm action={addSearchQuery} />
           </Card>
+        </section>
+
+        <section id="watchlist" className="scroll-mt-24 space-y-4">
+          <SectionTitle hint="Their careers pages are checked every 20 minutes. New openings that match your roles show up in the bell at the top, and Hunt HQ starts preparing the application.">
+            Watched companies
+          </SectionTitle>
+          <Reveal fallback={<SkeletonList rows={1} />}>
+            <Watchlist />
+          </Reveal>
         </section>
 
         <section className="space-y-4">
@@ -265,5 +276,96 @@ async function WorkdayCompanies() {
         </li>
       ))}
     </ul>
+  );
+}
+
+const atsName = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" } as const;
+
+async function Watchlist() {
+  let items, max;
+  try {
+    ({ watchlist: items, max } = await listWatchlist());
+  } catch (err) {
+    return <ErrorBox title="Couldn't load your watched companies" message={apiErrorMessage(err)} />;
+  }
+  return (
+    <div className="space-y-3">
+      {items.length === 0 ? (
+        <EmptyState title="No companies yet" illustration={<EmptyIllustration />}>
+          Paste a company&apos;s careers page below to hear about new roles within minutes of posting, before they
+          reach the job boards.
+        </EmptyState>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((w, i) => (
+            <li key={w.id} className="anim-rise" style={{ "--i": i } as CSSProperties}>
+              <Card className={w.enabled ? "" : "opacity-60"}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                      <Eye className="size-4" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-2 font-medium">
+                        {w.name}
+                        <Badge>{atsName[w.ats]}</Badge>
+                        <Badge tone={w.openings > 0 ? "green" : "neutral"}>
+                          {w.openings} matching {w.openings === 1 ? "opening" : "openings"}
+                        </Badge>
+                      </p>
+                      <p className="truncate text-xs text-neutral-500">
+                        {[
+                          w.keywords ? `“${w.keywords}”` : "Your search roles",
+                          w.location && `in ${w.location}`,
+                          w.last_checked_at ? `checked ${formatDateTime(w.last_checked_at)}` : "not checked yet",
+                          !w.enabled && "Paused",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                      {w.last_error && <p className="mt-0.5 text-xs text-red-700 dark:text-red-300">{w.last_error}</p>}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <ActionButton action={checkWatchNow.bind(null, w.id)} variant="ghost" pendingText="Checking…">
+                      <RefreshCw className="size-3.5" aria-hidden />
+                      Check now
+                    </ActionButton>
+                    <ActionButton action={setWatchEnabled.bind(null, w.id, !w.enabled)} variant="ghost">
+                      {w.enabled ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
+                      {w.enabled ? "Pause" : "Resume"}
+                    </ActionButton>
+                    <ActionButton
+                      action={removeWatch.bind(null, w.id)}
+                      variant="danger"
+                      confirm={`Stop watching ${w.name}? Jobs already found are kept.`}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden />
+                      Remove
+                    </ActionButton>
+                  </div>
+                </div>
+                <details className="group mt-1">
+                  <summary className="cursor-pointer list-none text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-white [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Edit roles and location</span>
+                    <span className="hidden group-open:inline">Close</span>
+                  </summary>
+                  <WatchEditForm watch={w} />
+                </details>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Card className="anim-rise">
+        {items.length >= max ? (
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            You&apos;re watching {max} companies, the most an account can. Remove one to add another.
+          </p>
+        ) : (
+          <WatchForm />
+        )}
+      </Card>
+    </div>
   );
 }

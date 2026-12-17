@@ -1,12 +1,15 @@
-import { ArrowUpRight, CalendarDays, Clock, MapPin, Sparkles } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, MapPin, MessagesSquare, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
 import { ApplyOptions } from "@/components/ApplyOptions";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { JobActions } from "@/components/JobCard";
+import { OutcomePicker } from "@/components/Outcome";
 import { ResumeCoach } from "@/components/ResumeCoach";
-import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList } from "@/components/ui";
-import { ApiError, apiErrorMessage, getAutoApplyOptions, getJob } from "@/lib/api";
+import { VisaCard } from "@/components/Visa";
+import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList, buttonClass } from "@/components/ui";
+import { ApiError, apiErrorMessage, getAutoApplyOptions, getJob, getProfile } from "@/lib/api";
 import type { Job } from "@/lib/types";
 import { atsLabel, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
 
@@ -28,9 +31,12 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
   const num = Number(id);
   if (!Number.isInteger(num) || num <= 0) return <ErrorBox title="Job not found" message={`"${id}" is not a job id.`} />;
 
-  let job;
+  let job, needsSponsorship: boolean | null = null;
   try {
-    job = await getJob(num);
+    [job, needsSponsorship] = await Promise.all([
+      getJob(num),
+      getProfile().then((p) => p.profile.needs_sponsorship),
+    ]);
   } catch (err) {
     const notFound = err instanceof ApiError && err.status === 404;
     return <ErrorBox title={notFound ? "Job not found" : "Couldn't load this job"} message={apiErrorMessage(err)} />;
@@ -98,6 +104,22 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
             <div className="mt-6">
               <JobActions job={job} withApply={false} />
             </div>
+            {job.status === "applied" && (
+              <div className="mt-5 space-y-2 border-t border-neutral-200/70 pt-4 dark:border-neutral-800">
+                <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">
+                  What happened{job.applied_at ? ` · applied ${formatPosted(job.applied_at)}` : ""}
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <OutcomePicker jobId={job.id} outcome={job.outcome} />
+                  {(job.outcome === "interview" || job.outcome === "replied") && (
+                    <Link href={`/jobs/${job.id}/interview`} transitionTypes={["nav-forward"]} className={buttonClass.primary}>
+                      <MessagesSquare className="size-4" strokeWidth={1.8} aria-hidden />
+                      Prepare for the interview
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -136,6 +158,19 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
           )}
         </div>
         <aside className="space-y-4">
+          <Card className="anim-rise space-y-2" style={{ "--i": 1 } as CSSProperties}>
+            <h2 className="flex items-center gap-2 font-display text-2xl">
+              <MessagesSquare className="size-5 text-neutral-400" strokeWidth={1.6} aria-hidden />
+              Interview prep
+            </h2>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              Likely questions for this role, practice stories from your own resume, and questions to ask them.
+            </p>
+            <Link href={`/jobs/${job.id}/interview`} transitionTypes={["nav-forward"]} className={`${buttonClass.secondary} h-9`}>
+              Open interview prep
+            </Link>
+          </Card>
+          <VisaCard job={job} needsSponsorship={needsSponsorship} />
 
       {job.apply_options && job.apply_options.length > 0 && (
         <Card className="anim-rise lg:sticky lg:top-24" style={{ "--i": 2 } as CSSProperties}>

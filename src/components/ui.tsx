@@ -135,6 +135,10 @@ export const buttonClass = {
     "press inline-flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60 dark:text-red-300 dark:hover:bg-red-950",
 };
 
+/** Round, icon-only ghost button. Its own class list, because padding added on top of `buttonClass.ghost` loses to `px-3.5`. */
+export const iconButtonClass =
+  "press inline-flex size-9 shrink-0 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-900/5 hover:text-neutral-900 disabled:cursor-wait disabled:opacity-60 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white";
+
 /** The big header at the top of each section, with an illustration. */
 export function PageHero({
   eyebrow,

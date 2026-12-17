@@ -38,6 +38,130 @@ export interface Job {
   highlights?: Record<string, string[]>;
   status: JobStatus;
   search_query_id?: number;
+  /** The watched company whose careers page this job was found on. */
+  watch_id?: number;
+  /** What the posting says about visa sponsorship. */
+  visa_posting: VisaPosting;
+  visa_quote?: string;
+  /** The employer's H-1B filing history, when the data has it. */
+  sponsor?: SponsorEmployer;
+  applied_at?: string;
+  outcome: Outcome;
+  outcome_at?: string;
+}
+
+export type VisaPosting = "yes" | "no" | "";
+export type Outcome = "" | "replied" | "interview" | "offer" | "rejected";
+
+export interface SponsorEmployer {
+  name: string;
+  fiscal_year: string;
+  /** Certified H-1B applications (LCAs) that year. */
+  filings: number;
+  top_titles: { title: string; count: number }[];
+}
+
+export interface VisaData {
+  loaded: boolean;
+  employers: number;
+  fiscal_year: string;
+}
+
+export interface WatchedCompany {
+  id: number;
+  created_at: string;
+  name: string;
+  ats: "greenhouse" | "lever" | "ashby";
+  slug: string;
+  /** Comma-separated roles; empty uses the user's search roles. */
+  keywords: string;
+  location: string;
+  enabled: boolean;
+  last_checked_at: string | null;
+  last_error?: string;
+  /** Matching openings at the last check. */
+  openings: number;
+}
+
+export interface Alert {
+  id: number;
+  created_at: string;
+  kind: "new_job" | "weekly_report";
+  job_id?: number;
+  title: string;
+  body: string;
+  link: string;
+  logo?: string;
+  read_at: string | null;
+}
+
+export type PrepCategory = "behavioral" | "technical" | "role" | "motivation";
+
+export interface InterviewPack {
+  company_brief: string;
+  role_focus: string[];
+  questions: { category: PrepCategory; question: string; why: string; tips: string; stories: number[] }[];
+  stories: {
+    title: string;
+    source: string;
+    situation: string;
+    task: string;
+    action: string;
+    result: string;
+    gaps: string[];
+  }[];
+  questions_to_ask: string[];
+  checklist: string[];
+}
+
+export interface InterviewPrep {
+  id: number;
+  updated_at: string;
+  job_id: number;
+  status: "preparing" | "ready" | "failed";
+  error?: string;
+  used_resume: boolean;
+  pack: InterviewPack;
+}
+
+export interface InterviewPrepResponse {
+  ai_enabled: boolean;
+  prep: InterviewPrep | null;
+  running: boolean;
+}
+
+export interface ReportStats {
+  found: number;
+  applied: number;
+  auto_applied: number;
+  responses: number;
+  interviews: number;
+  offers: number;
+  rejections: number;
+}
+
+export interface Report {
+  start: string;
+  end: string;
+  weeks_ago: number;
+  this: ReportStats;
+  previous: ReportStats;
+  days: { date: string; found: number; applied: number }[];
+  funnel: { applied: number; responses: number; interviews: number; offers: number; rejections: number };
+  sources: {
+    kind: "search" | "watch" | "other";
+    id?: number;
+    name: string;
+    found_week: number;
+    found: number;
+    applied: number;
+    responses: number;
+    interviews: number;
+  }[];
+  resume: { choice: "uploaded" | "tailored"; applied: number; responses: number; interviews: number }[];
+  waiting: { id: number; title: string; company: string; company_logo?: string; applied_at: string }[];
+  waiting_total: number;
+  first_job_at: string | null;
 }
 
 export type WorkSite = "any" | "remote" | "hybrid" | "onsite";

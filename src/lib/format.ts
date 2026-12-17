@@ -1,4 +1,4 @@
-import type { Job } from "./types";
+import type { Job, Outcome } from "./types";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
@@ -87,3 +87,13 @@ export function formatExperience(v: string): string | null {
   const parts = v.split(",").filter(Boolean).map((t) => experienceLabels[t] ?? t);
   return parts.length ? parts.join(", ") : null;
 }
+
+export const outcomeOptions: { value: Outcome; label: string }[] = [
+  { value: "", label: "Waiting" },
+  { value: "replied", label: "Replied" },
+  { value: "interview", label: "Interview" },
+  { value: "offer", label: "Offer" },
+  { value: "rejected", label: "Rejected" },
+];
+
+export const outcomeLabel = (o: Outcome) => outcomeOptions.find((x) => x.value === o)?.label ?? "Waiting";

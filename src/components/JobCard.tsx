@@ -3,13 +3,15 @@ import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
 import { setJobStatus } from "@/app/actions";
-import { atsLabel, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
+import { atsLabel, formatPosted, formatSalary, formatWorkSite, outcomeLabel } from "@/lib/format";
 import type { Job } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
+import { VisaBadge } from "./Visa";
 import { Badge, Card, Monogram, buttonClass } from "./ui";
 
-export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
+/** `showVisa` adds the visa signal (for people who need sponsorship). */
+export function JobCard({ job, index = 0, showVisa = false }: { job: Job; index?: number; showVisa?: boolean }) {
   const salary = formatSalary(job);
   const posted = formatPosted(job.posted_at);
   const site = formatWorkSite(job.work_site) ?? (job.is_remote ? "Remote" : null);
@@ -55,6 +57,12 @@ export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
                   Applied
                 </Badge>
               )}
+              {job.outcome && (
+                <Badge tone={job.outcome === "rejected" ? "neutral" : job.outcome === "replied" ? "blue" : "green"}>
+                  {outcomeLabel(job.outcome)}
+                </Badge>
+              )}
+              {showVisa && <VisaBadge job={job} />}
               {job.status === "skipped" && <Badge>Skipped</Badge>}
               <span className="text-xs text-neutral-500">
                 {[posted && `Posted ${posted}`, job.publisher && `via ${job.publisher}`].filter(Boolean).join(" · ")}

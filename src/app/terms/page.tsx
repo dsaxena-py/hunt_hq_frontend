@@ -29,9 +29,11 @@ const sections: LegalSection[] = [
       <>
         <p>{product} is a tool for your own job search. It:</p>
         <List>
-          <li>finds job listings that match the searches you set up;</li>
+          <li>finds job listings that match the searches you set up, and watches the job boards of companies you choose;</li>
           <li>uses AI to compare your resume with a job and suggest changes, and builds a tailored resume from the ones you pick;</li>
           <li>prepares application answers and cover letters from your profile and resume;</li>
+          <li>writes interview prep (likely questions and practice stories from your resume) for jobs you choose;</li>
+          <li>shows visa sponsorship signals from job postings and from the US Department of Labor&apos;s public filing data;</li>
           <li>
             with the browser extension, fills in and sends applications you approve on supported hiring systems (currently
             Greenhouse, Lever and Ashby). Other jobs are applied to by you, on the employer&apos;s site.
@@ -137,13 +139,17 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {product} uses AI to read resumes, suggest changes and draft answers and cover letters. It is told to use only facts from
+          {product} uses AI to read resumes, suggest changes and draft answers, cover letters and interview prep. It is told to use only facts from
           your resume and profile, but AI can make mistakes: it may misread something, misjudge a job, or write something that
           isn&apos;t right for you.
         </p>
         <p>
           Treat AI output as a draft. Only add skills you really have, and make sure everything sent in your name is true. You are
           responsible for the content of your applications and resumes.
+        </p>
+        <p>
+          Visa sponsorship signals are a guide, not a promise. A posting can be out of date, and an employer&apos;s past filings
+          don&apos;t mean it will sponsor you. Confirm with the employer.
         </p>
       </>
     ),

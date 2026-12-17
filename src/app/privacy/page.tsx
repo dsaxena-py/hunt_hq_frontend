@@ -58,7 +58,16 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>Job searches and jobs:</Term> the searches you set up, the job listings we find for you, and what you do with
-            them (applied, skipped).
+            them (applied, skipped), and what happened after you applied (a reply, an interview, an offer or a rejection) if you
+            record it. We use these to build your weekly report.
+          </li>
+          <li>
+            <Term>Watched companies:</Term> the companies you watch, their job board links and your keywords, and the alerts we
+            send you about new openings and your weekly report.
+          </li>
+          <li>
+            <Term>Interview prep:</Term> the prep packs written for you (likely questions, practice stories and questions to
+            ask).
           </li>
           <li>
             <Term>Applications:</Term> the answers, cover letters and resume choices prepared for each application, and whether it
@@ -94,9 +103,10 @@ const sections: LegalSection[] = [
       <>
         <p>We use your data only to run {product} for you:</p>
         <List>
-          <li>to find jobs that match your searches each morning;</li>
+          <li>to find jobs that match your searches each morning, and to check the job boards of companies you watch;</li>
           <li>to read your resume and compare it with job postings, and to build tailored resumes from the changes you pick;</li>
           <li>to prepare application answers and cover letters, and to fill in application forms when you approve them;</li>
+          <li>to write interview prep for jobs you ask about, and to show your weekly report;</li>
           <li>to keep your account secure, prevent abuse, and fix problems;</li>
           <li>to tell you about important changes to {product}, your trial or your subscription.</li>
         </List>
@@ -134,7 +144,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           {product} uses Claude, an AI model provided by Anthropic, PBC through its API. When you upload a resume, check it against
-          a job, or prepare an application, we send Anthropic:
+          a job, prepare an application or ask for interview prep, we send Anthropic:
         </p>
         <List>
           <li>the text of your resume;</li>
@@ -171,6 +181,12 @@ const sections: LegalSection[] = [
             Anthropic (AI processing, see above), Supabase (database hosting), our application and website hosting providers, and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
+          </li>
+          <li>
+            <Term>Job boards of companies you watch.</Term> We read Greenhouse, Lever and Ashby&apos;s public job listings for those
+            companies. We send them nothing about you; the boards see only that {product} looked at a company&apos;s openings.
+            Visa sponsorship history comes from the US Department of Labor&apos;s public filing data, which we download; we send
+            nothing about you there either.
           </li>
           <li>
             <Term>Legal reasons.</Term> If the law requires it, or to protect the rights, safety or property of our users, the

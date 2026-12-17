@@ -16,7 +16,7 @@ import {
   buttonClass,
   inputClass,
 } from "@/components/ui";
-import { apiErrorMessage, listJobs } from "@/lib/api";
+import { apiErrorMessage, getProfile, listJobs } from "@/lib/api";
 
 const PAGE_SIZE = 30;
 
@@ -33,7 +33,13 @@ const routeTabs = [
   { value: "manual", label: "Apply yourself" },
 ];
 
-type JobSearch = { status?: string; route?: string; q?: string; page?: string };
+const visaTabs = [
+  { value: "", label: "Any" },
+  { value: "likely", label: "Likely to sponsor" },
+  { value: "open", label: "Hide “no sponsorship”" },
+];
+
+type JobSearch = { status?: string; route?: string; visa?: string; q?: string; page?: string };
 
 function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
@@ -100,6 +106,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
   const s: JobSearch = {
     status: first(sp.status) ?? "new",
     route: first(sp.route) ?? "",
+    visa: first(sp.visa) ?? "",
     q: first(sp.q) ?? "",
     page: first(sp.page),
   };
@@ -110,21 +117,27 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
     const qs = new URLSearchParams();
     if (next.status && next.status !== "new") qs.set("status", next.status);
     if (next.route) qs.set("route", next.route);
+    if (next.visa) qs.set("visa", next.visa);
     if (next.q) qs.set("q", next.q);
     if (next.page && next.page !== "1") qs.set("page", next.page);
     const str = qs.toString();
     return str ? `/?${str}` : "/";
   };
 
-  let data;
+  let data, needsVisa;
   try {
-    data = await listJobs({
-      status: s.status === "all" ? undefined : s.status,
-      route: s.route,
-      q: s.q,
-      limit: PAGE_SIZE,
-      offset: (page - 1) * PAGE_SIZE,
-    });
+    const visa = s.visa === "likely" || s.visa === "open" ? s.visa : "";
+    [data, needsVisa] = await Promise.all([
+      listJobs({
+        status: s.status === "all" ? undefined : s.status,
+        route: s.route,
+        visa,
+        q: s.q,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      }),
+      getProfile().then((p) => p.profile.needs_sponsorship === true),
+    ]);
   } catch (err) {
     return <ErrorBox title="Couldn't load jobs" message={apiErrorMessage(err)} />;
   }
@@ -137,6 +150,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
         <form action="/" className="relative sm:w-72">
           {s.status !== "new" && <input type="hidden" name="status" value={s.status} />}
           {s.route && <input type="hidden" name="route" value={s.route} />}
+          {s.visa && <input type="hidden" name="visa" value={s.visa} />}
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-neutral-400" strokeWidth={1.8} aria-hidden />
           <input
             name="q"
@@ -147,20 +161,28 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
           />
         </form>
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <Segmented size="sm" items={routeTabs.map((t) => ({ label: t.label, href: href({ route: t.value }), active: t.value === s.route }))} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Segmented size="sm" items={routeTabs.map((t) => ({ label: t.label, href: href({ route: t.value }), active: t.value === s.route }))} />
+          {(needsVisa || s.visa) && (
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="text-xs font-medium text-neutral-500">Visa</span>
+              <Segmented size="sm" items={visaTabs.map((t) => ({ label: t.label, href: href({ visa: t.value }), active: t.value === s.visa }))} />
+            </div>
+          )}
+        </div>
         <p className="shrink-0 text-sm text-neutral-500 tabular-nums">
           {data.total} {data.total === 1 ? "job" : "jobs"}
         </p>
       </div>
 
       {data.jobs.length === 0 ? (
-        <JobsEmpty status={s.status!} filtered={Boolean(s.q || s.route)} />
+        <JobsEmpty status={s.status!} filtered={Boolean(s.q || s.route || s.visa)} />
       ) : (
         <ul className="grid gap-3 2xl:grid-cols-2">
           {data.jobs.map((job, n) => (
             <li key={job.id}>
-              <JobCard job={job} index={n} />
+              <JobCard job={job} index={n} showVisa={needsVisa} />
             </li>
           ))}
         </ul>
