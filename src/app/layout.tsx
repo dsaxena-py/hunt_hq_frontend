@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LogoMark } from "@/components/illustrations";
+import { TrialNotice } from "@/components/Trial";
 import { UserMenu } from "@/components/UserMenu";
 
 import "./globals.css";
@@ -66,7 +67,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 2xl:max-w-7xl">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 2xl:max-w-7xl">
+          <Suspense>
+            <TrialNotice />
+          </Suspense>
+          {children}
+        </main>
         <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-8 text-xs text-neutral-400 sm:px-6 2xl:max-w-7xl">
           <span>Fresh jobs every morning at 8:45.</span>
           <nav aria-label="Legal" className="flex gap-4">

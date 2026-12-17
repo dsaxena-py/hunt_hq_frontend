@@ -4,8 +4,10 @@ import Link from "next/link";
 import { signOut } from "@/app/auth-actions";
 import { getProfile } from "@/lib/api";
 import { getSessionToken } from "@/lib/session";
+import type { Trial } from "@/lib/types";
 
 import { NavLinks } from "./NavLinks";
+import { TrialChip } from "./Trial";
 import { buttonClass } from "./ui";
 
 /** Header navigation for the signed-in user. Reads the session, so render inside <Suspense>. */
@@ -20,9 +22,11 @@ export async function UserMenu() {
     );
   }
   let name = "Profile";
+  let trial: Trial | undefined;
   try {
-    const { email, profile } = await getProfile();
+    const { email, profile, trial: t } = await getProfile();
     name = profile.first_name || email;
+    trial = t;
   } catch {
     // Fall back to a generic label; the page itself shows any error.
   }
@@ -32,6 +36,7 @@ export async function UserMenu() {
         <NavLinks />
       </nav>
       <div className="flex items-center gap-1">
+        {trial && <TrialChip trial={trial} />}
         <Link
           href="/extension"
           transitionTypes={["nav-tab"]}

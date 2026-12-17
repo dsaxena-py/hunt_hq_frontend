@@ -191,6 +191,15 @@ export interface ProfileResponse {
   /** Claude is configured: resumes are read and can be tailored. */
   ai_enabled: boolean;
   completion: Completion;
+  trial: Trial;
+}
+
+/** The free trial (models.Trial in the backend). */
+export interface Trial {
+  ends_at: string;
+  /** Whole days left, rounded up; 0 once it has ended. */
+  days_left: number;
+  active: boolean;
 }
 
 export interface MissingField {
