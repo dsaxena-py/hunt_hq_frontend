@@ -1,4 +1,4 @@
-import { LogOut, Puzzle } from "lucide-react";
+import { LogOut, Puzzle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
@@ -23,10 +23,12 @@ export async function UserMenu() {
   }
   let name = "Profile";
   let trial: Trial | undefined;
+  let admin = false;
   try {
-    const { email, profile, trial: t } = await getProfile();
+    const { email, profile, trial: t, is_admin } = await getProfile();
     name = profile.first_name || email;
     trial = t;
+    admin = is_admin;
   } catch {
     // Fall back to a generic label; the page itself shows any error.
   }
@@ -37,6 +39,17 @@ export async function UserMenu() {
       </nav>
       <div className="flex items-center gap-1">
         {trial && <TrialChip trial={trial} />}
+        {admin && (
+          <Link
+            href="/admin/trials"
+            transitionTypes={["nav-tab"]}
+            className={`${buttonClass.ghost} size-9 px-0`}
+            title="Trial requests"
+          >
+            <ShieldCheck className="size-4" strokeWidth={1.8} aria-hidden />
+            <span className="sr-only">Trial requests</span>
+          </Link>
+        )}
         <Link
           href="/extension"
           transitionTypes={["nav-tab"]}

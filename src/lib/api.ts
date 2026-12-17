@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { getSessionToken } from "./session";
 import type {
+  AdminTrialRequest,
   AutoApplyOptions,
   ResumeChoice,
   Application,
@@ -17,6 +18,7 @@ import type {
   ResumeReviewResponse,
   ReviewSelection,
   SearchQuery,
+  TrialExtensionRequest,
   User,
   WorkdayCompany,
 } from "./types";
@@ -207,3 +209,10 @@ export const disconnectExtension = () => request<void>("/extension/token", { met
 export const getAutoApplyOptions = (jobId: number) => request<AutoApplyOptions>(`/jobs/${jobId}/auto-apply`);
 export const autoApply = (jobId: number, resume: ResumeChoice) =>
   request<Application>(`/jobs/${jobId}/auto-apply`, { method: "POST", body: JSON.stringify({ resume }) });
+
+export const requestTrialExtension = (reason: string) =>
+  request<unknown>("/trial/extension", { method: "POST", body: JSON.stringify({ reason }) });
+export const listTrialRequests = (status: "pending" | "decided") =>
+  request<{ requests: AdminTrialRequest[] }>(`/admin/trial-requests?status=${status}`);
+export const decideTrialRequest = (id: number, body: { decision: "approve" | "decline"; days?: number; response?: string }) =>
+  request<TrialExtensionRequest>(`/admin/trial-requests/${id}`, { method: "POST", body: JSON.stringify(body) });

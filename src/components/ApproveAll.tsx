@@ -16,16 +16,26 @@ export function ApproveAll({
   profilePercent,
   profileDone,
   extensionConnected,
+  trialActive = true,
 }: {
   ready: number;
   profilePercent: number;
   profileDone: boolean;
   extensionConnected: boolean;
+  trialActive?: boolean;
 }) {
   const ext = useExtension();
   const [resume, setResume] = useState<ResumeChoice>("tailored");
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+
+  if (!trialActive) {
+    return (
+      <p className="max-w-xs text-sm text-neutral-300 dark:text-neutral-600">
+        Your free trial has ended, so auto apply is paused. You can ask for more time from the notice above.
+      </p>
+    );
+  }
 
   if (!profileDone || !extensionConnected) {
     return (

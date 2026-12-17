@@ -80,6 +80,10 @@ const sections: LegalSection[] = [
             as our Privacy Policy explains.
           </li>
           <li>
+            <Term>More time.</Term> In the last 3 days of your trial or after it ends, you can ask us for more time from inside{" "}
+            {product}. Extensions are at our discretion, and an account can ask up to 3 times.
+          </li>
+          <li>
             <Term>Billing.</Term> Subscriptions are paid in advance for each billing period and renew automatically until you
             cancel. Prices may not include taxes, which are added where required.
           </li>

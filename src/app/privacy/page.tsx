@@ -37,7 +37,7 @@ const sections: LegalSection[] = [
         <List>
           <li>
             <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
-            password itself.
+            password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply.
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),

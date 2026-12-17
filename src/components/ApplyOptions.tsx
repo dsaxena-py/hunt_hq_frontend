@@ -103,7 +103,8 @@ export function ApplyOptions({ job, options }: { job: Job; options: AutoApplyOpt
   const installed = ext.state.status === "ready";
   // The server knows a token exists; this browser's extension says whether it holds it.
   const connected = options.extension_connected && (ext.state.status !== "ready" || ext.state.connected);
-  const canAuto = options.supported && profileDone && connected;
+  const trialActive = options.trial_active !== false;
+  const canAuto = options.supported && profileDone && connected && trialActive;
   const busy = app && ["preparing", "approved", "submitting", "submitted"].includes(app.status);
   const done = job.status === "applied" || app?.status === "submitted";
 
@@ -175,6 +176,14 @@ export function ApplyOptions({ job, options }: { job: Job; options: AutoApplyOpt
           </div>
         ) : (
           <ul className="relative space-y-1.5 text-sm">
+            {!trialActive && (
+              <Check_ ok={false}>
+                Your free trial has ended, so auto apply is paused.{" "}
+                <Link href="/terms#trial" className="font-medium underline underline-offset-2">
+                  How the trial works
+                </Link>
+              </Check_>
+            )}
             <Check_ ok={options.supported}>
               {options.supported ? (
                 `${atsLabel(options.ats)} form, which the extension can fill in`

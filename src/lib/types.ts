@@ -192,6 +192,36 @@ export interface ProfileResponse {
   ai_enabled: boolean;
   completion: Completion;
   trial: Trial;
+  /** The latest trial extension request, if any. */
+  request: TrialExtensionRequest | null;
+  /** Whether the user may ask for more time now; if not, request_blocked says why. */
+  can_request: boolean;
+  request_blocked?: string;
+  /** Can review trial extension requests (/admin/trials). */
+  is_admin: boolean;
+}
+
+export type TrialRequestStatus = "pending" | "approved" | "declined";
+
+export interface TrialExtensionRequest {
+  id: number;
+  created_at: string;
+  reason: string;
+  status: TrialRequestStatus;
+  /** Days added, when approved. */
+  days: number;
+  /** The admin's note to the user. */
+  response: string;
+  decided_at: string | null;
+}
+
+/** GET /admin/trial-requests */
+export interface AdminTrialRequest extends TrialExtensionRequest {
+  email: string;
+  name: string;
+  signed_up_at: string;
+  trial: Trial;
+  earlier_requests: number;
 }
 
 /** The free trial (models.Trial in the backend). */
@@ -225,6 +255,8 @@ export interface AutoApplyOptions {
   ats: string;
   completion: Completion;
   extension_connected: boolean;
+  /** False once the free trial has ended: auto apply is paused. */
+  trial_active: boolean;
   has_tailored: boolean;
   resume_file_name: string;
   application: Application | null;

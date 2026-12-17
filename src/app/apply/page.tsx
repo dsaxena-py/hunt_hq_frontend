@@ -113,7 +113,7 @@ async function Applications() {
             </div>
           </div>
           <div className="flex flex-wrap items-start gap-2">
-            {can_prepare > 0 && !busy && (
+            {can_prepare > 0 && !busy && profile.trial?.active !== false && (
               <ActionButton action={prepareApplications.bind(null, undefined)} pendingText="Starting…" variant="secondary">
                 <Wand2 className="size-4" strokeWidth={1.8} aria-hidden />
                 Prepare {can_prepare}
@@ -125,6 +125,7 @@ async function Applications() {
                 profilePercent={profile.completion.percent}
                 profileDone={profile.completion.missing.length === 0}
                 extensionConnected={extension.connected}
+                trialActive={profile.trial?.active !== false}
               />
             )}
           </div>
