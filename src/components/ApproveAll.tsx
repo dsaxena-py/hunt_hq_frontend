@@ -16,23 +16,27 @@ export function ApproveAll({
   profilePercent,
   profileDone,
   extensionConnected,
-  trialActive = true,
+  canApply = true,
 }: {
   ready: number;
   profilePercent: number;
   profileDone: boolean;
   extensionConnected: boolean;
-  trialActive?: boolean;
+  /** False on plans without applications (Free). */
+  canApply?: boolean;
 }) {
   const ext = useExtension();
   const [resume, setResume] = useState<ResumeChoice>("tailored");
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
-  if (!trialActive) {
+  if (!canApply) {
     return (
       <p className="max-w-xs text-sm text-neutral-300 dark:text-neutral-600">
-        Your free trial has ended, so auto apply is paused. You can ask for more time from the notice above.
+        The Free plan doesn&apos;t include sending applications.{" "}
+        <Link href="/billing" className="font-medium underline underline-offset-2">
+          See plans
+        </Link>
       </p>
     );
   }

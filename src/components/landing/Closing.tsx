@@ -3,10 +3,12 @@
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { ArrowRight, Check, EyeOff, Hand, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useRef, type ComponentType } from "react";
+import { useRef, useState, type ComponentType } from "react";
 
 import { LogoMark } from "@/components/illustrations";
 import { legal } from "@/lib/legal";
+import { LIMIT_ROWS, PRICES, REGION_NAMES, REGION_TERMS, TIER_BLURBS, TIER_LIMITS, TIER_NAMES, formatPrice, periodLabel, savings } from "@/lib/plans";
+import type { PaidTier, Region, Tier } from "@/lib/types";
 import { site } from "@/lib/site";
 
 import { ScrubWords, SectionHead, frame, useScrubbed } from "./scroll";
@@ -93,9 +95,9 @@ export function Pricing() {
     <section id="pricing" className={`relative scroll-mt-24 py-24 ${frame}`}>
       <SectionHead
         eyebrow="Pricing"
-        title="Try everything,"
-        accent={`free for ${legal.trialDays} days.`}
-        text="No card needed to start. Paid plans are on the way, and we'll tell you before anything changes."
+        title="Start with"
+        accent={`${legal.trialDays} days free.`}
+        text="No card needed to start. After the trial, stay on Free or pick the plan that fits your search."
       />
       <div ref={ref} className="mt-14 [perspective:1400px]">
         <motion.div style={{ rotateX, scale, y, opacity }} className="glow-border relative mx-auto max-w-5xl origin-bottom rounded-[32px] p-px">
@@ -107,7 +109,10 @@ export function Pricing() {
                 <motion.span aria-hidden>{dayText}</motion.span>
                 <span className="ml-2 text-2xl text-neutral-500">days</span>
               </p>
-              <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">Every feature included. Ask for more time from inside the app if you need it.</p>
+              <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+                Starter&apos;s features, with up to 10 prepared applications and 5 resume checks. Ask for more time from inside
+                the app if you need it.
+              </p>
               <a
                 href={`${site.appUrl}/signup`}
                 className="press group mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-900 px-6 text-[15px] font-medium text-neutral-50 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
@@ -124,7 +129,95 @@ export function Pricing() {
           </div>
         </motion.div>
       </div>
+      <PlanCards />
     </section>
+  );
+}
+
+const tierOrder: Tier[] = ["free", "starter", "pro"];
+
+/** Free, Starter and Pro with the US or India prices. Mirrors the app's /billing page. */
+function PlanCards() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 40%"] });
+  const p = useScrubbed(scrollYProgress);
+  const [region, setRegion] = useState<Region>("us");
+  const [months, setMonths] = useState<1 | 3>(1);
+  const toggle = (on: boolean) =>
+    `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? "bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900" : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"}`;
+  return (
+    <div ref={ref} className="mx-auto mt-16 max-w-5xl">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <div role="radiogroup" aria-label="Prices for" className="inline-flex rounded-full border border-neutral-200 bg-white/70 p-1 dark:border-neutral-800 dark:bg-neutral-900/60">
+          {(["us", "in"] as Region[]).map((r) => (
+            <button key={r} type="button" role="radio" aria-checked={region === r} onClick={() => setRegion(r)} className={toggle(region === r)}>
+              {REGION_NAMES[r]}
+            </button>
+          ))}
+        </div>
+        <div role="radiogroup" aria-label="Period" className="inline-flex rounded-full border border-neutral-200 bg-white/70 p-1 dark:border-neutral-800 dark:bg-neutral-900/60">
+          {([1, 3] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={months === m} onClick={() => setMonths(m)} className={toggle(months === m)}>
+              {m === 1 ? "1 month" : `3 months · save ${savings(region, "pro")}%`}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-neutral-500">{REGION_TERMS[region]}</p>
+      <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {tierOrder.map((tier, k) => (
+          <PlanCard key={tier} tier={tier} region={region} months={months} k={k} p={p} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function PlanCard({ tier, region, months, k, p }: { tier: Tier; region: Region; months: 1 | 3; k: number; p: MotionValue<number> }) {
+  const at = [k * 0.15, k * 0.15 + 0.55];
+  const y = useTransform(p, at, [80, 0]);
+  const rotate = useTransform(p, at, [(k - 1) * 6, 0]);
+  const opacity = useTransform(p, [at[0], at[0] + 0.3], [0, 1]);
+  const featured = tier === "pro";
+  const price = tier === "free" ? (region === "in" ? "₹0" : "$0") : formatPrice(PRICES[region][tier as PaidTier][months], region);
+  return (
+    <motion.li
+      style={{ y, rotate, opacity }}
+      className={`flex flex-col rounded-[28px] border p-7 ${
+        featured
+          ? "border-neutral-900 bg-neutral-900 text-neutral-100 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
+          : "border-neutral-200/80 bg-white/80 text-neutral-900 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-50"
+      }`}
+    >
+      <h3 className="font-display text-3xl">{TIER_NAMES[tier]}</h3>
+      <p className={`mt-1 text-sm ${featured ? "opacity-75" : "text-neutral-500"}`}>{TIER_BLURBS[tier]}</p>
+      <p className="mt-5 flex items-baseline gap-1.5">
+        <span className="font-display text-5xl tabular-nums">{price}</span>
+        <span className={`text-sm ${featured ? "opacity-75" : "text-neutral-500"}`}>{tier === "free" ? "forever" : periodLabel(months, region)}</span>
+      </p>
+      <ul className="mt-5 flex-1 space-y-2 text-sm">
+        {LIMIT_ROWS.map((row) => {
+          const n = TIER_LIMITS[tier][row.key];
+          return (
+            <li key={row.key} className={`flex items-start gap-2 ${n === 0 ? "opacity-50" : ""}`}>
+              <Check className="mt-0.5 size-4 shrink-0" strokeWidth={2} aria-hidden />
+              <span className="flex-1">{row.label}</span>
+              <span className="font-medium tabular-nums">{n === 0 ? "None" : row.unit(tier, n)}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <a
+        href={`${site.appUrl}/signup`}
+        className={`press mt-6 inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium ${
+          featured
+            ? "bg-neutral-50 text-neutral-900 hover:bg-white dark:bg-neutral-900 dark:text-neutral-50"
+            : "border border-neutral-300 bg-white/80 text-neutral-800 hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900/70 dark:text-neutral-100"
+        }`}
+      >
+        {tier === "free" ? "Start free" : "Start with the free trial"}
+      </a>
+    </motion.li>
   );
 }
 

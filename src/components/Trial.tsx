@@ -12,31 +12,6 @@ const WARN_DAYS = 3;
 
 const endDate = (t: Trial) => new Date(t.ends_at).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
-/**
- * Header chip: days left in the free trial. Hidden below the lg breakpoint, where the
- * header is full of nav labels; TrialNotice covers the last days there.
- */
-export function TrialChip({ trial }: { trial: Trial }) {
-  const soon = trial.active && trial.days_left <= WARN_DAYS;
-  const tone = !trial.active
-    ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-200"
-    : soon
-      ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
-      : "border-neutral-200 bg-white/70 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-300";
-  const label = trial.active ? `${trial.days_left} day${trial.days_left === 1 ? "" : "s"} left in your free trial` : "Free trial ended";
-  return (
-    <Link
-      href="/terms#trial"
-      title={trial.active ? `Free trial ends ${endDate(trial)}` : `Free trial ended ${endDate(trial)}`}
-      aria-label={label}
-      className={`press hidden h-8 shrink-0 lg:inline-flex items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium tabular-nums ${tone}`}
-    >
-      <Hourglass className="size-3.5" strokeWidth={1.8} aria-hidden />
-      {trial.active ? `${trial.days_left} ${trial.days_left === 1 ? "day" : "days"} left` : "Trial ended"}
-    </Link>
-  );
-}
-
 /** Days after a reply to an extension request during which the notice still shows it. */
 const REPLY_DAYS = 7;
 
@@ -48,7 +23,6 @@ function within(iso: string, days: number) {
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
 const tones = {
-  red: "border-red-200 bg-red-50/80 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200",
   amber: "border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200",
   green: "border-emerald-200 bg-emerald-50/80 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200",
 };
@@ -65,9 +39,12 @@ export async function TrialNotice() {
   } catch {
     return null; // the page shows any error
   }
-  const { trial, request, can_request, request_blocked } = profile;
+  const { trial, request, can_request, request_blocked, plan } = profile;
   if (!trial) return null;
-  const ended = !trial.active;
+  // On a paid plan the trial no longer matters.
+  if (plan?.paid) return null;
+  // After the trial the notice stays for two weeks; the header chip covers the Free plan after that.
+  const ended = !trial.active && within(trial.ends_at, 14);
   const soon = trial.active && trial.days_left <= WARN_DAYS;
   const pending = request?.status === "pending";
   const recentReply =
@@ -77,20 +54,20 @@ export async function TrialNotice() {
   const approved = recentReply && request?.status === "approved";
   if (!ended && !soon && !pending && !approved) return null;
 
-  const tone = ended ? tones.red : approved && !soon ? tones.green : tones.amber;
+  const tone = ended ? tones.amber : approved && !soon ? tones.green : tones.amber;
   let headline: string;
   if (approved && !ended) {
     headline = `Your free trial was extended by ${request!.days} day${request!.days === 1 ? "" : "s"}, to ${endDate(trial)}.`;
   } else if (ended) {
-    headline = `Your free trial ended on ${endDate(trial)}.`;
+    headline = `Your free trial ended on ${endDate(trial)}, so you're on the Free plan.`;
   } else {
     headline = `Your free trial ends in ${trial.days_left} day${trial.days_left === 1 ? "" : "s"}, on ${endDate(trial)}.`;
   }
   const detail = ended
-    ? "Job searches, resume checks, and preparing and sending applications are paused. Everything you've saved is still here."
+    ? "It keeps your first search and a few resume checks going each month, but doesn't prepare or send applications. Everything you've saved is still here."
     : approved && !soon
       ? null
-      : "After that, job searches, resume checks, and preparing and sending applications pause. Everything you've saved stays.";
+      : "After that you move to the Free plan: one search, a few resume checks a month, and no prepared applications. Everything you've saved stays.";
 
   return (
     <div role="status" className={`anim-rise mb-6 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${tone}`}>
@@ -98,10 +75,9 @@ export async function TrialNotice() {
       <div className="min-w-0 flex-1 space-y-2">
         <p>
           <span className="font-medium">{headline}</span> {detail && <>{detail} </>}
-          Paid plans are coming soon. We&apos;ll tell you before anything changes, and you&apos;ll never be charged
-          without agreeing.{" "}
-          <Link href="/terms#trial" className="underline underline-offset-2">
-            How the trial works
+          You&apos;re never charged unless you choose a plan.{" "}
+          <Link href="/billing" className="font-medium underline underline-offset-2">
+            See plans
           </Link>
         </p>
         {request?.response && recentReply && (

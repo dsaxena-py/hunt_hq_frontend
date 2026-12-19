@@ -3,7 +3,7 @@ import { legal } from "@/lib/legal";
 
 export const metadata = { title: "Terms of Service · Hunt HQ" };
 
-const { product, operator, contactEmail, governingLaw, venue, trialDays, graceDays, minimumAge } = legal;
+const { product, operator, contactEmail, governingLaw, venue, trialDays, minimumAge } = legal;
 
 const sections: LegalSection[] = [
   {
@@ -63,39 +63,54 @@ const sections: LegalSection[] = [
   },
   {
     id: "trial",
-    title: "Free trial and subscription",
+    title: "Free trial, plans and payment",
     body: (
       <>
         <List>
           <li>
-            <Term>Free trial.</Term> New accounts get a {trialDays}-day free trial with full access, starting when you create your
-            account. You don&apos;t need to give payment details to start it. One free trial per person.
+            <Term>Free trial.</Term> New accounts get a {trialDays}-day free trial, starting when you create your account. It
+            includes Starter&apos;s features, with up to 10 prepared applications and 5 resume checks in total. You don&apos;t need to
+            give payment details to start it. One free trial per person.
           </li>
           <li>
-            <Term>After the trial.</Term> {product} is a paid service. To keep using it after the trial, you need a paid
-            subscription. We will show you the price and plan details before you subscribe, and we never charge you without your
-            agreement.
+            <Term>After the trial</Term> you move to the Free plan unless you choose a paid one. The Free plan keeps one saved
+            search and one watched company going, with a few resume checks and an interview prep each month. It doesn&apos;t prepare
+            or send applications. Nothing you saved is deleted.
           </li>
           <li>
-            <Term>If you don&apos;t subscribe,</Term> we may pause your access, including job searches and sending applications.
-            Your data stays for {graceDays} days so you can subscribe and pick up where you left off; after that we may delete it,
-            as our Privacy Policy explains.
+            <Term>Plans and limits.</Term> Paid plans (Starter and Pro) differ in how many searches, watched companies, prepared
+            applications, resume checks and interview preps they allow; the Plans page shows the current limits and prices before
+            you pay. Monthly allowances count over the last 30 days. When you reach a limit, that feature waits until it frees up
+            or you upgrade.
           </li>
           <li>
             <Term>More time.</Term> In the last 3 days of your trial or after it ends, you can ask us for more time from inside{" "}
             {product}. Extensions are at our discretion, and an account can ask up to 3 times.
           </li>
           <li>
-            <Term>Billing.</Term> Subscriptions are paid in advance for each billing period and renew automatically until you
-            cancel. Prices may not include taxes, which are added where required.
+            <Term>Paying.</Term> Payments are handled by Stripe. We never see or store your full card number. Prices may not include
+            taxes, which are added where required. We never charge you without your agreement.
           </li>
           <li>
-            <Term>Cancelling.</Term> You can cancel at any time; you keep access until the end of the period you paid for. Fees
-            already paid are not refunded, except where the law requires it or we say otherwise.
+            <Term>US plans</Term> are subscriptions billed in US dollars, in advance, every month or every 3 months. They renew
+            automatically until you cancel. You can cancel any time from Manage billing on the Plans page and keep the plan until the
+            end of the period you paid for. Changing plans charges or credits the difference straight away.
           </li>
           <li>
-            <Term>Price changes.</Term> We will tell you at least 30 days before a price change affects you, so you can cancel
-            first if you prefer.
+            <Term>India plans</Term> are one-time passes paid in rupees for 1 or 3 months. They don&apos;t renew: buy another pass
+            when one ends (a pass bought early starts when the current one ends). India prices need a card issued in India; a
+            payment with any other card is refunded automatically and no plan is added.
+          </li>
+          <li>
+            <Term>Refunds.</Term> Fees already paid are not refunded, except where the law requires it, for a payment with a card
+            from outside India on India prices, or where we say otherwise.
+          </li>
+          <li>
+            <Term>Price changes.</Term> We will tell you at least 30 days before a price change affects a subscription, so you can
+            cancel first if you prefer. A pass you&apos;ve paid for keeps its price.
+          </li>
+          <li>
+            <Term>Deleting your account</Term> cancels any subscription straight away. Unused time isn&apos;t refunded.
           </li>
         </List>
       </>
@@ -323,7 +338,7 @@ export default function TermsPage() {
       title="Terms of Service"
       intro={
         <p>
-          The rules for using {product}: what it does, your {trialDays}-day free trial and subscription, and what you and we are
+          The rules for using {product}: what it does, your {trialDays}-day free trial, plans and payments, and what you and we are
           each responsible for when applications are sent in your name.
         </p>
       }

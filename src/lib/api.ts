@@ -20,6 +20,9 @@ import type {
   Job,
   Profile,
   ProfileResponse,
+  BillingState,
+  PaidTier,
+  Region,
   Resume,
   ResumeReviewResponse,
   ReviewSelection,
@@ -40,6 +43,8 @@ export class ApiError extends Error {
     readonly status: number,
     /** Per-field messages, when the backend sends them. */
     readonly fields?: Record<string, string>,
+    /** Machine-readable reason, e.g. "plan_limit" (402: the plan doesn't allow it). */
+    readonly code?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -98,7 +103,7 @@ async function request<T>(path: string, { auth = true, ...init }: RequestOptions
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new ApiError(body?.error ?? `Backend returned HTTP ${res.status}`, res.status, body?.fields);
+    throw new ApiError(body?.error ?? `Backend returned HTTP ${res.status}`, res.status, body?.fields, body?.code);
   }
   return body as T;
 }
@@ -130,6 +135,14 @@ export const deleteAccount = (password: string) =>
 export const getMe = () => request<{ user: User; has_resume: boolean }>("/auth/me");
 
 export const getProfile = () => request<ProfileResponse>("/profile");
+
+// Plans and billing (Stripe). The backend makes the Stripe pages; the browser only follows their links.
+export const getBilling = () => request<BillingState>("/billing");
+export const startCheckout = (body: { region: Region; plan: PaidTier; months: number }) =>
+  request<{ url: string }>("/billing/checkout", { method: "POST", body: JSON.stringify(body) });
+export const openBillingPortal = () => request<{ url: string }>("/billing/portal", { method: "POST" });
+export const changePlan = (body: { plan: PaidTier; months: number }) =>
+  request<void>("/billing/change", { method: "POST", body: JSON.stringify(body) });
 export const updateProfile = (body: Profile) =>
   request<ProfileResponse>("/profile", { method: "PUT", body: JSON.stringify(body) });
 export const uploadResume = (file: File) => {

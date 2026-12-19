@@ -3,7 +3,7 @@ import { legal } from "@/lib/legal";
 
 export const metadata = { title: "Privacy Policy · Hunt HQ" };
 
-const { product, operator, operatorLocation, contactEmail, minimumAge, graceDays } = legal;
+const { product, operator, operatorLocation, contactEmail, minimumAge } = legal;
 
 const sections: LegalSection[] = [
   {
@@ -37,7 +37,8 @@ const sections: LegalSection[] = [
         <List>
           <li>
             <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
-            password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply.
+            password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply. How
+            much of your plan you&apos;ve used (counts of resume checks, interview preps and resume uploads).
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
@@ -89,8 +90,9 @@ const sections: LegalSection[] = [
             providers keep standard server logs (such as IP address, time and page requested) for security and troubleshooting.
           </li>
           <li>
-            <Term>Payment details:</Term> we don&apos;t collect any today. When paid plans start, a payment provider will handle
-            card details, and we will update this policy before that happens.
+            <Term>Payment details:</Term> Stripe handles payments. We never see or store your full card number. We keep your plan,
+            its dates, your Stripe customer and subscription IDs, and a record of each payment (plan, amount, currency, date and
+            whether it was refunded). For India prices we check the country that issued your card, which Stripe tells us.
           </li>
         </List>
       </>
@@ -178,7 +180,8 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
-            Anthropic (AI processing, see above), Supabase (database hosting), our application and website hosting providers, our email provider, which delivers
+            Anthropic (AI processing, see above), Stripe (payments: it receives your email address and the card details you
+            enter on its checkout page), Supabase (database hosting), our application and website hosting providers, our email provider, which delivers
             account emails to your address (a welcome email when you sign up, and password reset links), and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
@@ -254,8 +257,8 @@ const sections: LegalSection[] = [
         <li>We keep your data while your account is open, so your searches, resume and applications are there when you come back.</li>
         <li>When you replace or remove your resume, the old file is deleted.</li>
         <li>
-          If your trial or subscription ends and you don&apos;t renew, we keep your data for {graceDays} days so you can come back,
-          then we may delete your account.
+          After your trial or a paid plan ends you stay on the Free plan, and we keep your data while your account is open. Stripe
+          keeps its own payment records as the law requires, even after you delete your account.
         </li>
         <li>
           When you delete your account on your Profile page, your data is deleted from our database right away. If you ask us

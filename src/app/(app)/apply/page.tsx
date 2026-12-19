@@ -125,7 +125,7 @@ async function Applications() {
                 profilePercent={profile.completion.percent}
                 profileDone={profile.completion.missing.length === 0}
                 extensionConnected={extension.connected}
-                trialActive={profile.trial?.active !== false}
+                canApply={(profile.plan?.limits.applications ?? 1) > 0}
               />
             )}
           </div>

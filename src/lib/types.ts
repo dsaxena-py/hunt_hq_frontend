@@ -323,6 +323,79 @@ export interface ProfileResponse {
   request_blocked?: string;
   /** Can review trial extension requests (/admin/trials). */
   is_admin: boolean;
+  /** The user's plan (Free, the trial, Starter or Pro) and its limits. */
+  plan: Plan;
+}
+
+export type Tier = "free" | "trial" | "starter" | "pro";
+export type PaidTier = "starter" | "pro";
+/** Price list: US subscriptions or India one-time passes. */
+export type Region = "us" | "in";
+
+/** What a plan allows (plans.Limits in the backend). */
+export interface PlanLimits {
+  searches: number;
+  watchlist: number;
+  /** Per 24 hours on paid plans; in total during the trial. */
+  applications: number;
+  resume_checks: number;
+  interview_preps: number;
+  resume_reads: number;
+}
+
+/** plans.Plan in the backend. */
+export interface Plan {
+  tier: Tier;
+  limits: PlanLimits;
+  /** When a paid plan or the trial ends; for a renewing subscription, the next renewal. */
+  until: string | null;
+  months?: number;
+  /** A subscription (US) rather than a one-time pass. */
+  renews: boolean;
+  /** A subscription set to end at `until`. */
+  cancels: boolean;
+  status?: string;
+  paid: boolean;
+  /** Monthly allowances (and the trial's totals) count from here. */
+  period_start: string;
+}
+
+export type PlanUsage = PlanLimits;
+
+export interface BillingOffer {
+  region: Region;
+  plan: PaidTier;
+  months: number;
+  /** Cents or paise. */
+  amount: number;
+  currency: "usd" | "inr";
+  renews: boolean;
+}
+
+export interface Payment {
+  id: number;
+  created_at: string;
+  plan: PaidTier;
+  months: number;
+  renews: boolean;
+  amount: number;
+  currency: string;
+  status: "paid" | "refunded";
+  note?: string;
+}
+
+/** GET /billing */
+export interface BillingState {
+  /** Payments are set up on the backend. */
+  enabled: boolean;
+  plan: Plan;
+  usage: PlanUsage;
+  tiers: Record<Tier, PlanLimits>;
+  offers: BillingOffer[];
+  /** The price list to show first. */
+  region: Region;
+  has_customer: boolean;
+  payments: Payment[];
 }
 
 export type TrialRequestStatus = "pending" | "approved" | "declined";
@@ -379,8 +452,8 @@ export interface AutoApplyOptions {
   ats: string;
   completion: Completion;
   extension_connected: boolean;
-  /** False once the free trial has ended: auto apply is paused. */
-  trial_active: boolean;
+  /** False on plans without applications (Free): auto apply is unavailable. */
+  can_apply: boolean;
   has_tailored: boolean;
   resume_file_name: string;
   application: Application | null;

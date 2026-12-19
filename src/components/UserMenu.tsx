@@ -1,14 +1,14 @@
-import { LogOut, Puzzle, ShieldCheck } from "lucide-react";
+import { CreditCard, LogOut, Puzzle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
 import { getProfile, listAlerts } from "@/lib/api";
 import { getSessionToken } from "@/lib/session";
-import type { Alert, Trial } from "@/lib/types";
+import type { Alert, Plan, Trial } from "@/lib/types";
 
 import { AlertsBell } from "./AlertsBell";
 import { NavLinks } from "./NavLinks";
-import { TrialChip } from "./Trial";
+import { PlanChip } from "./PlanChip";
 import { buttonClass, iconButtonClass } from "./ui";
 
 /** Header navigation for the signed-in user. Reads the session, so render inside <Suspense>. */
@@ -24,16 +24,18 @@ export async function UserMenu() {
   }
   let name = "Profile";
   let trial: Trial | undefined;
+  let plan: Plan | undefined;
   let admin = false;
   let alerts: Alert[] = [];
   let unread = 0;
   try {
-    const [{ email, profile, trial: t, is_admin }, a] = await Promise.all([
+    const [{ email, profile, trial: t, plan: p, is_admin }, a] = await Promise.all([
       getProfile(),
       listAlerts().catch(() => ({ alerts: [], unread: 0 })),
     ]);
     name = profile.first_name || email;
     trial = t;
+    plan = p;
     admin = is_admin;
     ({ alerts, unread } = a);
   } catch {
@@ -45,8 +47,17 @@ export async function UserMenu() {
         <NavLinks />
       </nav>
       <div className="flex items-center gap-1">
-        {trial && <TrialChip trial={trial} />}
+        {plan && <PlanChip plan={plan} trial={trial} />}
         <AlertsBell alerts={alerts} unread={unread} />
+        <Link
+          href="/billing"
+          transitionTypes={["nav-tab"]}
+          className={`${iconButtonClass} lg:hidden`}
+          title="Plans and billing"
+        >
+          <CreditCard className="size-4" strokeWidth={1.8} aria-hidden />
+          <span className="sr-only">Plans and billing</span>
+        </Link>
         {/* Desktop-only: the extension needs a desktop browser, and space is short on phones. */}
         <div className="hidden items-center gap-1 sm:flex">
           {admin && (
