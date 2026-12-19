@@ -110,13 +110,12 @@ export function SearchForm({
           </div>
         </div>
         <div>
-          <label htmlFor="country" className={label}>
-            Country
-          </label>
-          <select id="country" name="country" defaultValue={f.country ?? "us"} className={inputClass}>
-            <option value="us">United States</option>
-            <option value="in">India</option>
-          </select>
+          <span className={label}>Country</span>
+          {/* The backend searches the user's own market whatever is sent. */}
+          <input type="hidden" name="country" value={f.country || "us"} />
+          <p id="country" className={`${inputClass} flex items-center text-neutral-600 dark:text-neutral-400`}>
+            {f.country === "in" ? "India" : "United States"}
+          </p>
         </div>
       </div>
 

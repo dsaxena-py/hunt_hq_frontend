@@ -2,13 +2,14 @@
 
 import { Check } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
-import { checkout, switchPlan } from "@/app/(app)/billing/actions";
+import { checkPromoCode, checkout, switchPlan } from "@/app/(app)/billing/actions";
 import { LIMIT_ROWS, PRICES, REGION_NAMES, REGION_TERMS, TIER_BLURBS, TIER_NAMES, formatPrice, periodLabel, savings } from "@/lib/plans";
 import type { PaidTier, Plan, PlanLimits, Region, Tier } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
+import { buttonClass, inputClass } from "./ui";
 
 type Months = 1 | 3;
 
@@ -54,24 +55,33 @@ function Segmented<T extends string | number>({
 }
 
 /**
- * Free, Starter and Pro side by side, with the US or India price list and the 1- or 3-month
- * period. Buying goes through Stripe Checkout; a US subscriber switches plans in place.
+ * Free, Starter and Pro side by side, in the user's market (US subscriptions
+ * or India passes) and the 1- or 3-month period. Buying goes through Stripe
+ * Checkout; a US subscriber switches plans in place. A promo code makes a US
+ * subscription start with free days.
  */
 export function PlanPicker({
   plan,
   tiers,
-  defaultRegion,
+  market,
   enabled,
+  initialPromo = "",
 }: {
   plan: Plan;
   tiers: Record<Tier, PlanLimits>;
-  defaultRegion: Region;
+  /** The user's market, from the backend. */
+  market: Region;
   enabled: boolean;
+  /** A code from the link (?promo=), checked when the page opens. */
+  initialPromo?: string;
 }) {
   const subscribed = plan.paid && plan.renews;
   const hasPass = plan.paid && !plan.renews;
-  const [region, setRegion] = useState<Region>(subscribed ? "us" : hasPass ? "in" : defaultRegion);
+  // A subscription is managed on US prices and a pass on India's, whatever the market now.
+  const region: Region = subscribed ? "us" : hasPass ? "in" : market;
   const [months, setMonths] = useState<Months>(plan.paid && plan.months === 3 ? 3 : 1);
+  const [promo, setPromo] = useState<{ code: string; trialDays: number } | null>(null);
+  const canPromo = enabled && region === "us" && !plan.paid;
   const order: Tier[] = ["free", "starter", "pro"];
 
   function cta(tier: Tier) {
@@ -84,7 +94,6 @@ export function PlanPicker({
       return <p className="text-sm text-neutral-500">Payments open soon.</p>;
     }
     if (subscribed) {
-      if (region === "in") return <p className="text-sm text-neutral-500">You have a US subscription. Change it on the US prices.</p>;
       if (plan.tier === t && plan.months === months) return <Current />;
       return (
         <ActionButton
@@ -97,16 +106,18 @@ export function PlanPicker({
         </ActionButton>
       );
     }
-    if (hasPass && region === "us") {
-      return <p className="text-sm text-neutral-500">You have a pass until it ends. You can subscribe after that.</p>;
-    }
     if (plan.paid && plan.tier === "pro" && t === "starter") {
       return <p className="text-sm text-neutral-500">You have Pro until it ends.</p>;
     }
     const verb = plan.paid && plan.tier === t ? (region === "in" ? "Add" : "Renew") : region === "in" ? "Buy" : "Get";
-    const label = region === "in" ? `${verb} ${months === 1 ? "1 month" : "3 months"}` : `${verb} ${name}`;
+    let label = region === "in" ? `${verb} ${months === 1 ? "1 month" : "3 months"}` : `${verb} ${name}`;
+    if (promo && canPromo) label = `Start ${promo.trialDays} days free`;
     return (
-      <ActionButton variant={t === "pro" ? "primary" : "secondary"} action={() => checkout(region, t, months)} pendingText="Opening checkout…">
+      <ActionButton
+        variant={t === "pro" ? "primary" : "secondary"}
+        action={() => checkout(region, t, months, canPromo ? promo?.code : undefined)}
+        pendingText="Opening checkout…"
+      >
         {label}
       </ActionButton>
     );
@@ -115,13 +126,7 @@ export function PlanPicker({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Segmented
-          id="region"
-          label="Prices for"
-          value={region}
-          onChange={setRegion}
-          options={(["us", "in"] as Region[]).map((r) => ({ value: r, label: REGION_NAMES[r] }))}
-        />
+        <span className="text-sm text-neutral-500">Prices for {REGION_NAMES[region]}</span>
         <Segmented
           id="months"
           label="Period"
@@ -134,6 +139,7 @@ export function PlanPicker({
         />
       </div>
       <p className="max-w-2xl text-sm text-neutral-500">{REGION_TERMS[region]}</p>
+      {canPromo && <PromoField applied={promo} onApply={setPromo} initial={initialPromo} />}
 
       <div className="grid gap-4 md:grid-cols-3">
         {order.map((tier, i) => {
@@ -172,6 +178,11 @@ export function PlanPicker({
                   {tier === "free" ? "forever" : periodLabel(months, region)}
                 </span>
               </p>
+              {tier !== "free" && promo && canPromo && (
+                <p className="mt-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                  Free for {promo.trialDays} days, then {formatPrice(PRICES[region][tier as PaidTier][months], region)} {periodLabel(months, region)}
+                </p>
+              )}
               <ul className="mt-5 flex-1 space-y-2 text-sm">
                 {LIMIT_ROWS.map((row) => {
                   const n = limits[row.key];
@@ -195,4 +206,97 @@ export function PlanPicker({
 
 function Current() {
   return <p className="text-sm font-medium opacity-75">Your current plan</p>;
+}
+
+/** "Have a promo code?": checks a code and shows what it gives. */
+function PromoField({
+  applied,
+  onApply,
+  initial,
+}: {
+  applied: { code: string; trialDays: number } | null;
+  onApply: (p: { code: string; trialDays: number } | null) => void;
+  initial: string;
+}) {
+  const [open, setOpen] = useState(initial !== "");
+  const [code, setCode] = useState(initial);
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+  const tried = useRef(false);
+
+  function apply(c: string) {
+    setError("");
+    startTransition(async () => {
+      const res = await checkPromoCode(c);
+      if (res.ok) onApply({ code: res.code, trialDays: res.trialDays });
+      else setError(res.error);
+    });
+  }
+
+  // A code from the link is checked once, when the page opens.
+  useEffect(() => {
+    if (initial && !tried.current) {
+      tried.current = true;
+      apply(initial);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial]);
+
+  if (applied) {
+    return (
+      <p role="status" className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100">
+          {applied.code} · {applied.trialDays} days free
+        </span>
+        <span className="text-neutral-500">Your card is saved at checkout and first charged after the free days. Cancel before then and you pay nothing.</span>
+        <button
+          type="button"
+          onClick={() => {
+            onApply(null);
+            setCode("");
+          }}
+          className="text-neutral-500 underline underline-offset-2 hover:text-neutral-900 dark:hover:text-white"
+        >
+          Remove
+        </button>
+      </p>
+    );
+  }
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-sm text-neutral-600 underline underline-offset-2 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">
+        Have a promo code?
+      </button>
+    );
+  }
+  return (
+    <form
+      className="flex flex-wrap items-start gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        apply(code);
+      }}
+    >
+      <label htmlFor="promo" className="sr-only">
+        Promo code
+      </label>
+      <input
+        id="promo"
+        value={code}
+        onChange={(e) => setCode(e.target.value.toUpperCase())}
+        maxLength={40}
+        autoComplete="off"
+        placeholder="Promo code"
+        className={`${inputClass} w-48 uppercase`}
+      />
+      <button type="submit" disabled={pending || !code.trim()} className={buttonClass.secondary}>
+        {pending ? "Checking…" : "Apply"}
+      </button>
+      {error && (
+        <p role="alert" className="basis-full text-sm text-red-700 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </form>
+  );
 }

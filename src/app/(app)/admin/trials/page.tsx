@@ -1,4 +1,5 @@
 import { DecideForm } from "./DecideForm";
+import { AdminTabs } from "@/components/AdminTabs";
 import { Badge, Card, EmptyState, ErrorBox, PageHero, PageTransition, Reveal, SectionTitle, SkeletonList } from "@/components/ui";
 import { apiErrorMessage, getProfile, listTrialRequests } from "@/lib/api";
 import type { AdminTrialRequest } from "@/lib/types";
@@ -22,6 +23,7 @@ export default function TrialRequestsPage() {
           People asking for more time on their free trial. Approving adds days from the later of their trial&apos;s end
           and today.
         </PageHero>
+        <AdminTabs current="/admin/trials" />
         <Reveal fallback={<SkeletonList rows={2} />}>
           <Requests />
         </Reveal>

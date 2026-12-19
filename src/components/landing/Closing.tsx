@@ -1,14 +1,15 @@
 "use client";
 
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { ArrowRight, Check, EyeOff, Hand, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, EyeOff, Globe2, Hand, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 
 import { LogoMark } from "@/components/illustrations";
 import { legal } from "@/lib/legal";
 import { LIMIT_ROWS, PRICES, REGION_NAMES, REGION_TERMS, TIER_BLURBS, TIER_LIMITS, TIER_NAMES, formatPrice, periodLabel, savings } from "@/lib/plans";
-import type { PaidTier, Region, Tier } from "@/lib/types";
+import { countryName } from "@/lib/format";
+import type { PaidTier, Region, RegionInfo, Tier } from "@/lib/types";
 import { site } from "@/lib/site";
 
 import { ScrubWords, SectionHead, frame, useScrubbed } from "./scroll";
@@ -136,25 +137,45 @@ export function Pricing() {
 
 const tierOrder: Tier[] = ["free", "starter", "pro"];
 
-/** Free, Starter and Pro with the US or India prices. Mirrors the app's /billing page. */
+/**
+ * Free, Starter and Pro with the visitor's prices (US or India, from their
+ * address through /region). Elsewhere: coming soon. Until the answer comes,
+ * or if it doesn't, both price lists can be picked. Mirrors the app's /billing page.
+ */
 function PlanCards() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 40%"] });
   const p = useScrubbed(scrollYProgress);
-  const [region, setRegion] = useState<Region>("us");
+  const [chosen, setChosen] = useState<Region>("us");
   const [months, setMonths] = useState<1 | 3>(1);
+  const [market, setMarket] = useState<RegionInfo | null>(null);
+  useEffect(() => {
+    // The page itself stays static; the visitor's market is asked for after it loads.
+    fetch("/region", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m: RegionInfo | null) => setMarket(m?.known ? m : null))
+      .catch(() => {});
+  }, []);
+  const region: Region = market?.region || chosen;
   const toggle = (on: boolean) =>
     `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? "bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900" : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"}`;
+  if (market && market.region === "") {
+    return <ComingSoonCard country={market.country} />;
+  }
   return (
     <div ref={ref} className="mx-auto mt-16 max-w-5xl">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <div role="radiogroup" aria-label="Prices for" className="inline-flex rounded-full border border-neutral-200 bg-white/70 p-1 dark:border-neutral-800 dark:bg-neutral-900/60">
-          {(["us", "in"] as Region[]).map((r) => (
-            <button key={r} type="button" role="radio" aria-checked={region === r} onClick={() => setRegion(r)} className={toggle(region === r)}>
-              {REGION_NAMES[r]}
-            </button>
-          ))}
-        </div>
+        {market ? (
+          <span className="text-sm text-neutral-500">Prices for {REGION_NAMES[region]}</span>
+        ) : (
+          <div role="radiogroup" aria-label="Prices for" className="inline-flex rounded-full border border-neutral-200 bg-white/70 p-1 dark:border-neutral-800 dark:bg-neutral-900/60">
+            {(["us", "in"] as Region[]).map((r) => (
+              <button key={r} type="button" role="radio" aria-checked={region === r} onClick={() => setChosen(r)} className={toggle(region === r)}>
+                {REGION_NAMES[r]}
+              </button>
+            ))}
+          </div>
+        )}
         <div role="radiogroup" aria-label="Period" className="inline-flex rounded-full border border-neutral-200 bg-white/70 p-1 dark:border-neutral-800 dark:bg-neutral-900/60">
           {([1, 3] as const).map((m) => (
             <button key={m} type="button" role="radio" aria-checked={months === m} onClick={() => setMonths(m)} className={toggle(months === m)}>
@@ -169,6 +190,28 @@ function PlanCards() {
           <PlanCard key={tier} tier={tier} region={region} months={months} k={k} p={p} />
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** For visitors from a country Hunt HQ isn't open in yet. */
+function ComingSoonCard({ country }: { country: string }) {
+  const name = countryName(country) || "your country";
+  return (
+    <div className="mx-auto mt-16 max-w-2xl rounded-[28px] border border-neutral-200/80 bg-white/80 p-8 text-center backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/60">
+      <Globe2 className="mx-auto size-8 text-neutral-400" strokeWidth={1.5} aria-hidden />
+      <h3 className="mt-4 font-display text-3xl">Coming soon in {name}.</h3>
+      <p className="mt-3 text-[15px] text-neutral-600 dark:text-neutral-400">
+        Hunt HQ finds jobs and sells plans in the United States and India for now. Create an account and ask for {name}: requests
+        tell us where to open next.
+      </p>
+      <a
+        href={`${site.appUrl}/signup`}
+        className="press mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-neutral-900 px-5 text-sm font-medium text-neutral-50 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900"
+      >
+        Request Hunt HQ in {name}
+        <ArrowRight className="size-4" aria-hidden />
+      </a>
     </div>
   );
 }

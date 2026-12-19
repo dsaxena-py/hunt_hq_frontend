@@ -65,10 +65,10 @@ export async function UserMenu() {
               href="/admin/trials"
               transitionTypes={["nav-tab"]}
               className={iconButtonClass}
-              title="Trial requests"
+              title="Admin"
             >
               <ShieldCheck className="size-4" strokeWidth={1.8} aria-hidden />
-              <span className="sr-only">Trial requests</span>
+              <span className="sr-only">Admin</span>
             </Link>
           )}
           <Link

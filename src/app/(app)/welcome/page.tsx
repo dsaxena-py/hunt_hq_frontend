@@ -10,8 +10,8 @@ import { ResumeDrop } from "@/components/ResumeDrop";
 import { SearchForm, type SearchDefaults } from "@/components/SourceForms";
 import { Badge, ErrorBox, PageTransition, Reveal, SkeletonList, buttonClass } from "@/components/ui";
 import { apiErrorMessage, getProfile } from "@/lib/api";
-import { searchCountry } from "@/lib/format";
-import type { Profile, ProfileResponse } from "@/lib/types";
+import { countryName } from "@/lib/format";
+import type { Profile, ProfileResponse, Region } from "@/lib/types";
 
 import { createFirstSearch, finishOnboarding, uploadFirstResume } from "./actions";
 
@@ -57,13 +57,13 @@ function Steps({ step }: { step: 1 | 2 }) {
 
 const remoteToSite: Record<string, string> = { remote: "remote", hybrid: "hybrid", onsite: "onsite" };
 
-function defaultsFrom(p: Profile): SearchDefaults {
+function defaultsFrom(p: Profile, region: Region | ""): SearchDefaults {
   return {
     role: p.target_titles?.[0] || p.current_title || "",
     location: [p.city, p.state].filter(Boolean).join(", "),
     work_site: remoteToSite[p.remote_preference] ?? "any",
     salary_min: p.min_salary ? String(p.min_salary) : "",
-    country: searchCountry(p.country),
+    country: region || "us",
   };
 }
 
@@ -181,17 +181,29 @@ async function Welcome() {
             </p>
           </div>
           <div className="rounded-[28px] border border-neutral-200/80 bg-white/75 p-6 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/60">
-            <SearchForm
-              action={createFirstSearch}
-              defaults={defaultsFrom(profile)}
-              submitLabel="Find jobs"
-              pendingLabel="Starting…"
-              secondary={
-                <ActionButton action={finishOnboarding} variant="ghost" pendingText="…">
-                  Skip for now
+            {data.region?.region === "" ? (
+              <div className="space-y-4 text-sm text-neutral-600 dark:text-neutral-400">
+                <p>
+                  Searches open when Hunt HQ opens in {countryName(data.region.country) || "your country"}. Ask for it in the
+                  note at the top of the page; you can finish your profile meanwhile.
+                </p>
+                <ActionButton action={finishOnboarding} variant="secondary" pendingText="…">
+                  Continue
                 </ActionButton>
-              }
-            />
+              </div>
+            ) : (
+              <SearchForm
+                action={createFirstSearch}
+                defaults={defaultsFrom(profile, data.region?.region ?? "us")}
+                submitLabel="Find jobs"
+                pendingLabel="Starting…"
+                secondary={
+                  <ActionButton action={finishOnboarding} variant="ghost" pendingText="…">
+                    Skip for now
+                  </ActionButton>
+                }
+              />
+            )}
           </div>
         </section>
       )}

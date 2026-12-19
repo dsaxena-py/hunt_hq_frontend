@@ -13,7 +13,7 @@ export const site = {
   /** The landing page's own route (also reachable on the app's host, for previews). */
   landingPath: "/home",
   /** Paths the site's hosts serve themselves; anything else goes to the app. */
-  sitePaths: ["/home", "/privacy", "/terms"],
+  sitePaths: ["/home", "/privacy", "/terms", "/region"],
   /** Served on the site's hosts with everything under it, and public on the app's host. */
   blogPath: "/blog",
 };

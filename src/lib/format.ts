@@ -107,8 +107,12 @@ export const outcomeOptions: { value: Outcome; label: string }[] = [
 
 export const outcomeLabel = (o: Outcome) => outcomeOptions.find((x) => x.value === o)?.label ?? "Waiting";
 
-/** The job search country ("us" or "in") for a profile's country, US when unknown. */
-export function searchCountry(profileCountry?: string): "us" | "in" {
-  const c = (profileCountry ?? "").trim().toLowerCase().replace(/\./g, "");
-  return ["in", "ind", "india", "bharat"].includes(c) ? "in" : "us";
+/** A country's English name from its two-letter code ("DE" → "Germany"); the code when unknown. */
+export function countryName(code?: string): string {
+  if (!code) return "";
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
 }

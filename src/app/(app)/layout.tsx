@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LogoMark } from "@/components/illustrations";
+import { RegionNotice } from "@/components/RegionNotice";
 import { TrialNotice } from "@/components/Trial";
 import { UserMenu } from "@/components/UserMenu";
 
@@ -28,6 +29,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 2xl:max-w-7xl">
         <Suspense>
           <TrialNotice />
+        </Suspense>
+        <Suspense>
+          <RegionNotice />
         </Suspense>
         {children}
       </main>

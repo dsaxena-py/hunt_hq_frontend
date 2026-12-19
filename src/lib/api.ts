@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 
 import { getSessionToken } from "./session";
 import type {
+  AdminRegionRequest,
   AdminTrialRequest,
+  PromoCode,
+  RegionInfo,
+  RegionRequestState,
   Alert,
   InterviewPrepResponse,
   Outcome,
@@ -70,21 +74,34 @@ type RequestOptions = RequestInit & {
   auth?: boolean;
 };
 
+/**
+ * The visitor's IP address. Heroku's router appends the address it saw to
+ * X-Forwarded-For, so the last entry is the real one (earlier entries can be
+ * set by the visitor).
+ */
+export function visitorIP(h: Headers): string | undefined {
+  const cf = h.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
+  const forwarded = h.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
+  return forwarded?.at(-1) || h.get("x-real-ip")?.trim() || undefined;
+}
+
 async function request<T>(path: string, { auth = true, ...init }: RequestOptions = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (typeof init.body === "string") headers.set("Content-Type", "application/json");
 
+  // The backend picks the user's market (US, India) from it, and rate-limits
+  // sign-ins by it rather than by this server's address.
+  const ip = visitorIP(await nextHeaders());
+  if (ip) headers.set("X-Client-IP", ip);
   let token: string | undefined;
   if (auth) {
     token = await getSessionToken();
     if (!token) redirect("/signin");
     headers.set("Authorization", `Bearer ${token}`);
-  } else {
-    // Let the backend rate-limit sign-ins by the visitor's address, not this server's.
-    const h = await nextHeaders();
-    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip");
-    if (ip) headers.set("X-Forwarded-For", ip);
+  } else if (ip) {
+    headers.set("X-Forwarded-For", ip);
   }
   // Read after cookies/headers so pages calling the API are never prerendered.
   const base = baseURL();
@@ -138,7 +155,10 @@ export const getProfile = () => request<ProfileResponse>("/profile");
 
 // Plans and billing (Stripe). The backend makes the Stripe pages; the browser only follows their links.
 export const getBilling = () => request<BillingState>("/billing");
-export const startCheckout = (body: { region: Region; plan: PaidTier; months: number }) =>
+/** What a promo code gives; throws an ApiError (404) with the reason when it can't be used. */
+export const checkPromo = (code: string) =>
+  request<{ code: string; trial_days: number }>(`/billing/promo?code=${encodeURIComponent(code)}`);
+export const startCheckout = (body: { region: Region; plan: PaidTier; months: number; promo?: string }) =>
   request<{ url: string }>("/billing/checkout", { method: "POST", body: JSON.stringify(body) });
 export const openBillingPortal = () => request<{ url: string }>("/billing/portal", { method: "POST" });
 export const changePlan = (body: { plan: PaidTier; months: number }) =>
@@ -247,6 +267,21 @@ export const autoApply = (jobId: number, resume: ResumeChoice) =>
 
 export const requestTrialExtension = (reason: string) =>
   request<unknown>("/trial/extension", { method: "POST", body: JSON.stringify({ reason }) });
+// Markets: the visitor's (before sign-in), and requests to open in more countries.
+export const getVisitorRegion = () => request<RegionInfo>("/region", { auth: false });
+export const getRegionRequest = () => request<RegionRequestState>("/region-request");
+export const requestRegion = (body: { country?: string; note?: string }) =>
+  request<RegionRequestState>("/region-request", { method: "POST", body: JSON.stringify(body) });
+export const listRegionRequests = () =>
+  request<{ requests: AdminRegionRequest[]; countries: { country: string; count: number }[] }>("/admin/region-requests");
+
+// Promo codes (admins).
+export const listPromoCodes = () => request<{ promo_codes: PromoCode[] }>("/admin/promo-codes");
+export const createPromoCode = (body: { code: string; trial_days: number; max_uses: number; expires_at: string; note: string }) =>
+  request<PromoCode>("/admin/promo-codes", { method: "POST", body: JSON.stringify(body) });
+export const setPromoCodeActive = (id: number, active: boolean) =>
+  request<PromoCode>(`/admin/promo-codes/${id}`, { method: "PATCH", body: JSON.stringify({ active }) });
+
 export const listTrialRequests = (status: "pending" | "decided") =>
   request<{ requests: AdminTrialRequest[] }>(`/admin/trial-requests?status=${status}`);
 export const decideTrialRequest = (id: number, body: { decision: "approve" | "decline"; days?: number; response?: string }) =>

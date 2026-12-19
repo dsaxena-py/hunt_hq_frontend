@@ -1,3 +1,4 @@
+import type { RegionInfo } from "@/lib/types";
 import { Building2, Eye, MapPin, Pause, Play, RefreshCw, Search, Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -32,24 +33,31 @@ import {
   formatExperience,
   formatSalaryRange,
   formatWorkSite,
-  searchCountry,
+  countryName as fullCountryName,
 } from "@/lib/format";
 
 export const metadata = { title: "Searches · Hunt HQ" };
 
 const countryName = (code: string) => ({ us: "United States", in: "India" })[code] ?? code.toUpperCase();
 
-/** The add-search form, with the country set from the user's profile. */
+/** The add-search form, for the user's market (US or India). */
 async function NewSearch() {
-  let country = "us";
+  let region: RegionInfo = { region: "us", country: "", known: false };
   try {
-    country = searchCountry((await getProfile()).profile.country);
+    region = (await getProfile()).region ?? region;
   } catch (err) {
     apiErrorMessage(err); // rethrows redirects; otherwise keep the US default
   }
+  if (region.region === "") {
+    return (
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        New searches open when Hunt HQ opens in {fullCountryName(region.country) || "your country"}. Ask for it in the note at the top of the page.
+      </p>
+    );
+  }
   return (
     <Card className="anim-rise">
-      <SearchForm action={addSearchQuery} defaults={{ country }} />
+      <SearchForm action={addSearchQuery} defaults={{ country: region.region }} />
     </Card>
   );
 }

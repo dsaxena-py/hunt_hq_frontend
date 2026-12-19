@@ -6,6 +6,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { PlanPicker } from "@/components/PlanPicker";
 import { Card, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList } from "@/components/ui";
 import { apiErrorMessage, getBilling } from "@/lib/api";
+import { countryName } from "@/lib/format";
 import { LIMIT_ROWS, TIER_NAMES } from "@/lib/plans";
 import type { BillingState, Payment, Plan } from "@/lib/types";
 
@@ -51,6 +52,8 @@ function planLine(plan: Plan) {
 async function BillingView({ searchParams }: { searchParams: PageProps<"/billing">["searchParams"] }) {
   const sp = await searchParams;
   const result = Array.isArray(sp.checkout) ? sp.checkout[0] : sp.checkout;
+  // A link like /billing?promo=CODE fills in the code.
+  const promo = (Array.isArray(sp.promo) ? sp.promo[0] : sp.promo)?.slice(0, 40) ?? "";
   let data: BillingState;
   try {
     data = await getBilling();
@@ -143,7 +146,19 @@ async function BillingView({ searchParams }: { searchParams: PageProps<"/billing
 
       <section className="space-y-4">
         <SectionTitle>Plans</SectionTitle>
-        <PlanPicker plan={plan} tiers={data.tiers} defaultRegion={data.region} enabled={data.enabled} />
+        {data.region === "" && !plan.paid ? (
+          <p className="max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
+            Plans aren&apos;t sold in {countryName(data.country) || "your country"} yet. Ask for it in the note at the top of the page.
+          </p>
+        ) : (
+          <PlanPicker
+            plan={plan}
+            tiers={data.tiers}
+            market={data.region === "" ? "us" : data.region}
+            enabled={data.enabled}
+            initialPromo={promo}
+          />
+        )}
       </section>
 
       {data.payments.length > 0 && (

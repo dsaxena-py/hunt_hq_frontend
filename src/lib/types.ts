@@ -325,12 +325,52 @@ export interface ProfileResponse {
   is_admin: boolean;
   /** The user's plan (Free, the trial, Starter or Pro) and its limits. */
   plan: Plan;
+  /** The user's market: from the profile's country, else their IP address. */
+  region: RegionInfo;
 }
 
 export type Tier = "free" | "trial" | "starter" | "pro";
 export type PaidTier = "starter" | "pro";
 /** Price list: US subscriptions or India one-time passes. */
 export type Region = "us" | "in";
+
+/** A user's or visitor's market (region.Info in the backend). */
+export interface RegionInfo {
+  /** "us", "in", or "" where Hunt HQ isn't open yet. */
+  region: Region | "";
+  /** Two-letter country code, when known. */
+  country: string;
+  /** False when neither the profile nor the address told (treated as the US). */
+  known: boolean;
+}
+
+/** GET /region-request */
+export interface RegionRequestState extends RegionInfo {
+  requested: boolean;
+  requested_at?: string;
+}
+
+/** A promo code (admin view). */
+export interface PromoCode {
+  id: number;
+  created_at: string;
+  code: string;
+  trial_days: number;
+  /** 0: no limit. */
+  max_uses: number;
+  expires_at: string | null;
+  active: boolean;
+  note: string;
+  uses: number;
+}
+
+export interface AdminRegionRequest {
+  id: number;
+  created_at: string;
+  email: string;
+  country: string;
+  note: string;
+}
 
 /** What a plan allows (plans.Limits in the backend). */
 export interface PlanLimits {
@@ -391,9 +431,11 @@ export interface BillingState {
   plan: Plan;
   usage: PlanUsage;
   tiers: Record<Tier, PlanLimits>;
+  /** Prices of the user's market only (none where Hunt HQ isn't open). */
   offers: BillingOffer[];
-  /** The price list to show first. */
-  region: Region;
+  /** The user's market: "us", "in", or "" (not open yet). */
+  region: Region | "";
+  country: string;
   has_customer: boolean;
   payments: Payment[];
 }

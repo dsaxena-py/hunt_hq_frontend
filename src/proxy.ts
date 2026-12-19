@@ -6,7 +6,8 @@ import { site } from "@/lib/site";
 const SESSION_COOKIE = "hunt_session";
 const ONBOARDED_COOKIE = "hunt_onboarded";
 // Reachable signed out (and before onboarding).
-const PUBLIC_PATHS = ["/signin", "/signup", "/forgot-password", "/reset-password", "/privacy", "/terms", site.landingPath];
+// /region: the visitor's market, for the landing page's pricing.
+const PUBLIC_PATHS = ["/signin", "/signup", "/forgot-password", "/reset-password", "/privacy", "/terms", "/region", site.landingPath];
 // Reachable before a resume is uploaded.
 const ONBOARDING_PATHS = ["/welcome", "/profile/resume", "/delete-account"];
 

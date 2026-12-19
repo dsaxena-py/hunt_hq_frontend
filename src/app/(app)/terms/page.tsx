@@ -97,6 +97,18 @@ const sections: LegalSection[] = [
             end of the period you paid for. Changing plans charges or credits the difference straight away.
           </li>
           <li>
+            <Term>Promo codes</Term> we hand out can start a US subscription with free days. Your card is saved at checkout and
+            first charged when the free days end, then the subscription renews as above; cancel before they end and you pay nothing.
+            Each person can use a code once, codes can have a limited number of uses or a last day, and we can switch a code off. They
+            don&apos;t apply to India&apos;s one-time passes and have no cash value.
+          </li>
+          <li>
+            <Term>Where {product} is open.</Term> {product} searches for jobs and sells plans in the United States and India. We
+            show the prices and jobs for the country on your profile or, if that isn&apos;t one of them, the country your connection
+            comes from. Elsewhere you can still create an account and ask us to open in your country, but searches and plans
+            aren&apos;t available yet.
+          </li>
+          <li>
             <Term>India plans</Term> are one-time passes paid in rupees for 1 or 3 months. They don&apos;t renew: buy another pass
             when one ends (a pass bought early starts when the current one ends). India prices need a card issued in India; a
             payment with any other card is refunded automatically and no plan is added.

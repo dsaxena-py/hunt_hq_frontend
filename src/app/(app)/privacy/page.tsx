@@ -86,8 +86,15 @@ const sections: LegalSection[] = [
             <a href="#cookies" className="underline underline-offset-4">
               section 9
             </a>
-            ), and your IP address, which we hold in memory for 15 minutes to limit repeated sign-in attempts. Our hosting
-            providers keep standard server logs (such as IP address, time and page requested) for security and troubleshooting.
+            ), and your IP address, which we hold in memory for 15 minutes to limit repeated sign-in attempts. We also look up
+            which country your IP address is in, using a database on our own servers (no outside service sees your address), and
+            keep only that country with your account, to show the jobs and prices for where you are. If you ask us to open in your country, we keep that request
+            (the country and any note you add). This site includes IP2Location LITE data available from{" "}
+            <a href="https://lite.ip2location.com" className="underline underline-offset-4" rel="noopener noreferrer">
+              lite.ip2location.com
+            </a>
+            . Our hosting providers keep
+            standard server logs (such as IP address, time and page requested) for security and troubleshooting.
           </li>
           <li>
             <Term>Payment details:</Term> Stripe handles payments. We never see or store your full card number. We keep your plan,
