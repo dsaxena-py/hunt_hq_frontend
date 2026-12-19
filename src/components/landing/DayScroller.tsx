@@ -25,7 +25,7 @@ type Moment = {
 };
 
 const moments: Moment[] = [
-  { time: "8:45", icon: Sunrise, title: "Fresh jobs arrive", text: "New roles from every source, matched to your searches and merged into one board.", Art: MorningIllustration, tone: "from-amber-100/80" },
+  { time: "8:45", icon: Sunrise, title: "Fresh jobs arrive", text: "New roles from every source, gathered every 4 hours, matched to your searches and merged into one board.", Art: MorningIllustration, tone: "from-amber-100/80" },
   { time: "9:05", icon: Wand2, title: "Your resume, tailored", text: "Check your fit, tick the skills you really have and download the tailored PDF.", Art: DeskIllustration, tone: "from-emerald-100/80" },
   { time: "9:20", icon: Coffee, title: "Approve all, over coffee", text: "Applications are ready with answers and a cover letter. One tap, and they go out from your browser.", Art: PlaneIllustration, tone: "from-sky-100/80" },
   { time: "13:10", icon: Bell, title: "A watched company posts", text: "Boards you follow are checked every 20 minutes, so you hear about new roles first.", Art: SearchIllustration, tone: "from-amber-100/80" },

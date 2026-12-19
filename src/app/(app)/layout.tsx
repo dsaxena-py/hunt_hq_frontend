@@ -32,7 +32,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pb-8 text-xs text-neutral-400 sm:px-6 2xl:max-w-7xl">
-        <span>Fresh jobs every morning at 8:45.</span>
+        <span>Fresh jobs every 4 hours.</span>
         <nav aria-label="Legal" className="flex gap-4">
           <Link href="/privacy" className="hover:text-neutral-700 dark:hover:text-neutral-200">
             Privacy

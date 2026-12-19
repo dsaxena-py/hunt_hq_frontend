@@ -173,7 +173,7 @@ export function Hero() {
               transition={{ duration: 0.7, ease, delay: 0.6 }}
               className="mt-6 max-w-xl text-lg xl:text-xl leading-relaxed text-neutral-600 dark:text-neutral-300"
             >
-              Hunt HQ gathers fresh roles every morning, tailors your resume to each one and prepares the application. You
+              Hunt HQ gathers fresh roles every 4 hours, tailors your resume to each one and prepares the application. You
               review over coffee and approve them all in one tap.
             </motion.p>
 

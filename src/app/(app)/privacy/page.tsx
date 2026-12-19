@@ -103,7 +103,7 @@ const sections: LegalSection[] = [
       <>
         <p>We use your data only to run {product} for you:</p>
         <List>
-          <li>to find jobs that match your searches each morning, and to check the job boards of companies you watch;</li>
+          <li>to find jobs that match your searches every few hours, and to check the job boards of companies you watch;</li>
           <li>to read your resume and compare it with job postings, and to build tailored resumes from the changes you pick;</li>
           <li>to prepare application answers and cover letters, and to fill in application forms when you approve them;</li>
           <li>to write interview prep for jobs you ask about, and to show your weekly report;</li>

@@ -106,16 +106,6 @@ export async function removeWorkdayCompany(id: number): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function fetchNow(): Promise<ActionResult> {
-  try {
-    await api.startFetch();
-  } catch (err) {
-    return fail(err);
-  }
-  refresh();
-  return { ok: true, message: "Fetching jobs… this takes a few seconds per search." };
-}
-
 export async function checkResume(jobId: number): Promise<ActionResult> {
   if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
   try {

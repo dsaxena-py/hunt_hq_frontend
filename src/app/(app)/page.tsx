@@ -4,6 +4,7 @@ import { Suspense, type CSSProperties } from "react";
 
 import { CountUp } from "@/components/CountUp";
 import { MorningIllustration } from "@/components/illustrations";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { JobCard } from "@/components/JobCard";
 import { Segmented } from "@/components/Segmented";
 import {
@@ -53,12 +54,12 @@ export default function JobsPage({ searchParams }: PageProps<"/">) {
           eyebrow="Your morning board"
           title={
             <>
-              Fresh roles, <em className="text-neutral-500">every morning.</em>
+              Fresh roles, <em className="text-neutral-500">all day.</em>
             </>
           }
           illustration={<MorningIllustration />}
         >
-          <p>Gathered from LinkedIn, Indeed, Glassdoor, Monster and company career sites at 8:45, while you sleep.</p>
+          <p>Gathered from LinkedIn, Indeed, Glassdoor, Naukri and company career sites every 4 hours, even while you sleep.</p>
           <Suspense fallback={<div className="mt-5 h-14" />}>
             <Stats />
           </Suspense>
@@ -142,6 +143,8 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
     return <ErrorBox title="Couldn't load jobs" message={apiErrorMessage(err)} />;
   }
   const pages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+  // Just after onboarding, the new search is being matched in the background.
+  const matching = first(sp.fetching) === "1" && data.total === 0;
 
   return (
     <div className="space-y-4">
@@ -176,8 +179,9 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
         </p>
       </div>
 
+      <AutoRefresh active={matching} intervalMs={4000} maxMs={60_000} />
       {data.jobs.length === 0 ? (
-        <JobsEmpty status={s.status!} filtered={Boolean(s.q || s.route || s.visa)} />
+        <JobsEmpty status={s.status!} filtered={Boolean(s.q || s.route || s.visa)} matching={matching} />
       ) : (
         <ul className="grid gap-3 2xl:grid-cols-2">
           {data.jobs.map((job, n) => (
@@ -213,12 +217,22 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
   );
 }
 
-function JobsEmpty({ status, filtered }: { status: string; filtered: boolean }) {
+function JobsEmpty({ status, filtered, matching = false }: { status: string; filtered: boolean; matching?: boolean }) {
+  if (matching) {
+    return (
+      <EmptyState title="Finding your first jobs…">
+        <p>
+          We&apos;re matching your search against the jobs we already have. If nothing turns up, it&apos;s checked again in
+          the next run, within 4 hours.
+        </p>
+      </EmptyState>
+    );
+  }
   return (
     <EmptyState title={filtered ? "No jobs match these filters" : status === "new" ? "All caught up" : "Nothing here yet"}>
       {status === "new" && !filtered && (
         <p>
-          New jobs arrive with the morning fetch. Add searches or fetch now on the{" "}
+          New jobs arrive every 4 hours. Add or change your searches on the{" "}
           <Link href="/sources" transitionTypes={["nav-tab"]} className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-neutral-100">
             Searches
           </Link>{" "}

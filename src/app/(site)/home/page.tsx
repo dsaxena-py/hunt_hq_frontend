@@ -11,7 +11,7 @@ import { LandingNav } from "@/components/landing/LandingNav";
 export const metadata: Metadata = {
   title: "Hunt HQ · Wake up to jobs already lined up",
   description:
-    "Fresh matching jobs every morning, a tailored resume for each one and applications ready to approve. Free for 14 days.",
+    "Fresh matching jobs every 4 hours, a tailored resume for each one and applications ready to approve. Free for 14 days.",
 };
 
 /** The public landing page, shown at hunthq.tech (see src/proxy.ts). */

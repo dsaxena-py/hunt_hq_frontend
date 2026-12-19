@@ -11,6 +11,7 @@ const sources = [
   "LinkedIn",
   "Indeed",
   "Glassdoor",
+  "Naukri",
   "Monster",
   "Workday",
   "Greenhouse",
@@ -64,7 +65,7 @@ export function SourceMarquee() {
   return (
     <section aria-label="Where jobs come from" className="relative py-12">
       <p className="mb-6 text-center text-xs font-medium tracking-[0.22em] text-neutral-400 uppercase">
-        Gathered for you every morning from
+        Gathered for you every 4 hours from
       </p>
       <div className={`flex overflow-x-clip ${mask}`}>
         <motion.div style={{ x: left }} className="flex">
@@ -103,7 +104,7 @@ const steps: Step[] = [
   {
     n: "02",
     title: "Wake up to a fresh board",
-    text: "Every morning at 8:45 new matching roles are waiting, duplicates merged, each with the best place to apply. Check your resume against any of them in one click.",
+    text: "Every 4 hours new matching roles land on your board, duplicates merged, each with the best place to apply. Check your resume against any of them in one click.",
     points: ["Every source merged into one posting", "A fit score in one click", "Missing skills, quoted from the posting"],
     Art: MorningIllustration,
   },
@@ -117,7 +118,7 @@ const steps: Step[] = [
 ];
 
 function Head() {
-  return <SectionHead size="sm" eyebrow="How it works" title="Three steps, then it" accent="runs every morning." />;
+  return <SectionHead size="sm" eyebrow="How it works" title="Three steps, then it" accent="runs all day." />;
 }
 
 export function HowItWorks() {

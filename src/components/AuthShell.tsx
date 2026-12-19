@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 import { DeskIllustration } from "./illustrations";
 
 const points = [
-  { icon: Sunrise, title: "Fresh at 8:45", text: "LinkedIn, Indeed, Glassdoor and Workday, gathered while you sleep." },
+  { icon: Sunrise, title: "Fresh every 4 hours", text: "LinkedIn, Indeed, Glassdoor, Naukri and Workday, gathered while you sleep." },
   { icon: FileCheck2, title: "Applications prepared", text: "Forms filled from your profile, cover letters drafted." },
   { icon: Send, title: "One tap to apply", text: "Review on your phone, approve them all at once." },
 ];

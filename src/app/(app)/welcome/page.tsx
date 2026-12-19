@@ -175,7 +175,7 @@ async function Welcome() {
               What are you <em>looking for?</em>
             </h1>
             <p className="mt-2 text-[15px] text-neutral-600 dark:text-neutral-400">
-              This search runs every morning at 8:45. We’ll run it once right now too.
+              We’ll match it right away against the jobs we already have, then check for new ones every 4 hours.
             </p>
           </div>
           <div className="rounded-[28px] border border-neutral-200/80 bg-white/75 p-6 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/60">

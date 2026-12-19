@@ -6,7 +6,7 @@ export const metadata = { title: "Create account · Hunt HQ" };
 
 export default function SignUpPage() {
   return (
-    <AuthShell title={<>Start your <em>hunt.</em></>} subtitle={`Fresh jobs every morning, in one place. Free for ${legal.trialDays} days.`}>
+    <AuthShell title={<>Start your <em>hunt.</em></>} subtitle={`Fresh jobs every 4 hours, in one place. Free for ${legal.trialDays} days.`}>
       <SignUpForm />
     </AuthShell>
   );

@@ -70,7 +70,7 @@ function PromiseCard({
 }
 
 const included = [
-  "Fresh matching jobs every morning",
+  "Fresh matching jobs every 4 hours",
   "Resume checks and tailored PDFs",
   "Applications prepared with cover letters",
   "Auto apply with the browser extension",
@@ -180,7 +180,7 @@ export function FinalCta() {
         </motion.svg>
         <div className="relative">
           <h2 className="mx-auto max-w-5xl font-display text-[clamp(2.6rem,6vw,6rem)] leading-[1] text-neutral-900 dark:text-neutral-50">
-            <ScrubWords text="Tomorrow at 8:45," progress={p} from={0.3} to={0.5} />
+            <ScrubWords text="Tomorrow morning," progress={p} from={0.3} to={0.5} />
             <ScrubWords text="your board could be full." progress={p} from={0.45} to={0.7} className="text-neutral-500 italic dark:text-neutral-400" />
           </h2>
           <motion.p style={{ opacity: textO, y: textY }} className="mx-auto mt-5 max-w-xl text-base text-neutral-600 dark:text-neutral-300">

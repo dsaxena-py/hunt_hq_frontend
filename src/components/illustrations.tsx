@@ -52,7 +52,7 @@ function MiniCard({ x, y, r = 0, accent = sage, k = 0 }: { x: number; y: number;
   );
 }
 
-/** Sunrise over hills, a coffee and fresh job cards: the morning fetch. */
+/** Sunrise over hills, a coffee and fresh job cards: the new jobs check. */
 export function MorningIllustration(props: Props) {
   return (
     <Svg viewBox="0 0 360 240" {...props}>

@@ -82,7 +82,7 @@ export function SearchForm({
   // Re-mount so selects show `f` too (React resets them to their first value).
   return (
     <form key={JSON.stringify(f)} action={action} className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_11rem]">
         <div>
           <label htmlFor="role" className={label}>
             Job role
@@ -103,10 +103,19 @@ export function SearchForm({
               name="location"
               maxLength={120}
               defaultValue={f.location}
-              placeholder="New York, NY (or leave empty)"
+              placeholder="New York or Bengaluru (or leave empty)"
               className={`${inputClass} pl-10`}
             />
           </div>
+        </div>
+        <div>
+          <label htmlFor="country" className={label}>
+            Country
+          </label>
+          <select id="country" name="country" defaultValue={f.country ?? "us"} className={inputClass}>
+            <option value="us">United States</option>
+            <option value="in">India</option>
+          </select>
         </div>
       </div>
 
@@ -126,10 +135,10 @@ export function SearchForm({
       </fieldset>
 
       <fieldset className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <legend className={label}>Salary per year</legend>
+        <legend className={label}>Salary per year, in the country&apos;s currency</legend>
         <div className="relative">
           <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-neutral-400">Min</span>
-          <input name="salary_min" inputMode="numeric" aria-label="Minimum salary per year" defaultValue={f.salary_min} placeholder="100k" className={`${inputClass} pl-12`} />
+          <input name="salary_min" inputMode="numeric" aria-label="Minimum salary per year" defaultValue={f.salary_min} placeholder="100k or 12 LPA" className={`${inputClass} pl-12`} />
         </div>
         <div className="relative">
           <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-neutral-400">Max</span>
@@ -177,28 +186,20 @@ export function SearchForm({
             <label htmlFor="date_posted" className={label}>
               Posted within
             </label>
-            <select id="date_posted" name="date_posted" defaultValue={f.date_posted ?? "3days"} className={inputClass}>
+            <select
+              id="date_posted"
+              name="date_posted"
+              defaultValue={f.date_posted === "month" ? "all" : (f.date_posted ?? "3days")}
+              className={inputClass}
+            >
               <option value="today">Today</option>
               <option value="3days">3 days</option>
               <option value="week">A week</option>
-              <option value="month">A month</option>
-              <option value="all">Any time</option>
+              <option value="all">10 days</option>
             </select>
           </div>
-          <div>
-            <label htmlFor="country" className={label}>
-              Country code
-            </label>
-            <input id="country" name="country" defaultValue={f.country ?? "us"} maxLength={2} className={inputClass} />
-          </div>
-          <div>
-            <label htmlFor="num_pages" className={label}>
-              Pages (10 jobs each)
-            </label>
-            <input id="num_pages" name="num_pages" type="number" min={1} max={20} defaultValue={f.num_pages ?? 1} className={inputClass} />
-          </div>
         </div>
-        <p className="mt-2 text-xs text-neutral-500">Each page uses one JSearch credit per daily run.</p>
+        <p className="mt-2 text-xs text-neutral-500">Hunt HQ keeps jobs for 10 days after they&apos;re posted.</p>
       </details>
 
       <p className="text-xs leading-relaxed text-neutral-500">

@@ -38,12 +38,6 @@ export async function createFirstSearch(_prev: ActionResult | null, fd: FormData
   } catch (err) {
     return { ok: false, error: api.apiErrorMessage(err), fields };
   }
-  try {
-    await api.startFetch();
-  } catch (err) {
-    // The search is saved; it runs tomorrow morning even if this fetch can't start.
-    api.apiErrorMessage(err);
-  }
   await setOnboarded(true);
   redirect("/?fetching=1");
 }

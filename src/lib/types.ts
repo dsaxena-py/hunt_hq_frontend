@@ -196,7 +196,7 @@ export interface FetchRun {
   id: number;
   started_at: string;
   finished_at?: string;
-  trigger: "schedule" | "manual";
+  trigger: "schedule" | "search" | "manual";
   found: number;
   created: number;
   /** Jobs dropped by the search's salary or work-site filters. */

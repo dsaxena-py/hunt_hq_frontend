@@ -107,7 +107,7 @@ async function Applications() {
                 ) : can_prepare > 0 ? (
                   `${can_prepare} more auto-apply job${can_prepare === 1 ? "" : "s"} waiting to be prepared.`
                 ) : (
-                  "New auto-apply jobs are prepared after each morning’s fetch."
+                  "New auto-apply jobs are prepared after each check for new jobs."
                 )}
               </p>
             </div>

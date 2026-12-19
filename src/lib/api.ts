@@ -204,8 +204,8 @@ export const updateWorkdayCompany = (id: number, body: Partial<WorkdayCompany>) 
   request<WorkdayCompany>(`/workday-companies/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 export const deleteWorkdayCompany = (id: number) => request<void>(`/workday-companies/${id}`, { method: "DELETE" });
 
-export const startFetch = () => request<FetchRun>("/fetch-runs", { method: "POST" });
-export const listFetchRuns = (limit = 10) => request<{ fetch_runs: FetchRun[] }>(`/fetch-runs?limit=${limit}`);
+export const listFetchRuns = (limit = 10) =>
+  request<{ fetch_runs: FetchRun[]; next_run_at?: string }>(`/fetch-runs?limit=${limit}`);
 
 export const listApplications = () => request<ApplicationsResponse>("/applications");
 export const getApplication = (id: number) => request<Application>(`/applications/${id}`);

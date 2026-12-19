@@ -35,7 +35,7 @@ export const posts: Post[] = [
   {
     slug: "how-your-morning-board-is-built",
     title: "How your morning board is built",
-    description: "What happens between the searches you save and the jobs waiting for you at 8:45.",
+    description: "What happens between the searches you save and the jobs waiting on your board.",
     tag: "Using Hunt HQ",
     date: "2026-12-17",
     dateLabel: "December 17, 2026",
@@ -48,12 +48,12 @@ export const posts: Post[] = [
       { type: "h2", id: "searches", text: "It starts with your searches" },
       {
         type: "p",
-        text: "A search is the job you're after, written down: the roles you want, where you want to work, whether that's remote, hybrid or on-site, and the salary range you're aiming for. You can keep several searches side by side, say one for product design roles and another for design systems work, and every one of them runs each morning.",
+        text: "A search is the job you're after, written down: the roles you want, where you want to work, whether that's remote, hybrid or on-site, and the salary range you're aiming for. You can keep several searches side by side, say one for product design roles and another for design systems work, and every one of them is checked every 4 hours.",
       },
-      { type: "h2", id: "sources", text: "Every source, every morning" },
+      { type: "h2", id: "sources", text: "Every source, all day" },
       {
         type: "p",
-        text: "At 8:45 each morning Hunt HQ checks your searches against LinkedIn, Indeed, Glassdoor, Monster and Workday, the Greenhouse, Lever and Ashby boards companies use for their own hiring, and company career pages. New matches land on your board before most people have finished their first coffee.",
+        text: "Every 4 hours Hunt HQ checks your searches against LinkedIn, Indeed, Glassdoor, Naukri and other job boards in the US and India, the Workday sites and the Greenhouse, Lever and Ashby boards companies use for their own hiring, and company career pages. A new search is matched straight away against the jobs Hunt HQ already has, and new matches land on your board through the day.",
       },
       { type: "h2", id: "duplicates", text: "One posting, not five" },
       {
@@ -231,7 +231,7 @@ export const posts: Post[] = [
       { type: "h2", id: "watchlist", text: "How the watchlist works" },
       {
         type: "p",
-        text: "Add a company to your watchlist and Hunt HQ checks its job board every 20 minutes. When a role that matches your searches opens, you get an alert in the bell at the top of the app, usually well before your next morning board.",
+        text: "Add a company to your watchlist and Hunt HQ checks its job board every 20 minutes. When a role that matches your searches opens, you get an alert in the bell at the top of the app, usually well before the next regular check.",
       },
       { type: "h2", id: "why-early", text: "Why being early helps" },
       {

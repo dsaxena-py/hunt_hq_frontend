@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 
 import {
   addSearchQuery,
-  fetchNow,
   removeSearchQuery,
   removeWorkdayCompany,
   setSearchQueryEnabled,
@@ -37,12 +36,16 @@ import {
 
 export const metadata = { title: "Searches · Hunt HQ" };
 
+const countryName = (code: string) => ({ us: "United States", in: "India" })[code] ?? code.toUpperCase();
+
+const triggerLabel: Record<string, string> = { schedule: "scheduled", search: "new search", manual: "manual" };
+
 const datePostedLabel: Record<string, string> = {
   today: "today",
   "3days": "last 3 days",
   week: "last week",
-  month: "last month",
-  all: "any time",
+  month: "last 10 days",
+  all: "last 10 days",
 };
 
 export default function SourcesPage() {
@@ -53,25 +56,20 @@ export default function SourcesPage() {
           eyebrow="Searches"
           title={<>Where we look, <em>while you sleep.</em></>}
           illustration={<SearchIllustration />}
-          actions={
-            <ActionButton action={fetchNow} variant="primary" pendingText="Starting…">
-              <RefreshCw className="size-4" aria-hidden />
-              Fetch now
-            </ActionButton>
-          }
         >
-          These run every morning at 8:45. You can also fetch right now.
+          Your searches are checked every 4 hours. A new or changed search is matched right away against the jobs Hunt HQ
+          already has.
         </PageHero>
 
         <section className="space-y-4">
-          <SectionTitle hint="The last five fetches.">Recent fetches</SectionTitle>
+          <SectionTitle hint="The last five checks for new jobs.">Recent checks</SectionTitle>
           <Reveal fallback={<SkeletonList rows={1} />}>
             <FetchRuns />
           </Reveal>
         </section>
 
         <section className="space-y-4">
-          <SectionTitle hint="LinkedIn, Indeed, Glassdoor, Monster and more, through JSearch.">Job board searches</SectionTitle>
+          <SectionTitle hint="LinkedIn, Indeed, Glassdoor, Naukri and more, in the US and India, through JSearch.">Job board searches</SectionTitle>
           <Reveal fallback={<SkeletonList rows={2} />}>
             <SearchQueries />
           </Reveal>
@@ -106,23 +104,26 @@ export default function SourcesPage() {
 }
 
 async function FetchRuns() {
-  let runs;
+  let data;
   try {
-    runs = (await listFetchRuns(5)).fetch_runs;
+    data = await listFetchRuns(5);
   } catch (err) {
     return <ErrorBox title="Couldn't load fetch history" message={apiErrorMessage(err)} />;
   }
+  const runs = data.fetch_runs;
   const running = runs.some((r) => !r.finished_at);
+  const next = data.next_run_at ? `Next check ${formatDateTime(data.next_run_at)}.` : "";
   if (runs.length === 0) {
     return (
-      <EmptyState title="No fetches yet" illustration={<EmptyIllustration />}>
-        Press Fetch now, or wait for the 8:45 run.
+      <EmptyState title="No checks yet" illustration={<EmptyIllustration />}>
+        Add a search below. {next}
       </EmptyState>
     );
   }
   return (
-    <Card className="anim-rise">
+    <Card className="anim-rise space-y-4">
       <AutoRefresh active={running} />
+      {next && <p className="text-sm text-neutral-500">{next}</p>}
       <ol className="relative space-y-4 text-sm before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-px before:bg-neutral-200 dark:before:bg-neutral-800">
         {runs.map((r, i) => (
           <li key={r.id} className="anim-rise relative pl-7" style={{ "--i": i } as CSSProperties}>
@@ -139,7 +140,7 @@ async function FetchRuns() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-neutral-800 dark:text-neutral-200">
                 {formatDateTime(r.started_at)}{" "}
-                <span className="font-normal text-neutral-500">· {r.trigger === "schedule" ? "daily" : "manual"}</span>
+                <span className="font-normal text-neutral-500">· {triggerLabel[r.trigger] ?? r.trigger}</span>
               </span>
               {!r.finished_at ? (
                 <Badge tone="amber" dot pulse>
@@ -202,8 +203,7 @@ async function SearchQueries() {
                   <span className="text-xs text-neutral-500">
                     {[
                       `Posted ${datePostedLabel[q.date_posted] ?? q.date_posted}`,
-                      q.country.toUpperCase(),
-                      `${q.num_pages} ${q.num_pages === 1 ? "page" : "pages"}`,
+                      countryName(q.country),
                       !q.enabled && "Paused",
                     ]
                       .filter(Boolean)
