@@ -138,3 +138,33 @@ export function formatPlainDate(d: string) {
   const [y, m, day] = d.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
+
+/** A yearly amount in a currency: "$150,000", "₹32,00,000". */
+export function formatMoney(n: number, currency: string): string {
+  const cur = (currency || "USD").toUpperCase();
+  try {
+    return new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", {
+      style: "currency",
+      currency: cur,
+      maximumFractionDigits: 0,
+    }).format(n);
+  } catch {
+    return `${cur} ${Math.round(n).toLocaleString("en-US")}`;
+  }
+}
+
+/** Offer priorities the backend accepts, with labels. */
+export const OFFER_PRIORITIES: Record<string, string> = {
+  base: "Higher base salary",
+  bonus: "Bonus",
+  equity: "Equity",
+  sign_on: "Sign-on bonus",
+  remote: "Remote or hybrid work",
+  start_date: "Start date",
+  title: "Title or level",
+  pto: "Time off",
+  growth: "Learning and growth",
+  visa: "Visa sponsorship",
+  relocation: "Relocation support",
+  notice_buyout: "Notice period buyout",
+};

@@ -6,10 +6,10 @@
 import type { PaidTier, PlanLimits, Region, Tier } from "./types";
 
 export const TIER_LIMITS: Record<Tier, PlanLimits> = {
-  free: { searches: 1, watchlist: 1, applications: 0, resume_checks: 3, interview_preps: 1, resume_reads: 3, mock_interviews: 1 },
-  trial: { searches: 3, watchlist: 5, applications: 10, resume_checks: 5, interview_preps: 3, resume_reads: 5, mock_interviews: 2 },
-  starter: { searches: 3, watchlist: 5, applications: 10, resume_checks: 30, interview_preps: 5, resume_reads: 10, mock_interviews: 5 },
-  pro: { searches: 10, watchlist: 25, applications: 25, resume_checks: 100, interview_preps: 20, resume_reads: 20, mock_interviews: 20 },
+  free: { searches: 1, watchlist: 1, applications: 0, resume_checks: 3, interview_preps: 1, resume_reads: 3, mock_interviews: 1, offer_plans: 1 },
+  trial: { searches: 3, watchlist: 5, applications: 10, resume_checks: 5, interview_preps: 3, resume_reads: 5, mock_interviews: 2, offer_plans: 2 },
+  starter: { searches: 3, watchlist: 5, applications: 10, resume_checks: 30, interview_preps: 5, resume_reads: 10, mock_interviews: 5, offer_plans: 5 },
+  pro: { searches: 10, watchlist: 25, applications: 25, resume_checks: 100, interview_preps: 20, resume_reads: 20, mock_interviews: 20, offer_plans: 20 },
 };
 
 export const TIER_NAMES: Record<Tier, string> = {
@@ -77,6 +77,7 @@ export const LIMIT_ROWS: LimitRow[] = [
   { key: "resume_checks", label: "Resume checks", unit: (t, n) => per(t, n, "a month") },
   { key: "interview_preps", label: "Interview preps", unit: (t, n) => per(t, n, "a month") },
   { key: "mock_interviews", label: "Mock interviews", unit: (t, n) => per(t, n, "a month") },
+  { key: "offer_plans", label: "Offer negotiation plans", unit: (t, n) => per(t, n, "a month") },
   { key: "watchlist", label: "Watchlist companies", unit: (_, n) => `${n}` },
   { key: "resume_reads", label: "Resume uploads read", unit: (t, n) => per(t, n, "a month") },
 ];

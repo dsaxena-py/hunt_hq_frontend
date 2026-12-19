@@ -1,4 +1,4 @@
-import { BookMarked, CreditCard, IdCard, LogOut, Puzzle, ShieldCheck } from "lucide-react";
+import { BookMarked, CreditCard, IdCard, MessageCircleQuestion, LogOut, Puzzle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
@@ -88,6 +88,15 @@ export async function UserMenu() {
           >
             <IdCard className="size-4" strokeWidth={1.8} aria-hidden />
             <span className="sr-only">Visa tools</span>
+          </Link>
+          <Link
+            href="/replies"
+            transitionTypes={["nav-tab"]}
+            className={iconButtonClass}
+            title="Will they reply?"
+          >
+            <MessageCircleQuestion className="size-4" strokeWidth={1.8} aria-hidden />
+            <span className="sr-only">Will they reply?</span>
           </Link>
           <Link
             href="/extension"

@@ -8,6 +8,7 @@ import { atsLabel, formatPosted, formatSalary, formatWorkSite, outcomeLabel } fr
 import type { Job } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
+import { FreshBadge, RepliesBadge } from "./Fresh";
 import { MatchBadge } from "./Match";
 import { NoticeBadge } from "./Notice";
 import { CapExemptBadge, VisaBadge } from "./Visa";
@@ -77,6 +78,8 @@ export function JobCard({
                 </Badge>
               )}
               <VisaBadge job={job} />
+              <FreshBadge job={job} />
+              <RepliesBadge job={job} />
               {job.status === "skipped" && <Badge>Skipped</Badge>}
               {job.status === "saved" && (
                 <Badge tone="ink" icon={<BookmarkCheck className="size-3" strokeWidth={2.2} aria-hidden />}>

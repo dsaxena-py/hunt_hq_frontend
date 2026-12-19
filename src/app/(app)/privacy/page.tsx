@@ -38,7 +38,7 @@ const sections: LegalSection[] = [
           <li>
             <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
             password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply. How
-            much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews and resume uploads).
+            much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews, offer plans and resume uploads).
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
@@ -84,6 +84,16 @@ const sections: LegalSection[] = [
           <li>
             <Term>Interview prep:</Term> the prep packs written for you (likely questions, practice stories and questions to
             ask), and your mock interviews: the questions, the answers you type, and the feedback and scores you get back.
+          </li>
+          <li>
+            <Term>Offers:</Term> if you use the offer copilot, the offer details you enter (pay, equity, dates, location, other
+            offers, notes and priorities), the negotiation plan written for you, and how the offer ended.
+          </li>
+          <li>
+            <Term>Replies:</Term> whether an employer replied to your application, as you record it on the job (or answer our
+            &ldquo;did they reply?&rdquo; email). Counted together with other users&apos; answers, this shows how often each
+            company replies. A company&apos;s numbers appear only once at least 5 applications from at least 3 people are counted,
+            and they never show who applied or link an answer to you.
           </li>
           <li>
             <Term>OPT counter:</Term> if you use it, the kind of OPT you have, its start and end dates, and the work periods you
@@ -137,6 +147,11 @@ const sections: LegalSection[] = [
           <li>to prepare application answers and cover letters, and to fill in application forms when you approve them;</li>
           <li>to write interview prep and run mock interviews for jobs you ask about, and to show your weekly report;</li>
           <li>to count your OPT unemployment days and show H-1B pay and cap-exempt hints from public data and job postings;</li>
+          <li>
+            to estimate whether a job is still open: when you open a job from a Greenhouse, Lever or Ashby careers page, we read
+            that company&apos;s public job list (nothing about you is sent), and we keep which postings were listed and when;
+          </li>
+          <li>to show anonymous reply rates per company, and to write offer negotiation plans when you ask;</li>
           <li>to keep your account secure, prevent abuse, and fix problems;</li>
           <li>to tell you about important changes to {product}, your trial or your subscription.</li>
         </List>
@@ -174,7 +189,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           {product} uses Claude, an AI model provided by Anthropic, PBC through its API. When you upload a resume, check it against
-          a job, prepare an application, ask for interview prep or take a mock interview, we send Anthropic:
+          a job, prepare an application, ask for interview prep, take a mock interview or ask for an offer negotiation plan, we send Anthropic:
         </p>
         <List>
           <li>the text of your resume;</li>
@@ -183,7 +198,12 @@ const sections: LegalSection[] = [
             sponsorship and relocation answers, work arrangement, expected salary and profile links;
           </li>
           <li>the job posting and the questions on the application form;</li>
-          <li>in a mock interview, the questions and the answers you type.</li>
+          <li>in a mock interview, the questions and the answers you type;</li>
+          <li>
+            for an offer plan, the offer details you enter (including your notes and any other offers you mention), the pay ranges
+            we compare it with, your years of experience, current title and target salary, and, for offers in rupees, your notice
+            period and current CTC.
+          </li>
         </List>
         <p>
           We don&apos;t send your date of birth, home address, citizenship or self-identification answers. Anthropic processes this data to

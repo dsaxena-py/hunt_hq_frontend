@@ -14,6 +14,12 @@ import type {
   Alert,
   InterviewPrepResponse,
   Outcome,
+  Freshness,
+  ReplyStats,
+  ReplyCompanies,
+  OfferState,
+  OfferInput,
+  OfferResult,
   Report,
   VisaData,
   WatchedCompany,
@@ -307,8 +313,22 @@ export const unsubscribeEmail = (token: string, list: EmailList = "digest") =>
 
 export type { EmailList } from "./types";
 
-export const updateJob = (id: number, body: { status?: string; outcome?: Outcome }) =>
+export const updateJob = (id: number, body: { status?: string; outcome?: Outcome; no_reply?: boolean }) =>
   request<Job>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+
+/** Reads the job's board (at most every few hours) and says whether it's still open. */
+export const getFreshness = (id: number) =>
+  request<{ freshness: Freshness | null; replies: ReplyStats | null }>(`/jobs/${id}/freshness`);
+export const listReplyCompanies = (q = "", limit = 50) =>
+  request<ReplyCompanies>(`/companies/replies?${new URLSearchParams({ q, limit: String(limit) })}`);
+
+export const getOffer = (jobId: number) => request<OfferState>(`/jobs/${jobId}/offer`);
+export const saveOffer = (jobId: number, body: OfferInput) =>
+  request<OfferState>(`/jobs/${jobId}/offer`, { method: "PUT", body: JSON.stringify(body) });
+export const startOfferPlan = (jobId: number) => request<OfferState>(`/jobs/${jobId}/offer/plan`, { method: "POST" });
+export const setOfferResult = (jobId: number, body: { result: OfferResult; final_base: number }) =>
+  request<OfferState>(`/jobs/${jobId}/offer`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteOffer = (jobId: number) => request<void>(`/jobs/${jobId}/offer`, { method: "DELETE" });
 
 export const listSearchQueries = () => request<{ search_queries: SearchQuery[] }>("/search-queries");
 /** Search fields the backend accepts; clear_* removes a salary bound. */

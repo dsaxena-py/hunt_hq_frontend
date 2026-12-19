@@ -70,7 +70,134 @@ export interface Job {
   cap_exempt_quote?: string;
   /** H-1B pay at this employer for similar titles, then for all its filings (title ""). Job page only. */
   h1b_wages?: H1BWage[];
+  /** The posting's "talent pool" / evergreen sentence, when it has one. */
+  evergreen_quote?: string;
+  /** Whether the job looks real and still open (from what's stored; the job page reads the board). */
+  freshness?: Freshness;
+  /** How often this employer answers applications, from what Hunt HQ users recorded. */
+  replies?: ReplyStats;
 }
+
+export type FreshLevel = "ok" | "caution" | "likely_ghost" | "closed";
+
+export interface FreshSignal {
+  code: string;
+  text: string;
+  /** Makes the job look more real. */
+  good: boolean;
+}
+
+export interface Freshness {
+  level: FreshLevel;
+  signals: FreshSignal[] | null;
+  days_open?: number;
+  /** Whether the company's board listed it at checked_at; absent when we can't read its board. */
+  listed?: boolean;
+  checked_at?: string;
+  forecast?: {
+    median_days: number;
+    closed: number;
+    scope: "company" | "all";
+    days_left?: number;
+    soon: boolean;
+  };
+}
+
+export interface ReplyStats {
+  company: string;
+  applications: number;
+  replies: number;
+  interviews: number;
+  median_days?: number;
+  /** False while too few applications from too few people are counted (the numbers are then 0). */
+  enough: boolean;
+  mine?: { applications: number; replies: number };
+}
+
+/** GET /companies/replies */
+export interface ReplyCompanies {
+  companies: ReplyStats[];
+  min_applications: number;
+  min_people: number;
+  wait_days: number;
+}
+
+export type OfferStatus = "" | "writing" | "ready" | "failed";
+export type OfferResult = "" | "accepted" | "declined" | "negotiating";
+
+export interface OfferAsk {
+  item: string;
+  ask: string;
+  why: string;
+}
+
+export interface OfferPlan {
+  summary?: string;
+  asks?: OfferAsk[] | null;
+  talking_points?: string[] | null;
+  email?: string;
+  call_script?: string[] | null;
+  questions?: string[] | null;
+  avoid?: string[] | null;
+}
+
+export interface Offer {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  job_id: number;
+  /** Yearly amounts in this currency. */
+  currency: string;
+  base: number;
+  bonus: number;
+  sign_on: number;
+  equity: string;
+  equity_value: number;
+  location: string;
+  start_date: string;
+  deadline: string;
+  other_offers: string;
+  notes: string;
+  priorities: string[] | null;
+  status: OfferStatus;
+  error?: string;
+  plan: OfferPlan;
+  plan_at?: string;
+  result: OfferResult;
+  final_base: number;
+}
+
+export interface Benchmark {
+  label: string;
+  source: "posting" | "h1b" | "profile";
+  low: number;
+  mid: number;
+  high: number;
+}
+
+/** GET /jobs/:id/offer */
+export interface OfferState {
+  offer: Offer | null;
+  benchmarks: Benchmark[] | null;
+  currency: string;
+  ai_enabled: boolean;
+  priorities: string[];
+}
+
+export type OfferInput = Pick<
+  Offer,
+  | "currency"
+  | "base"
+  | "bonus"
+  | "sign_on"
+  | "equity"
+  | "equity_value"
+  | "location"
+  | "start_date"
+  | "deadline"
+  | "other_offers"
+  | "notes"
+> & { priorities: string[] };
 
 export type CapExempt = "" | "posting" | "university" | "research";
 
@@ -459,6 +586,7 @@ export interface PlanLimits {
   interview_preps: number;
   resume_reads: number;
   mock_interviews: number;
+  offer_plans: number;
 }
 
 /** plans.Plan in the backend. */

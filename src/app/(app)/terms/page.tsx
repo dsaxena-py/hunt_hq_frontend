@@ -39,6 +39,11 @@ const sections: LegalSection[] = [
             the dates you enter;
           </li>
           <li>
+            estimates whether a job is still open (from the company&apos;s public careers page and the posting itself) and how
+            often employers reply (from what users record), and drafts an offer negotiation plan from the offer details you
+            enter;
+          </li>
+          <li>
             with the browser extension, fills in and sends applications you approve on supported hiring systems (currently
             Greenhouse, Lever and Ashby). Other jobs are applied to by you, on the employer&apos;s site.
           </li>
@@ -78,12 +83,12 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>After the trial</Term> you move to the Free plan unless you choose a paid one. The Free plan keeps one saved
-            search and one watched company going, with a few resume checks, an interview prep and a mock interview each month. It doesn&apos;t prepare
+            search and one watched company going, with a few resume checks, an interview prep, a mock interview and an offer negotiation plan each month. It doesn&apos;t prepare
             or send applications. Nothing you saved is deleted.
           </li>
           <li>
             <Term>Plans and limits.</Term> Paid plans (Starter and Pro) differ in how many searches, watched companies, prepared
-            applications, resume checks, interview preps and mock interviews they allow; the Plans page shows the current limits and prices before
+            applications, resume checks, interview preps, mock interviews and offer negotiation plans they allow; the Plans page shows the current limits and prices before
             you pay. Monthly allowances count over the last 30 days. When you reach a limit, that feature waits until it frees up
             or you upgrade.
           </li>
@@ -175,9 +180,14 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {product} uses AI to read resumes, suggest changes and draft answers, cover letters and interview prep, and to give feedback in mock interviews. It is told to use only facts from
+          {product} uses AI to read resumes, suggest changes and draft answers, cover letters, interview prep and offer negotiation plans, and to give feedback in mock interviews. It is told to use only facts from
           your resume and profile, but AI can make mistakes: it may misread something, misjudge a job, or write something that
           isn&apos;t right for you.
+        </p>
+        <p>
+          &ldquo;Possible ghost job&rdquo; labels, closing forecasts and reply rates are estimates from incomplete data, not
+          statements of fact about any employer. Offer plans are suggestions for your own negotiation, not financial, tax or
+          legal advice: check anything important with a qualified advisor.
         </p>
         <p>
           Treat AI output as a draft. Only add skills you really have, and make sure everything sent in your name is true. You are

@@ -371,3 +371,109 @@ export async function deleteMock(id: number): Promise<ActionResult> {
   refresh();
   return { ok: true };
 }
+
+/** Records "no reply yet" on an applied job. */
+export async function markNoReply(jobId: number): Promise<ActionResult> {
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.updateJob(jobId, { no_reply: true });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true, message: "Noted. We'll keep counting." };
+}
+
+const money = (fd: FormData, k: string) => {
+  const v = str(fd, k).replace(/[,\s]/g, "");
+  if (!v) return 0;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : NaN;
+};
+
+const offerFields = [
+  "currency",
+  "base",
+  "bonus",
+  "sign_on",
+  "equity",
+  "equity_value",
+  "location",
+  "start_date",
+  "deadline",
+  "other_offers",
+  "notes",
+] as const;
+
+/** Saves the offer the user received. */
+export async function saveOffer(jobId: number, _prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const fields: Record<string, string> = {};
+  for (const k of offerFields) fields[k] = str(fd, k);
+  const priorities = fd.getAll("priorities").map(String);
+  fields.priorities = priorities.join(",");
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request", fields };
+  const nums = { base: money(fd, "base"), bonus: money(fd, "bonus"), sign_on: money(fd, "sign_on"), equity_value: money(fd, "equity_value") };
+  if (Object.values(nums).some((n) => Number.isNaN(n) || n < 0)) {
+    return { ok: false, error: "Enter amounts as plain numbers, like 150000.", fields };
+  }
+  if (!nums.base) return { ok: false, error: "Enter the base salary.", fields };
+  if (priorities.length > 5) return { ok: false, error: "Pick up to 5 priorities.", fields };
+  try {
+    await api.saveOffer(jobId, {
+      currency: fields.currency.toUpperCase(),
+      ...nums,
+      equity: fields.equity,
+      location: fields.location,
+      start_date: fields.start_date,
+      deadline: fields.deadline,
+      other_offers: fields.other_offers,
+      notes: fields.notes,
+      priorities,
+    });
+  } catch (err) {
+    return { ...fail(err), fields } as ActionResult;
+  }
+  refresh();
+  return { ok: true, message: "Offer saved." };
+}
+
+/** Asks Claude for a negotiation plan (written in the background). */
+export async function startOfferPlan(jobId: number): Promise<ActionResult> {
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.startOfferPlan(jobId);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+const results = ["", "accepted", "declined", "negotiating"] as const;
+
+/** Records how the offer ended. */
+export async function setOfferResult(jobId: number, result: string, finalBase: number): Promise<ActionResult> {
+  const r = results.find((x) => x === result);
+  if (!Number.isInteger(jobId) || r === undefined || !Number.isFinite(finalBase) || finalBase < 0) {
+    return { ok: false, error: "Invalid request" };
+  }
+  try {
+    await api.setOfferResult(jobId, { result: r, final_base: finalBase });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Deletes the offer and its plan. */
+export async function deleteOffer(jobId: number): Promise<ActionResult> {
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.deleteOffer(jobId);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}

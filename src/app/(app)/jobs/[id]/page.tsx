@@ -5,10 +5,11 @@ import { ViewTransition, type CSSProperties } from "react";
 import { ApplyOptions } from "@/components/ApplyOptions";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { FollowUpDraftView } from "@/components/FollowUps";
+import { FreshBadge, RepliesBadge } from "@/components/Fresh";
 import { JobActions } from "@/components/JobCard";
+import { FreshnessCard, RepliesCard } from "@/components/JobInsights";
 import { MatchCard } from "@/components/Match";
 import { NoticeBadge } from "@/components/Notice";
-import { OutcomePicker } from "@/components/Outcome";
 import { ResumeCoach } from "@/components/ResumeCoach";
 import { CapExemptBadge, VisaCard, WagesCard } from "@/components/Visa";
 import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList, buttonClass } from "@/components/ui";
@@ -102,6 +103,8 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
               {salary && <Badge tone="amber">{salary}</Badge>}
               <NoticeBadge days={job.notice_days} mine={myNotice} />
               <CapExemptBadge job={job} />
+              <FreshBadge job={job} />
+              <RepliesBadge job={job} />
               {job.status !== "new" && (
                 <Badge tone={job.status === "skipped" ? "neutral" : "ink"}>
                   {job.status[0].toUpperCase() + job.status.slice(1)}
@@ -111,25 +114,19 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
             <div className="mt-6">
               <JobActions job={job} withApply={false} />
             </div>
-            {job.status === "applied" && (
-              <div className="mt-5 space-y-2 border-t border-neutral-200/70 pt-4 dark:border-neutral-800">
-                <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">
-                  What happened{job.applied_at ? ` · applied ${formatPosted(job.applied_at)}` : ""}
-                </p>
-                <div className="flex flex-wrap items-center gap-3">
-                  <OutcomePicker jobId={job.id} outcome={job.outcome} />
-                  {(job.outcome === "interview" || job.outcome === "replied") && (
-                    <Link href={`/jobs/${job.id}/interview`} transitionTypes={["nav-forward"]} className={buttonClass.primary}>
-                      <MessagesSquare className="size-4" strokeWidth={1.8} aria-hidden />
-                      Prepare for the interview
-                    </Link>
-                  )}
-                </div>
+            {job.status === "applied" && (job.outcome === "interview" || job.outcome === "replied") && (
+              <div className="mt-4">
+                <Link href={`/jobs/${job.id}/interview`} transitionTypes={["nav-forward"]} className={buttonClass.primary}>
+                  <MessagesSquare className="size-4" strokeWidth={1.8} aria-hidden />
+                  Prepare for the interview
+                </Link>
               </div>
             )}
           </div>
         </div>
       </section>
+
+      {job.status === "applied" && <RepliesCard job={job} />}
 
       <Reveal fallback={<SkeletonList rows={1} />}>
         <ApplyPanel job={job} />
@@ -172,6 +169,9 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
         </div>
         <aside className="space-y-4">
           <MatchCard job={job} />
+          <Reveal fallback={<SkeletonList rows={1} />}>
+            <FreshnessCard job={job} />
+          </Reveal>
           <Card className="anim-rise space-y-2" style={{ "--i": 1 } as CSSProperties}>
             <h2 className="flex items-center gap-2 font-display text-2xl">
               <MessagesSquare className="size-5 text-neutral-400" strokeWidth={1.6} aria-hidden />
