@@ -8,6 +8,7 @@ import { forgotPassword, resetPassword, signIn, signUp } from "@/app/auth-action
 import { legal } from "@/lib/legal";
 import type { ActionResult } from "@/lib/types";
 
+import { PasswordInput } from "./PasswordInput";
 import { buttonClass, inputClass } from "./ui";
 
 const label = "mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300";
@@ -64,7 +65,7 @@ export function SignInForm() {
             Forgot password?
           </Link>
         </div>
-        <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </div>
       <ErrorText state={state} />
       <button type="submit" disabled={pending} className={submit}>
@@ -109,16 +110,14 @@ export function SignUpForm() {
         <label htmlFor="password" className={label}>
           Password
         </label>
-        <input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
           maxLength={72}
           aria-describedby="password-hint"
-          className={inputClass}
         />
         <p id="password-hint" className="mt-1 text-xs text-neutral-500">
           At least 8 characters.
@@ -128,15 +127,13 @@ export function SignUpForm() {
         <label htmlFor="confirm_password" className={label}>
           Confirm password
         </label>
-        <input
+        <PasswordInput
           id="confirm_password"
           name="confirm_password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
           maxLength={72}
-          className={inputClass}
         />
       </div>
       <ErrorText state={state} />
@@ -216,16 +213,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <label htmlFor="password" className={label}>
           New password
         </label>
-        <input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
           maxLength={72}
           aria-describedby="password-hint"
-          className={inputClass}
         />
         <p id="password-hint" className="mt-1 text-xs text-neutral-500">
           At least 8 characters. Saving it signs you out everywhere else, the browser extension included.
@@ -235,15 +230,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <label htmlFor="confirm_password" className={label}>
           Confirm new password
         </label>
-        <input
+        <PasswordInput
           id="confirm_password"
           name="confirm_password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}
           maxLength={72}
-          className={inputClass}
         />
       </div>
       <ErrorText state={state} />

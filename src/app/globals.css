@@ -620,3 +620,9 @@
     animation-delay: 0s !important;
   }
 }
+
+/* PasswordInput has its own show/hide button; hide Edge's built-in one. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

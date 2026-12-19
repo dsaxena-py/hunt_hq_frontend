@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 
 import { deleteAccount } from "@/app/auth-actions";
 
+import { PasswordInput } from "./PasswordInput";
 import { Card, SectionTitle, buttonClass, inputClass } from "./ui";
 
 const label = "mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300";
@@ -32,13 +33,11 @@ export function DeleteAccount({ startOpen = false }: { startOpen?: boolean }) {
             <label htmlFor="delete-password" className={label}>
               Your password
             </label>
-            <input
+            <PasswordInput
               id="delete-password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
-              className={inputClass}
             />
           </div>
           <div>
