@@ -118,7 +118,7 @@ export function SkeletonList({ rows = 4 }: { rows?: number }) {
 }
 
 export const inputClass =
-  "h-11 w-full rounded-xl border border-neutral-300/80 bg-white/90 px-3.5 text-sm text-neutral-900 shadow-[inset_0_1px_2px_rgb(31_28_25/0.04)] outline-none transition placeholder:text-neutral-400 hover:border-neutral-400 focus:border-neutral-800 focus:ring-4 focus:ring-neutral-900/5 aria-invalid:border-red-400 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950/60 dark:text-neutral-100 dark:hover:border-neutral-600 dark:focus:border-neutral-300 dark:focus:ring-white/5";
+  "h-11 w-full rounded-xl border border-neutral-300/80 bg-white/90 px-3.5 text-sm text-neutral-900 shadow-[inset_0_1px_2px_rgb(31_28_25/0.04)] outline-none transition placeholder:text-neutral-400 hover:border-neutral-400 focus:border-neutral-800 focus:ring-4 focus:ring-neutral-900/5 aria-invalid:border-red-400 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950/60 dark:text-neutral-100 dark:hover:border-neutral-600 dark:focus:border-neutral-300 dark:focus:ring-white/5 dark:scheme-dark";
 
 /** inputClass for multi-line text. */
 export const textareaClass = inputClass.replace("h-11", "min-h-28") + " py-2.5 leading-relaxed";

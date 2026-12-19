@@ -10,7 +10,7 @@ import { MatchCard } from "@/components/Match";
 import { NoticeBadge } from "@/components/Notice";
 import { OutcomePicker } from "@/components/Outcome";
 import { ResumeCoach } from "@/components/ResumeCoach";
-import { VisaCard } from "@/components/Visa";
+import { CapExemptBadge, VisaCard, WagesCard } from "@/components/Visa";
 import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList, buttonClass } from "@/components/ui";
 import { ApiError, apiErrorMessage, getAutoApplyOptions, getFollowUp, getJob, getProfile } from "@/lib/api";
 import type { Job } from "@/lib/types";
@@ -101,6 +101,7 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
               {formatWorkSite(job.work_site) && <Badge tone="blue">{formatWorkSite(job.work_site)}</Badge>}
               {salary && <Badge tone="amber">{salary}</Badge>}
               <NoticeBadge days={job.notice_days} mine={myNotice} />
+              <CapExemptBadge job={job} />
               {job.status !== "new" && (
                 <Badge tone={job.status === "skipped" ? "neutral" : "ink"}>
                   {job.status[0].toUpperCase() + job.status.slice(1)}
@@ -179,11 +180,17 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
               Likely questions for this role, practice stories from your own resume, and questions to ask them.
             </p>
-            <Link href={`/jobs/${job.id}/interview`} transitionTypes={["nav-forward"]} className={`${buttonClass.secondary} h-9`}>
-              Open interview prep
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/jobs/${job.id}/interview`} transitionTypes={["nav-forward"]} className={`${buttonClass.secondary} h-9`}>
+                Open interview prep
+              </Link>
+              <Link href={`/jobs/${job.id}/mock`} transitionTypes={["nav-forward"]} className={`${buttonClass.ghost} h-9`}>
+                Mock interview
+              </Link>
+            </div>
           </Card>
           <VisaCard job={job} needsSponsorship={needsSponsorship} />
+          <WagesCard job={job} />
 
       {job.apply_options && job.apply_options.length > 0 && (
         <Card className="anim-rise lg:sticky lg:top-24" style={{ "--i": 2 } as CSSProperties}>

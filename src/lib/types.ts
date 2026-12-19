@@ -64,6 +64,34 @@ export interface Job {
   follow_ups: number;
   /** Longest notice period the posting accepts (0: immediate joiners), when it says. */
   notice_days?: number;
+  /** A hint that an H-1B here may be cap-exempt: the posting says so, a university, or a research institute. */
+  cap_exempt: CapExempt;
+  /** The posting's sentence, when it says so. */
+  cap_exempt_quote?: string;
+  /** H-1B pay at this employer for similar titles, then for all its filings (title ""). Job page only. */
+  h1b_wages?: H1BWage[];
+}
+
+export type CapExempt = "" | "posting" | "university" | "research";
+
+/** What an employer paid in certified H-1B filings for a title, per year. */
+export interface H1BWage {
+  /** Upper case as filed; "" for all the employer's filings. */
+  title: string;
+  fiscal_year: string;
+  filings: number;
+  min: number;
+  p25: number;
+  median: number;
+  p75: number;
+  max: number;
+}
+
+export interface H1BEmployer {
+  key: string;
+  name: string;
+  fiscal_year: string;
+  filings: number;
 }
 
 export interface HiddenCompany {
@@ -430,6 +458,7 @@ export interface PlanLimits {
   resume_checks: number;
   interview_preps: number;
   resume_reads: number;
+  mock_interviews: number;
 }
 
 /** plans.Plan in the backend. */
@@ -741,3 +770,67 @@ export interface ReplyInfo {
 
 /** Which email an unsubscribe link turns off. */
 export type EmailList = "digest" | "checkin";
+
+export type OPTKind = "opt" | "stem";
+
+export interface OPTJob {
+  employer: string;
+  start: string;
+  /** "" while it continues. */
+  end: string;
+}
+
+export interface OPTPlan {
+  kind: OPTKind;
+  start_date: string;
+  end_date: string;
+  jobs: OPTJob[];
+  updated_at: string;
+}
+
+/** The OPT unemployment count today (opt.Result in the backend). */
+export interface OPTResult {
+  allowed: number;
+  used: number;
+  left: number;
+  employed: boolean;
+  started: boolean;
+  ended: boolean;
+  /** If unemployed from today on, the last day within the limit. */
+  last_day: string | null;
+  over: boolean;
+  days_to_end: number;
+}
+
+export type MockStatus = "preparing" | "active" | "done" | "failed";
+export type MockTurnStatus = "" | "grading" | "graded" | "skipped" | "failed";
+
+export interface MockFeedback {
+  score: number;
+  summary: string;
+  strengths: string[];
+  improve: string[];
+  /** The answer reworked from the user's own facts; missing details in [brackets]. */
+  stronger: string;
+}
+
+export interface MockTurn {
+  category: string;
+  question: string;
+  answer: string;
+  status: MockTurnStatus;
+  feedback?: MockFeedback;
+  error?: string;
+}
+
+export interface MockInterview {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  job_id: number;
+  status: MockStatus;
+  error?: string;
+  turns: MockTurn[];
+  /** Average of the graded answers (1-5), once done. */
+  score: number;
+}

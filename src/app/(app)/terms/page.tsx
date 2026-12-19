@@ -32,8 +32,12 @@ const sections: LegalSection[] = [
           <li>finds job listings that match the searches you set up, and watches the job boards of companies you choose;</li>
           <li>uses AI to compare your resume with a job and suggest changes, and builds a tailored resume from the ones you pick;</li>
           <li>prepares application answers and cover letters from your profile and resume;</li>
-          <li>writes interview prep (likely questions and practice stories from your resume) for jobs you choose;</li>
-          <li>shows visa sponsorship signals from job postings and from the US Department of Labor&apos;s public filing data;</li>
+          <li>writes interview prep (likely questions and practice stories from your resume) for jobs you choose, and runs mock interviews with AI feedback on your written answers;</li>
+          <li>
+            shows visa sponsorship signals and H-1B pay from job postings and from the US Department of Labor&apos;s public filing
+            data, hints about employers that may be exempt from the H-1B cap, and an estimate of your OPT unemployment days from
+            the dates you enter;
+          </li>
           <li>
             with the browser extension, fills in and sends applications you approve on supported hiring systems (currently
             Greenhouse, Lever and Ashby). Other jobs are applied to by you, on the employer&apos;s site.
@@ -74,12 +78,12 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>After the trial</Term> you move to the Free plan unless you choose a paid one. The Free plan keeps one saved
-            search and one watched company going, with a few resume checks and an interview prep each month. It doesn&apos;t prepare
+            search and one watched company going, with a few resume checks, an interview prep and a mock interview each month. It doesn&apos;t prepare
             or send applications. Nothing you saved is deleted.
           </li>
           <li>
             <Term>Plans and limits.</Term> Paid plans (Starter and Pro) differ in how many searches, watched companies, prepared
-            applications, resume checks and interview preps they allow; the Plans page shows the current limits and prices before
+            applications, resume checks, interview preps and mock interviews they allow; the Plans page shows the current limits and prices before
             you pay. Monthly allowances count over the last 30 days. When you reach a limit, that feature waits until it frees up
             or you upgrade.
           </li>
@@ -156,6 +160,11 @@ const sections: LegalSection[] = [
             <Term>No guarantee of results.</Term> We don&apos;t promise interviews, offers or any outcome. Hiring decisions are
             made by employers, and we are not an employer, recruiter or employment agency.
           </li>
+          <li>
+            <Term>Not immigration advice.</Term> Visa signals, H-1B pay, cap-exempt hints and the OPT day counter are estimates
+            from public data, postings and what you enter. They are not legal advice and may be wrong or out of date. Check
+            your status with your school&apos;s designated school official (DSO) or an immigration attorney before relying on it.
+          </li>
         </List>
       </>
     ),
@@ -166,7 +175,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {product} uses AI to read resumes, suggest changes and draft answers, cover letters and interview prep. It is told to use only facts from
+          {product} uses AI to read resumes, suggest changes and draft answers, cover letters and interview prep, and to give feedback in mock interviews. It is told to use only facts from
           your resume and profile, but AI can make mistakes: it may misread something, misjudge a job, or write something that
           isn&apos;t right for you.
         </p>

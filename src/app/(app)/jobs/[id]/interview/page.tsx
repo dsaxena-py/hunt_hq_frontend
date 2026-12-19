@@ -59,6 +59,10 @@ async function Interview({ params }: { params: PageProps<"/jobs/[id]/interview">
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
               Likely questions from the posting, practice stories built only from your resume, and questions to ask them.
+              Ready to try them out?{" "}
+              <Link href={`/jobs/${job.id}/mock`} className="font-medium text-neutral-900 underline underline-offset-4 dark:text-neutral-100">
+                Take a mock interview
+              </Link>
             </p>
           </div>
           {prep?.status === "ready" && !writing && (

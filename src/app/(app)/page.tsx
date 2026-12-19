@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 
@@ -17,7 +17,8 @@ import {
   buttonClass,
   inputClass,
 } from "@/components/ui";
-import { apiErrorMessage, getProfile, listJobs } from "@/lib/api";
+import { apiErrorMessage, getOPT, getProfile, listJobs } from "@/lib/api";
+import { formatPlainDate } from "@/lib/format";
 
 const PAGE_SIZE = 30;
 
@@ -39,6 +40,7 @@ const visaTabs = [
   { value: "", label: "Any" },
   { value: "likely", label: "Likely to sponsor" },
   { value: "open", label: "Hide “no sponsorship”" },
+  { value: "cap", label: "Cap-exempt" },
 ];
 
 const sortTabs = [
@@ -70,11 +72,51 @@ export default function JobsPage({ searchParams }: PageProps<"/">) {
             <Stats />
           </Suspense>
         </PageHero>
+        <Suspense fallback={null}>
+          <OPTWarning />
+        </Suspense>
         <Reveal fallback={<SkeletonList />}>
           <JobsView searchParams={searchParams} />
         </Reveal>
       </div>
     </PageTransition>
+  );
+}
+
+/** Warns when the OPT unemployment days are nearly used up (or over). */
+async function OPTWarning() {
+  let data;
+  try {
+    data = await getOPT();
+  } catch {
+    return null;
+  }
+  const { plan, result: r } = data;
+  if (!plan || !r || !r.started || r.ended || !(r.over || (!r.employed && r.left <= 30))) return null;
+  return (
+    <div
+      role={r.over ? "alert" : "status"}
+      className={`anim-rise flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${
+        r.over
+          ? "border-red-200 bg-red-50 text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+          : "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+      }`}
+    >
+      <TriangleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={1.8} aria-hidden />
+      <p>
+        {r.over ? (
+          <>You&apos;ve passed your OPT unemployment limit. Talk to your DSO right away.</>
+        ) : (
+          <>
+            {r.left === 1 ? "1 OPT unemployment day left" : `${r.left} OPT unemployment days left`}
+            {r.last_day && r.last_day !== plan.end_date && <> (through {formatPlainDate(r.last_day)})</>}.
+          </>
+        )}{" "}
+        <Link href="/visa#opt" className="font-medium underline underline-offset-4">
+          Open the counter
+        </Link>
+      </p>
+    </div>
   );
 }
 
@@ -150,6 +192,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
       status: s.status === "all" ? undefined : s.status,
       route: s.route,
       visa,
+      cap_exempt: s.visa === "cap" ? "1" : "",
       q: s.q,
       sort: s.sort === "match" ? "match" : "",
       limit: PAGE_SIZE,

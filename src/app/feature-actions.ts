@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 
 import * as api from "@/lib/api";
 import type { EmailList } from "@/lib/api";
-import type { ActionResult, Outcome, ReplyAnswer } from "@/lib/types";
+import type { ActionResult, H1BEmployer, OPTJob, OPTKind, Outcome, ReplyAnswer } from "@/lib/types";
 
 function fail(err: unknown): ActionResult {
   return { ok: false, error: api.apiErrorMessage(err) };
@@ -271,5 +271,103 @@ export async function answerReplyCheck(link: { u: string; j: string; t: string }
   } catch (err) {
     return fail(err);
   }
+  return { ok: true };
+}
+
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** Saves the OPT counter's details. */
+export async function saveOPTPlan(body: { kind: OPTKind; start_date: string; end_date: string; jobs: OPTJob[] }): Promise<ActionResult> {
+  if (
+    !body ||
+    (body.kind !== "opt" && body.kind !== "stem") ||
+    !isDate(body.start_date) ||
+    !isDate(body.end_date) ||
+    !Array.isArray(body.jobs) ||
+    body.jobs.length > 30 ||
+    !body.jobs.every((j) => typeof j.employer === "string" && isDate(j.start) && (j.end === "" || isDate(j.end)))
+  ) {
+    return { ok: false, error: "Fill in the dates (and each work period's start)." };
+  }
+  try {
+    await api.saveOPT({
+      kind: body.kind,
+      start_date: body.start_date,
+      end_date: body.end_date,
+      jobs: body.jobs.map((j) => ({ employer: j.employer.slice(0, 120), start: j.start, end: j.end })),
+    });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true, message: "Saved" };
+}
+
+export async function deleteOPTPlan(): Promise<ActionResult> {
+  try {
+    await api.deleteOPT();
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Finds employers in the H-1B data by name (the salary lookup). */
+export async function findH1BEmployers(q: string): Promise<{ loaded: boolean; employers: H1BEmployer[] } | { error: string }> {
+  if (typeof q !== "string" || q.trim().length < 2 || q.length > 100) return { loaded: true, employers: [] };
+  try {
+    return await api.searchH1BEmployers(q.trim());
+  } catch (err) {
+    return { error: api.apiErrorMessage(err) };
+  }
+}
+
+/** An employer's H-1B pay by title (the salary lookup). */
+export async function h1bWages(key: string, title: string) {
+  if (typeof key !== "string" || !key || key.length > 200 || typeof title !== "string" || title.length > 120) {
+    return { error: "Pick an employer" };
+  }
+  try {
+    return await api.getH1BWages(key, title.trim());
+  } catch (err) {
+    return { error: api.apiErrorMessage(err) };
+  }
+}
+
+/** Starts a mock interview for a job and opens it. */
+export async function startMock(jobId: number): Promise<ActionResult> {
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.startMockInterview(jobId);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Answers (or skips) a mock interview's current question. */
+export async function answerMock(id: number, index: number, answer: string, skip: boolean): Promise<ActionResult> {
+  if (!Number.isInteger(id) || !Number.isInteger(index) || typeof answer !== "string" || answer.length > 5000) {
+    return { ok: false, error: "Keep answers under 5,000 characters." };
+  }
+  try {
+    await api.answerMockInterview(id, skip ? { index, skip: true } : { index, answer });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteMock(id: number): Promise<ActionResult> {
+  if (!Number.isInteger(id)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.deleteMockInterview(id);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
   return { ok: true };
 }

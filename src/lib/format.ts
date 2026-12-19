@@ -132,3 +132,9 @@ export function countryName(code?: string): string {
     return code;
   }
 }
+
+/** "Aug 29, 2026", read as a plain date (no time zone shift). */
+export function formatPlainDate(d: string) {
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}

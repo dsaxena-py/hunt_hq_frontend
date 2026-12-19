@@ -34,6 +34,13 @@ import type {
   ResumeSummary,
   SavedAnswer,
   EmailList,
+  H1BEmployer,
+  H1BWage,
+  MockInterview,
+  OPTJob,
+  OPTKind,
+  OPTPlan,
+  OPTResult,
   FollowUpDue,
   FollowUpState,
   ReplyInfo,
@@ -241,6 +248,8 @@ export interface JobFilters {
   q?: string;
   /** likely: the posting or the employer's filings point to sponsorship; open: the posting doesn't rule it out. */
   visa?: "likely" | "open" | "";
+  /** "1": only jobs that may be exempt from the H-1B cap. */
+  cap_exempt?: "1" | "";
   /** any, or one outcome. */
   outcome?: string;
   /** match: best match first; updated: last changed first. Default: newest posting first. */
@@ -258,6 +267,27 @@ export function listJobs(f: JobFilters) {
 }
 
 export const getJob = (id: number) => request<Job>(`/jobs/${id}`);
+
+export const getOPT = () => request<{ plan: OPTPlan | null; result: OPTResult | null }>("/opt");
+export const saveOPT = (body: { kind: OPTKind; start_date: string; end_date: string; jobs: OPTJob[] }) =>
+  request<{ plan: OPTPlan; result: OPTResult }>("/opt", { method: "PUT", body: JSON.stringify(body) });
+export const deleteOPT = () => request<void>("/opt", { method: "DELETE" });
+
+export const searchH1BEmployers = (q: string) =>
+  request<{ loaded: boolean; employers: H1BEmployer[] }>(`/h1b/employers?${new URLSearchParams({ q })}`);
+export const getH1BWages = (key: string, title = "") =>
+  request<{ employer: H1BEmployer; titles: H1BWage[]; all: H1BWage | null }>(
+    `/h1b/wages?${new URLSearchParams(title ? { key, title } : { key })}`,
+  );
+
+export const listMockInterviews = (jobId: number) =>
+  request<{ ai_enabled: boolean; sessions: MockInterview[] }>(`/jobs/${jobId}/mock-interviews`);
+export const startMockInterview = (jobId: number) =>
+  request<MockInterview>(`/jobs/${jobId}/mock-interviews`, { method: "POST" });
+export const getMockInterview = (id: number) => request<MockInterview>(`/mock-interviews/${id}`);
+export const answerMockInterview = (id: number, body: { index: number; answer?: string; skip?: boolean }) =>
+  request<MockInterview>(`/mock-interviews/${id}/answer`, { method: "POST", body: JSON.stringify(body) });
+export const deleteMockInterview = (id: number) => request<void>(`/mock-interviews/${id}`, { method: "DELETE" });
 
 export const getPreferences = () => request<Preferences>("/preferences");
 export const updatePreferences = (body: { digest_email?: boolean; checkin_email?: boolean; hide_staffing?: boolean }) =>

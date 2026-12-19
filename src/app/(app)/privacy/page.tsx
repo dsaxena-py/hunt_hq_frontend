@@ -38,7 +38,7 @@ const sections: LegalSection[] = [
           <li>
             <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
             password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply. How
-            much of your plan you&apos;ve used (counts of resume checks, interview preps and resume uploads).
+            much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews and resume uploads).
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
@@ -83,7 +83,12 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>Interview prep:</Term> the prep packs written for you (likely questions, practice stories and questions to
-            ask).
+            ask), and your mock interviews: the questions, the answers you type, and the feedback and scores you get back.
+          </li>
+          <li>
+            <Term>OPT counter:</Term> if you use it, the kind of OPT you have, its start and end dates, and the work periods you
+            enter (employer name and dates). We use them only to count your unemployment days for you; they aren&apos;t sent to
+            an AI provider, employers or the government.
           </li>
           <li>
             <Term>Applications:</Term> the answers, cover letters and resume choices prepared for each application, and whether it
@@ -130,7 +135,8 @@ const sections: LegalSection[] = [
           <li>to find jobs that match your searches every few hours, and to check the job boards of companies you watch;</li>
           <li>to read your resume and compare it with job postings, and to build tailored resumes from the changes you pick;</li>
           <li>to prepare application answers and cover letters, and to fill in application forms when you approve them;</li>
-          <li>to write interview prep for jobs you ask about, and to show your weekly report;</li>
+          <li>to write interview prep and run mock interviews for jobs you ask about, and to show your weekly report;</li>
+          <li>to count your OPT unemployment days and show H-1B pay and cap-exempt hints from public data and job postings;</li>
           <li>to keep your account secure, prevent abuse, and fix problems;</li>
           <li>to tell you about important changes to {product}, your trial or your subscription.</li>
         </List>
@@ -168,7 +174,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           {product} uses Claude, an AI model provided by Anthropic, PBC through its API. When you upload a resume, check it against
-          a job, prepare an application or ask for interview prep, we send Anthropic:
+          a job, prepare an application, ask for interview prep or take a mock interview, we send Anthropic:
         </p>
         <List>
           <li>the text of your resume;</li>
@@ -176,7 +182,8 @@ const sections: LegalSection[] = [
             from your profile: your name, city and region, current title and company, years of experience, work authorization,
             sponsorship and relocation answers, work arrangement, expected salary and profile links;
           </li>
-          <li>the job posting and the questions on the application form.</li>
+          <li>the job posting and the questions on the application form;</li>
+          <li>in a mock interview, the questions and the answers you type.</li>
         </List>
         <p>
           We don&apos;t send your date of birth, home address, citizenship or self-identification answers. Anthropic processes this data to
@@ -213,8 +220,9 @@ const sections: LegalSection[] = [
           <li>
             <Term>Job boards of companies you watch.</Term> We read Greenhouse, Lever and Ashby&apos;s public job listings for those
             companies. We send them nothing about you; the boards see only that {product} looked at a company&apos;s openings.
-            Visa sponsorship history comes from the US Department of Labor&apos;s public filing data, which we download; we send
-            nothing about you there either.
+            Visa sponsorship history and H-1B pay come from the US Department of Labor&apos;s public filing data, which we
+            download; we send nothing about you there either. Cap-exempt hints come from the posting&apos;s text and the
+            employer&apos;s name.
           </li>
           <li>
             <Term>Legal reasons.</Term> If the law requires it, or to protect the rights, safety or property of our users, the

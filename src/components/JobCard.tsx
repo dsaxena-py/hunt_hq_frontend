@@ -10,7 +10,7 @@ import type { Job } from "@/lib/types";
 import { ActionButton } from "./ActionButton";
 import { MatchBadge } from "./Match";
 import { NoticeBadge } from "./Notice";
-import { VisaBadge } from "./Visa";
+import { CapExemptBadge, VisaBadge } from "./Visa";
 import { Badge, Card, Monogram, buttonClass } from "./ui";
 
 export function JobCard({
@@ -65,6 +65,7 @@ export function JobCard({
               )}
               {salary && <Badge tone="amber">{salary}</Badge>}
               <NoticeBadge days={job.notice_days} mine={notice} />
+              <CapExemptBadge job={job} />
               {job.status === "applied" && (
                 <Badge tone="ink" icon={<Check className="size-3" strokeWidth={2.4} aria-hidden />}>
                   Applied
