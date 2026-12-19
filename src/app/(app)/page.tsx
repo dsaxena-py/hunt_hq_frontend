@@ -23,6 +23,7 @@ const PAGE_SIZE = 30;
 
 const statusTabs = [
   { value: "new", label: "New" },
+  { value: "saved", label: "Saved" },
   { value: "applied", label: "Applied" },
   { value: "skipped", label: "Skipped" },
   { value: "all", label: "All" },
@@ -40,7 +41,12 @@ const visaTabs = [
   { value: "open", label: "Hide “no sponsorship”" },
 ];
 
-type JobSearch = { status?: string; route?: string; visa?: string; q?: string; page?: string };
+const sortTabs = [
+  { value: "match", label: "Best match" },
+  { value: "new", label: "Newest" },
+];
+
+type JobSearch = { status?: string; route?: string; visa?: string; q?: string; page?: string; sort?: string };
 
 function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
@@ -104,12 +110,22 @@ async function Stats() {
 
 async function JobsView({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const sp = await searchParams;
+  let profile;
+  try {
+    profile = await getProfile();
+  } catch (err) {
+    return <ErrorBox title="Couldn't load jobs" message={apiErrorMessage(err)} />;
+  }
+  // With a resume that has been read, jobs are scored: best match first by default.
+  const scored = profile.resume?.parse_status === "ready";
+  const defaultSort = scored ? "match" : "new";
   const s: JobSearch = {
     status: first(sp.status) ?? "new",
     route: first(sp.route) ?? "",
     visa: first(sp.visa) ?? "",
     q: first(sp.q) ?? "",
     page: first(sp.page),
+    sort: first(sp.sort) === "match" || first(sp.sort) === "new" ? first(sp.sort) : defaultSort,
   };
   const page = Math.max(1, Number(s.page) || 1);
 
@@ -120,25 +136,25 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
     if (next.route) qs.set("route", next.route);
     if (next.visa) qs.set("visa", next.visa);
     if (next.q) qs.set("q", next.q);
+    if (next.sort && next.sort !== defaultSort) qs.set("sort", next.sort);
     if (next.page && next.page !== "1") qs.set("page", next.page);
     const str = qs.toString();
     return str ? `/?${str}` : "/";
   };
 
-  let data, needsVisa;
+  const needsVisa = profile.profile.needs_sponsorship === true;
+  let data;
   try {
     const visa = s.visa === "likely" || s.visa === "open" ? s.visa : "";
-    [data, needsVisa] = await Promise.all([
-      listJobs({
-        status: s.status === "all" ? undefined : s.status,
-        route: s.route,
-        visa,
-        q: s.q,
-        limit: PAGE_SIZE,
-        offset: (page - 1) * PAGE_SIZE,
-      }),
-      getProfile().then((p) => p.profile.needs_sponsorship === true),
-    ]);
+    data = await listJobs({
+      status: s.status === "all" ? undefined : s.status,
+      route: s.route,
+      visa,
+      q: s.q,
+      sort: s.sort === "match" ? "match" : "",
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
+    });
   } catch (err) {
     return <ErrorBox title="Couldn't load jobs" message={apiErrorMessage(err)} />;
   }
@@ -154,6 +170,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
           {s.status !== "new" && <input type="hidden" name="status" value={s.status} />}
           {s.route && <input type="hidden" name="route" value={s.route} />}
           {s.visa && <input type="hidden" name="visa" value={s.visa} />}
+          {s.sort !== defaultSort && <input type="hidden" name="sort" value={s.sort} />}
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-neutral-400" strokeWidth={1.8} aria-hidden />
           <input
             name="q"
@@ -167,6 +184,9 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Segmented size="sm" items={routeTabs.map((t) => ({ label: t.label, href: href({ route: t.value }), active: t.value === s.route }))} />
+          {scored && (
+            <Segmented size="sm" items={sortTabs.map((t) => ({ label: t.label, href: href({ sort: t.value }), active: t.value === s.sort }))} />
+          )}
           {(needsVisa || s.visa) && (
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="text-xs font-medium text-neutral-500">Visa</span>
@@ -230,6 +250,7 @@ function JobsEmpty({ status, filtered, matching = false }: { status: string; fil
   }
   return (
     <EmptyState title={filtered ? "No jobs match these filters" : status === "new" ? "All caught up" : "Nothing here yet"}>
+      {status === "saved" && !filtered && <p>Save jobs with the bookmark button to come back to them. They also show on your Pipeline.</p>}
       {status === "new" && !filtered && (
         <p>
           New jobs arrive every 4 hours. Add or change your searches on the{" "}

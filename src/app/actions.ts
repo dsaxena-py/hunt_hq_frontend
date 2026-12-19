@@ -15,7 +15,7 @@ function fail(err: unknown): ActionResult {
   return { ok: false, error: api.apiErrorMessage(err) };
 }
 
-const statuses: JobStatus[] = ["new", "ready", "applied", "skipped"];
+const statuses: JobStatus[] = ["new", "saved", "ready", "applied", "skipped"];
 
 export async function setJobStatus(id: number, status: JobStatus): Promise<ActionResult> {
   if (!Number.isInteger(id) || !statuses.includes(status)) return { ok: false, error: "Invalid request" };

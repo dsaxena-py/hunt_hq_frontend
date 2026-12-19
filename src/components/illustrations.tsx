@@ -315,6 +315,51 @@ export function DeskIllustration(props: Props) {
   );
 }
 
+/** A board of columns with cards moving along it: the pipeline. */
+export function PipelineIllustration(props: Props) {
+  const cols = [
+    { x: 40, cards: 3, accent: sand },
+    { x: 150, cards: 2, accent: sky },
+    { x: 260, cards: 1, accent: sage },
+  ];
+  return (
+    <Svg viewBox="0 0 420 320" {...props}>
+      <rect x="20" y="30" width="380" height="250" rx="18" fill={stone} opacity={0.35} />
+      {cols.map((c, n) => (
+        <g key={n}>
+          <rect x={c.x} y="50" width="96" height="210" rx="12" fill={paper} {...line} />
+          <circle cx={c.x + 16} cy="68" r="5" fill={[clay, sky, sageDeep][n]} />
+          <path d={`M${c.x + 27} 68h36`} {...line} strokeWidth={1.8} />
+          {Array.from({ length: c.cards }).map((_, k) => (
+            <g key={k} transform={`translate(${c.x + 10} ${84 + k * 46})`}>
+              <g className="anim-rise" style={i(n * 2 + k + 2)}>
+                <rect width="76" height="36" rx="7" fill={c.accent} {...line} strokeWidth={1.6} />
+                <path d="M10 13h38M10 23h24" {...line} strokeWidth={1.6} />
+              </g>
+            </g>
+          ))}
+        </g>
+      ))}
+      {/* A card on its way to the next column. */}
+      <g transform="translate(232 186) rotate(-8)">
+        <g className="ill-float" style={i(1)}>
+          <rect width="80" height="38" rx="7" fill={clay} {...line} />
+          <path d="M10 14h40M10 24h26" {...line} strokeWidth={1.6} />
+        </g>
+      </g>
+      <path d="M200 236c20 14 44 14 62 2" {...line} strokeWidth={1.6} strokeDasharray="4 6" />
+      <path d="M256 232l7 6-9 3" {...line} strokeWidth={1.6} />
+      <g transform="translate(372 64)">
+        <g className="ill-float" style={i(2)}>
+          <path d="M0 -14 L4 -4 L15 -3 L6 4 L9 15 L0 9 L-9 15 L-6 4 L-15 -3 L-4 -4 Z" fill={clay} {...line} strokeWidth={1.6} />
+        </g>
+      </g>
+      <Sparkle x={34} y={300} s={0.8} k={0} fill={sageDeep} />
+      <Sparkle x={398} y={150} s={0.7} k={2} />
+    </Svg>
+  );
+}
+
 /** An empty tray with a lone leaf: nothing here. */
 export function EmptyIllustration(props: Props) {
   return (

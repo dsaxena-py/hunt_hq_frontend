@@ -59,8 +59,14 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>Job searches and jobs:</Term> the searches you set up, the job listings we find for you, and what you do with
-            them (applied, skipped), and what happened after you applied (a reply, an interview, an offer or a rejection) if you
-            record it. We use these to build your weekly report.
+            them (saved, applied, skipped), and what happened after you applied (a reply, an interview, an offer or a rejection)
+            if you record it. We use these to build your weekly report and your pipeline. Each job gets a match score, worked out
+            on our servers by comparing the skills in the posting with the ones on your resume (nothing is sent to an AI provider
+            for this).
+          </li>
+          <li>
+            <Term>Board and email settings:</Term> the companies you hide, whether you hide staffing agencies, and whether you get
+            the daily email of new matches, with a random code that lets its unsubscribe link work without signing in.
           </li>
           <li>
             <Term>Watched companies:</Term> the companies you watch, their job board links and your keywords, and the alerts we
@@ -189,7 +195,8 @@ const sections: LegalSection[] = [
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
             Anthropic (AI processing, see above), Stripe (payments: it receives your email address and the card details you
             enter on its checkout page), Supabase (database hosting), DigitalOcean (storage for uploaded resume files), our application and website hosting providers, our email provider, which delivers
-            account emails to your address (a welcome email when you sign up, and password reset links), and
+            emails to your address (a welcome email when you sign up, password reset links, and the daily email of new matches,
+            which you can turn off on the Searches page or with the unsubscribe link in each one), and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
           </li>

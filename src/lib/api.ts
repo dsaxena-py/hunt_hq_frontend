@@ -7,6 +7,7 @@ import { getSessionToken } from "./session";
 import type {
   AdminRegionRequest,
   AdminTrialRequest,
+  Preferences,
   PromoCode,
   RegionInfo,
   RegionRequestState,
@@ -21,6 +22,7 @@ import type {
   Application,
   ApplicationsResponse,
   FetchRun,
+  HiddenCompany,
   Job,
   Profile,
   ProfileResponse,
@@ -201,6 +203,8 @@ export interface JobFilters {
   visa?: "likely" | "open" | "";
   /** any, or one outcome. */
   outcome?: string;
+  /** match: best match first; updated: last changed first. Default: newest posting first. */
+  sort?: "match" | "updated" | "";
   limit?: number;
   offset?: number;
 }
@@ -214,6 +218,16 @@ export function listJobs(f: JobFilters) {
 }
 
 export const getJob = (id: number) => request<Job>(`/jobs/${id}`);
+
+export const getPreferences = () => request<Preferences>("/preferences");
+export const updatePreferences = (body: { digest_email?: boolean; hide_staffing?: boolean }) =>
+  request<Preferences>("/preferences", { method: "PATCH", body: JSON.stringify(body) });
+export const hideCompany = (body: { name?: string; job_id?: number }) =>
+  request<HiddenCompany>("/hidden-companies", { method: "POST", body: JSON.stringify(body) });
+export const unhideCompany = (id: number) => request<void>(`/hidden-companies/${id}`, { method: "DELETE" });
+/** Turns the daily email off with the token from its unsubscribe link (no session). */
+export const unsubscribeEmail = (token: string) =>
+  request<{ unsubscribed: boolean }>(`/email/unsubscribe?t=${encodeURIComponent(token)}`, { method: "POST", auth: false });
 
 export const updateJob = (id: number, body: { status?: string; outcome?: Outcome }) =>
   request<Job>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) });

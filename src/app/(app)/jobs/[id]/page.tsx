@@ -5,6 +5,7 @@ import { ViewTransition, type CSSProperties } from "react";
 import { ApplyOptions } from "@/components/ApplyOptions";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { JobActions } from "@/components/JobCard";
+import { MatchCard } from "@/components/Match";
 import { OutcomePicker } from "@/components/Outcome";
 import { ResumeCoach } from "@/components/ResumeCoach";
 import { VisaCard } from "@/components/Visa";
@@ -158,6 +159,7 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
           )}
         </div>
         <aside className="space-y-4">
+          <MatchCard job={job} />
           <Card className="anim-rise space-y-2" style={{ "--i": 1 } as CSSProperties}>
             <h2 className="flex items-center gap-2 font-display text-2xl">
               <MessagesSquare className="size-5 text-neutral-400" strokeWidth={1.6} aria-hidden />

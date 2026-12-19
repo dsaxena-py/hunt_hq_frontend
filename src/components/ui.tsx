@@ -219,7 +219,7 @@ export function SectionTitle({ children, count, hint }: { children: ReactNode; c
 }
 
 /** A company initial, or its logo, in a soft tile. */
-export function Monogram({ name, logo, size = "md" }: { name: string; logo?: string; size?: "md" | "lg" }) {
+export function Monogram({ name, logo, size = "md" }: { name: string; logo?: string; size?: "sm" | "md" | "lg" }) {
   const palette = [
     "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200",
     "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
@@ -228,7 +228,8 @@ export function Monogram({ name, logo, size = "md" }: { name: string; logo?: str
   ];
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const box = size === "lg" ? "size-14 rounded-2xl text-2xl" : "size-11 rounded-xl text-lg";
+  const box =
+    size === "lg" ? "size-14 rounded-2xl text-2xl" : size === "sm" ? "size-8 rounded-lg text-base" : "size-11 rounded-xl text-lg";
   const initial = (
     <span className={`${box} grid shrink-0 place-items-center font-display ${palette[h % palette.length]}`}>
       {(name.trim()[0] ?? "?").toUpperCase()}
@@ -239,7 +240,7 @@ export function Monogram({ name, logo, size = "md" }: { name: string; logo?: str
     <LogoImage
       src={logo}
       fallback={initial}
-      className={`${box} shrink-0 border border-neutral-200 bg-white object-contain p-1.5 dark:border-neutral-800`}
+      className={`${box} shrink-0 border border-neutral-200 bg-white object-contain ${size === "sm" ? "p-1" : "p-1.5"} dark:border-neutral-800`}
     />
   );
 }

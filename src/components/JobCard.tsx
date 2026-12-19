@@ -1,12 +1,14 @@
-import { ArrowUpRight, Check, MapPin, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, BookmarkCheck, Check, EyeOff, MapPin, RotateCcw, Sparkles, Users, X } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
 import { setJobStatus } from "@/app/actions";
+import { hideJobCompany } from "@/app/feature-actions";
 import { atsLabel, formatPosted, formatSalary, formatWorkSite, outcomeLabel } from "@/lib/format";
 import type { Job } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
+import { MatchBadge } from "./Match";
 import { VisaBadge } from "./Visa";
 import { Badge, Card, Monogram, buttonClass } from "./ui";
 
@@ -43,6 +45,7 @@ export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
               )}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <MatchBadge job={job} />
               {job.apply_route === "auto" ? (
                 <Badge tone="green" icon={<Sparkles className="size-3" strokeWidth={2} aria-hidden />}>
                   Auto apply · {atsLabel(job.apply_ats)}
@@ -63,6 +66,14 @@ export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
               )}
               <VisaBadge job={job} />
               {job.status === "skipped" && <Badge>Skipped</Badge>}
+              {job.status === "saved" && (
+                <Badge tone="ink" icon={<BookmarkCheck className="size-3" strokeWidth={2.2} aria-hidden />}>
+                  Saved
+                </Badge>
+              )}
+              {job.staffing && (
+                <Badge icon={<Users className="size-3" strokeWidth={2} aria-hidden />}>Staffing agency</Badge>
+              )}
               <span className="text-xs text-neutral-500">
                 {[posted && `Posted ${posted}`, job.publisher && `via ${job.publisher}`].filter(Boolean).join(" · ")}
               </span>
@@ -87,7 +98,7 @@ export function JobActions({ job, withApply = true }: { job: Job; withApply?: bo
           <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden />
         </a>
       )}
-      {job.status === "new" || job.status === "ready" ? (
+      {job.status === "new" || job.status === "ready" || job.status === "saved" ? (
         <>
           {withApply && (
             <ActionButton action={setJobStatus.bind(null, job.id, "applied")} pendingText="Saving…">
@@ -95,10 +106,26 @@ export function JobActions({ job, withApply = true }: { job: Job; withApply?: bo
               Mark applied
             </ActionButton>
           )}
-          <ActionButton action={setJobStatus.bind(null, job.id, "skipped")} variant="ghost" pendingText="Skipping…">
-            <X className="size-4" strokeWidth={2} aria-hidden />
-            Skip
-          </ActionButton>
+          {job.status === "saved" ? (
+            <ActionButton action={setJobStatus.bind(null, job.id, "new")} variant="icon" label="Remove from saved" pendingText="Removing…">
+              <BookmarkCheck className="size-4" strokeWidth={2} aria-hidden />
+            </ActionButton>
+          ) : (
+            <ActionButton action={setJobStatus.bind(null, job.id, "saved")} variant="icon" label="Save for later" pendingText="Saving…">
+              <Bookmark className="size-4" strokeWidth={2} aria-hidden />
+            </ActionButton>
+          )}
+          {job.status !== "saved" && (
+            <>
+              <ActionButton action={setJobStatus.bind(null, job.id, "skipped")} variant="ghost" pendingText="Skipping…">
+                <X className="size-4" strokeWidth={2} aria-hidden />
+                Skip
+              </ActionButton>
+              <ActionButton action={hideJobCompany.bind(null, job.id)} variant="icon" label={`Hide jobs from ${job.company}`} pendingText="Hiding…">
+                <EyeOff className="size-4" strokeWidth={2} aria-hidden />
+              </ActionButton>
+            </>
+          )}
         </>
       ) : (
         <ActionButton action={setJobStatus.bind(null, job.id, "new")} variant="ghost" pendingText="Moving…">

@@ -4,9 +4,9 @@ import { useState, useTransition } from "react";
 
 import type { ActionResult } from "@/lib/types";
 
-import { buttonClass } from "./ui";
+import { buttonClass, iconButtonClass } from "./ui";
 
-const variants = buttonClass;
+const variants = { ...buttonClass, icon: iconButtonClass };
 
 /** Runs a server action on click, showing a pending state and any error. */
 export function ActionButton({
@@ -15,12 +15,16 @@ export function ActionButton({
   pendingText,
   variant = "secondary",
   confirm,
+  label,
 }: {
   action: () => Promise<ActionResult>;
   children: React.ReactNode;
   pendingText?: string;
+  /** "icon": a round icon-only button; give it a `label`. */
   variant?: keyof typeof variants;
   confirm?: string;
+  /** Accessible name and tooltip, for icon-only buttons. */
+  label?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -40,11 +44,13 @@ export function ActionButton({
           });
         }}
         className={variants[variant]}
+        aria-label={label}
+        title={label}
       >
         {pending ? (
           <>
             <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
-            {pendingText ?? "Working…"}
+            {variant === "icon" ? <span className="sr-only">{pendingText ?? "Working…"}</span> : (pendingText ?? "Working…")}
           </>
         ) : (
           children

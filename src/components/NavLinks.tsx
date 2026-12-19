@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Briefcase, Compass, Send } from "lucide-react";
+import { BarChart3, Briefcase, Compass, KanbanSquare, Send } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/", label: "Jobs", icon: Briefcase, match: (p: string) => p === "/" || p.startsWith("/jobs") },
   { href: "/apply", label: "Apply", icon: Send, match: (p: string) => p.startsWith("/apply") },
+  { href: "/pipeline", label: "Pipeline", icon: KanbanSquare, match: (p: string) => p.startsWith("/pipeline") },
   { href: "/sources", label: "Searches", icon: Compass, match: (p: string) => p.startsWith("/sources") },
   { href: "/report", label: "Report", icon: BarChart3, match: (p: string) => p.startsWith("/report") },
 ];

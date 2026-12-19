@@ -10,6 +10,7 @@ import {
   setWorkdayCompanyEnabled,
 } from "@/app/actions";
 import { checkWatchNow, removeWatch, setWatchEnabled } from "@/app/feature-actions";
+import { BoardSettings } from "@/components/BoardSettings";
 import { ActionButton } from "@/components/ActionButton";
 import { WatchEditForm, WatchForm } from "@/components/WatchForms";
 import { AutoRefresh } from "@/components/AutoRefresh";
@@ -26,7 +27,7 @@ import {
   SectionTitle,
   SkeletonList,
 } from "@/components/ui";
-import { apiErrorMessage, getProfile, listFetchRuns, listSearchQueries, listWatchlist, listWorkdayCompanies } from "@/lib/api";
+import { apiErrorMessage, getPreferences, getProfile, listFetchRuns, listSearchQueries, listWatchlist, listWorkdayCompanies } from "@/lib/api";
 import {
   formatDateTime,
   formatEmploymentTypes,
@@ -111,6 +112,13 @@ export default function SourcesPage() {
           </Reveal>
         </section>
 
+        <section id="board" className="scroll-mt-24 space-y-4">
+          <SectionTitle hint="What shows up on your board and in your inbox.">Board and email</SectionTitle>
+          <Reveal fallback={<SkeletonList rows={1} />}>
+            <BoardPreferences />
+          </Reveal>
+        </section>
+
         <section className="space-y-4">
           <SectionTitle hint="Companies whose Workday careers site is checked for postings from the last week.">
             Workday companies
@@ -125,6 +133,16 @@ export default function SourcesPage() {
       </div>
     </PageTransition>
   );
+}
+
+async function BoardPreferences() {
+  let prefs;
+  try {
+    prefs = await getPreferences();
+  } catch (err) {
+    return <ErrorBox title="Couldn't load your settings" message={apiErrorMessage(err)} />;
+  }
+  return <BoardSettings prefs={prefs} />;
 }
 
 async function FetchRuns() {

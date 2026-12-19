@@ -1,4 +1,4 @@
-export type JobStatus = "new" | "ready" | "applied" | "skipped";
+export type JobStatus = "new" | "saved" | "ready" | "applied" | "skipped";
 export type ApplyRoute = "auto" | "manual";
 
 export interface ApplyOption {
@@ -48,6 +48,25 @@ export interface Job {
   applied_at?: string;
   outcome: Outcome;
   outcome_at?: string;
+  /** How well the job fits the resume, 0-100 (null without a parsed resume). */
+  match_score: number | null;
+  /** Skills the posting asks for that the resume shows / doesn't show. */
+  match_hits: string[] | null;
+  match_missing: string[] | null;
+  /** The employer looks like a staffing agency or job reseller. */
+  staffing: boolean;
+}
+
+export interface HiddenCompany {
+  id: number;
+  name: string;
+  created_at: string;
+}
+
+export interface Preferences {
+  digest_email: boolean;
+  hide_staffing: boolean;
+  hidden_companies: HiddenCompany[];
 }
 
 export type VisaPosting = "yes" | "no" | "";
