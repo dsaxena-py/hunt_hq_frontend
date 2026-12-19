@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" width="600" height="260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8f1eb"/><stop offset="0.55" stop-color="#faf8f5"/><stop offset="1" stop-color="#f1f4ef"/>
+    </linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d3ccc1" opacity="0.7"/></pattern>
+    <g id="sparkle"><path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z"/></g>
+  </defs>
+  <rect width="600" height="260" fill="url(#bg)"/>
+  <rect width="600" height="260" fill="url(#dots)"/>
+  <g stroke="#2f2b27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- window with sunrise -->
+    <rect x="200" y="22" width="200" height="140" rx="14" fill="#c5cfd6"/>
+    <circle cx="300" cy="104" r="26" fill="#e2c4ab"/>
+    <path d="M200 132 Q250 100 290 124 T400 116 V148 a14 14 0 0 1 -14 14 H214 a14 14 0 0 1 -14 -14Z" fill="#c6d2c0"/>
+    <rect x="200" y="22" width="200" height="140" rx="14" fill="none"/>
+    <path d="M300 22v40M300 162v-10" stroke-width="2"/>
+    <path d="M222 58c0-7 10-9 14-3 3-7 16-6 16 3 5 0 7 8 1 8h-27c-5 0-7-7-4-8Z" fill="#fffdfa" stroke-width="1.6"/>
+    <path d="M352 46c0-5 7-6 10-2 2-5 11-4 11 2 4 0 5 6 1 6h-19c-4 0-5-5-3-6Z" fill="#fffdfa" stroke-width="1.6"/>
+    <!-- desk -->
+    <path d="M60 222 H540" stroke-width="2.4"/>
+    <path d="M84 222 V260 M516 222 V260" stroke-width="2.4"/>
+    <!-- laptop with job cards -->
+    <g transform="translate(226 132)">
+      <rect x="0" y="0" width="148" height="86" rx="10" fill="#fffdfa"/>
+      <rect x="9" y="9" width="130" height="68" rx="5" fill="#e6e1d9" stroke="none"/>
+      <g transform="translate(18 16)"><rect width="112" height="15" rx="4" fill="#fffdfa" stroke-width="1.4"/><circle cx="9" cy="7.5" r="3.5" fill="#c6d2c0" stroke="none"/><path d="M18 7.5h44" stroke-width="1.4"/></g>
+      <g transform="translate(18 36)"><rect width="112" height="15" rx="4" fill="#fffdfa" stroke-width="1.4"/><circle cx="9" cy="7.5" r="3.5" fill="#e2c4ab" stroke="none"/><path d="M18 7.5h36" stroke-width="1.4"/></g>
+      <g transform="translate(18 56)"><rect width="112" height="15" rx="4" fill="#fffdfa" stroke-width="1.4"/><circle cx="9" cy="7.5" r="3.5" fill="#c5cfd6" stroke="none"/><path d="M18 7.5h50" stroke-width="1.4"/></g>
+      <path d="M-14 86 H162 L153 92 H-5 Z" fill="#d3ccc1"/>
+    </g>
+    <!-- coffee -->
+    <g transform="translate(150 188)">
+      <path d="M0 6h30v22a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9Z" fill="#fffdfa"/>
+      <path d="M30 11h4a6 6 0 0 1 0 12h-4"/>
+      <path d="M9 -2c-3-5 3-7 0-12M19 -4c-3-5 3-7 0-12" stroke-width="1.8"/>
+    </g>
+    <!-- plant -->
+    <g transform="translate(450 222)">
+      <path d="M-16 0 L-12 -32 H12 L16 0 Z" fill="#e2c4ab"/>
+      <path d="M0 -32 C -4 -60, -26 -70, -34 -84 C -12 -82, 2 -62, 0 -32Z" fill="#c6d2c0"/>
+      <path d="M0 -32 C 6 -58, 24 -74, 32 -94 C 40 -70, 18 -54, 0 -32Z" fill="#7f9576"/>
+      <path d="M0 -32 C 0 -64, 6 -88, -4 -110 C 16 -92, 10 -58, 0 -32Z" fill="#c6d2c0"/>
+    </g>
+    <!-- floating approved card -->
+    <g transform="translate(88 70) rotate(-8)">
+      <rect width="86" height="58" rx="9" fill="#fffdfa"/>
+      <circle cx="16" cy="17" r="6.5" fill="#c6d2c0" stroke-width="1.6"/>
+      <path d="M29 14h38M29 21h24" stroke-width="1.8"/>
+      <path d="M11 36h62M11 44h44" stroke="#d3ccc1" stroke-width="3"/>
+    </g>
+    <g transform="translate(166 66)"><circle r="12" fill="#7f9576"/><path d="M-5 0l3.5 3.5L5.5 -4" stroke="#fffdfa" stroke-width="2.2"/></g>
+    <g transform="translate(436 52) rotate(7)">
+      <rect width="86" height="58" rx="9" fill="#fffdfa"/>
+      <circle cx="16" cy="17" r="6.5" fill="#e2c4ab" stroke-width="1.6"/>
+      <path d="M29 14h38M29 21h24" stroke-width="1.8"/>
+      <path d="M11 36h62M11 44h44" stroke="#d3ccc1" stroke-width="3"/>
+    </g>
+  </g>
+  <use href="#sparkle" transform="translate(420 30)" fill="#bf845b"/>
+  <use href="#sparkle" transform="translate(186 34) scale(0.8)" fill="#7f9576"/>
+  <use href="#sparkle" transform="translate(548 150) scale(0.7)" fill="#bf845b"/>
+  <use href="#sparkle" transform="translate(56 160) scale(0.9)" fill="#bf845b"/>
+</svg>

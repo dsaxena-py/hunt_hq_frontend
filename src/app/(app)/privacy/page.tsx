@@ -179,7 +179,7 @@ const sections: LegalSection[] = [
           <li>
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
             Anthropic (AI processing, see above), Supabase (database hosting), our application and website hosting providers, our email provider, which delivers
-            password reset emails to your address, and
+            account emails to your address (a welcome email when you sign up, and password reset links), and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
           </li>

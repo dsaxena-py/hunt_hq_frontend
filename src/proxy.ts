@@ -63,5 +63,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // email/: images in the backend's emails, which mail clients fetch without cookies.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|email/).*)"],
 };
