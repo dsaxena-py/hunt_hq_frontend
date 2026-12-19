@@ -22,7 +22,8 @@ export function VisaBadge({ job }: { job: Job }) {
       </Badge>
     );
   }
-  if (job.sponsor && job.sponsor.filings > 0) {
+  // H-1B filings are about US jobs only.
+  if (job.sponsor && job.sponsor.filings > 0 && !outsideUS(job)) {
     return (
       <Badge tone="blue" icon={<Plane className="size-3" strokeWidth={2} aria-hidden />}>
         {plural(job.sponsor.filings, "H-1B filing")} · {job.sponsor.fiscal_year}
@@ -32,7 +33,10 @@ export function VisaBadge({ job }: { job: Job }) {
   return null;
 }
 
-/** The job page's visa section: the posting's own words and the employer's H-1B history. */
+/** Jobs in another country (e.g. India), where US H-1B filings don't apply. */
+const outsideUS = (job: Job) => Boolean(job.country) && job.country!.toUpperCase() !== "US";
+
+/** The job page's visa section: the posting's own words and the employer's H-1B history (US jobs). */
 export async function VisaCard({ job, needsSponsorship }: { job: Job; needsSponsorship: boolean | null }) {
   let data;
   try {
@@ -73,7 +77,11 @@ export async function VisaCard({ job, needsSponsorship }: { job: Job; needsSpons
 
       <div className="space-y-1 text-sm">
         <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">H-1B history</p>
-        {s ? (
+        {outsideUS(job) ? (
+          <p className="text-neutral-600 dark:text-neutral-400">
+            This job isn&apos;t in the US, so US H-1B filings don&apos;t apply.
+          </p>
+        ) : s ? (
           <>
             <p>
               <span className="font-medium">{s.name}</span> had {plural(s.filings, "H-1B application")} certified in{" "}

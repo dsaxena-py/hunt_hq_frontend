@@ -1,19 +1,28 @@
 import type { Job, Outcome } from "./types";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
-function short(n: number) {
+const isIndia = (country?: string | null) => (country ?? "").toLowerCase() === "in";
+
+/** "$120k", or for India "₹12L" (lakhs) and "₹1.2Cr" (crores). */
+function short(n: number, country?: string | null) {
+  if (isIndia(country)) {
+    if (n >= 10_000_000) return `₹${+(n / 10_000_000).toFixed(1)}Cr`;
+    if (n >= 100_000) return `₹${+(n / 100_000).toFixed(1)}L`;
+    return rupees.format(n);
+  }
   return n >= 1000 ? `$${Math.round(n / 1000)}k` : money.format(n);
 }
 
 const periods: Record<string, string> = { YEAR: "/yr", MONTH: "/mo", WEEK: "/wk", DAY: "/day", HOUR: "/hr" };
 
-export function formatSalary(job: Pick<Job, "salary_min" | "salary_max" | "salary_period">): string | null {
-  const { salary_min: min, salary_max: max } = job;
+export function formatSalary(job: Pick<Job, "salary_min" | "salary_max" | "salary_period" | "country">): string | null {
+  const { salary_min: min, salary_max: max, country } = job;
   if (min == null && max == null) return null;
   const per = periods[job.salary_period ?? ""] ?? "";
-  if (min != null && max != null && min !== max) return `${short(min)}–${short(max)}${per}`;
-  return `${short((min ?? max)!)}${per}`;
+  if (min != null && max != null && min !== max) return `${short(min, country)}–${short(max, country)}${per}`;
+  return `${short((min ?? max)!, country)}${per}`;
 }
 
 /** "today", "yesterday", "3 days ago", or a date for anything older than a month. */
@@ -57,11 +66,11 @@ export function formatWorkSite(site?: string): string | null {
   return (site && workSiteLabels[site]) || null;
 }
 
-/** A search's yearly salary filter, e.g. "$120k–$180k", "$120k+", "up to $90k". */
-export function formatSalaryRange(min: number | null, max: number | null): string | null {
-  if (min != null && max != null) return `${short(min)}–${short(max)}`;
-  if (min != null) return `${short(min)}+`;
-  if (max != null) return `up to ${short(max)}`;
+/** A search's yearly salary filter, e.g. "$120k–$180k", "₹12L+", "up to $90k". */
+export function formatSalaryRange(min: number | null, max: number | null, country?: string): string | null {
+  if (min != null && max != null) return `${short(min, country)}–${short(max, country)}`;
+  if (min != null) return `${short(min, country)}+`;
+  if (max != null) return `up to ${short(max, country)}`;
   return null;
 }
 

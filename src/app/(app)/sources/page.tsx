@@ -191,9 +191,9 @@ async function SearchQueries() {
                   {formatWorkSite(q.work_site) && (
                     <Badge icon={<MapPin className="size-3" />}>{formatWorkSite(q.work_site)}</Badge>
                   )}
-                  {(formatSalaryRange(q.salary_min, q.salary_max) || q.salary_required) && (
+                  {(formatSalaryRange(q.salary_min, q.salary_max, q.country) || q.salary_required) && (
                     <Badge tone="amber">
-                      {[formatSalaryRange(q.salary_min, q.salary_max), q.salary_required && "salary listed"]
+                      {[formatSalaryRange(q.salary_min, q.salary_max, q.country), q.salary_required && "salary listed"]
                         .filter(Boolean)
                         .join(" · ")}
                     </Badge>
