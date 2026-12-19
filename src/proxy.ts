@@ -28,6 +28,21 @@ export function proxy(request: NextRequest) {
     if (site.sitePaths.includes(pathname)) return NextResponse.next();
     return NextResponse.redirect(new URL(pathname + search, site.appUrl));
   }
+  // Already signed in: skip the sign-in and sign-up pages. An expired session
+  // lands on /signin?expired=1 (src/lib/api.ts), which stays reachable.
+  if (
+    (pathname === "/signin" || pathname === "/signup") &&
+    request.cookies.has(SESSION_COOKIE) &&
+    !request.nextUrl.searchParams.has("expired")
+  ) {
+    const next = request.nextUrl.searchParams.get("next") ?? "";
+    const safe = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+    const url = request.nextUrl.clone();
+    const target = new URL(safe, url);
+    url.pathname = target.pathname;
+    url.search = target.search;
+    return NextResponse.redirect(url);
+  }
   // The extension's API checks its own token.
   if (PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/ext/api/")) return NextResponse.next();
   if (request.cookies.has(SESSION_COOKIE)) {

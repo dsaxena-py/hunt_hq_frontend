@@ -34,10 +34,10 @@ export function LandingNav() {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 120, damping: 20, delay: 0.1 }}
-      className="fixed inset-x-0 top-0 z-50"
+      className="fixed inset-x-0 top-0 z-50 lg:px-10 xl:px-16"
     >
       <div
-        className={`mx-auto mt-3 flex h-14 max-w-6xl items-center gap-3 rounded-full px-3 transition-all duration-500 sm:px-4 ${
+        className={`mx-auto mt-3 flex h-14 max-w-[1640px] items-center gap-3 rounded-full px-3 transition-all duration-500 sm:px-4 ${
           scrolled
             ? "mx-3 border border-neutral-200/70 bg-neutral-50/80 shadow-[0_10px_30px_-18px_rgb(31_28_25/0.45)] backdrop-blur-xl sm:mx-auto dark:border-neutral-800/70 dark:bg-neutral-950/75"
             : "border border-transparent"
@@ -88,7 +88,7 @@ export function LandingNav() {
       <motion.div
         aria-hidden
         style={{ scaleX: progress }}
-        className="mx-auto mt-1 h-0.5 max-w-6xl origin-left rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500 opacity-70"
+        className="mx-auto mt-1 h-0.5 max-w-[1640px] origin-left rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500 opacity-70"
       />
       <AnimatePresence>
         {open && (

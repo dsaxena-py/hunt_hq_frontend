@@ -11,7 +11,7 @@ Next.js app for Hunt HQ, written in TypeScript. The backend is a separate repo: 
 
 - Next.js 16 with `cacheComponents` and `partialPrefetching` on. APIs differ from older versions: read the guides in `node_modules/next/dist/docs/` before writing Next.js code (see AGENTS.md).
 - Uncached data (backend calls, `searchParams`, `params`) must be read inside a `<Suspense>` boundary. Pages render a static shell and stream the data in.
-- Middleware is called Proxy in Next.js 16 (`src/proxy.ts`); it redirects visitors without a session cookie to `/signin`.
+- Middleware is called Proxy in Next.js 16 (`src/proxy.ts`); it redirects visitors without a session cookie to `/signin`, and sends visitors who have one away from `/signin` and `/signup` (to `?next=` or `/`), except `/signin?expired=1`, where an expired session lands.
 - Auth: the backend session token lives in the httpOnly `hunt_session` cookie (`src/lib/session.ts`). `src/lib/api.ts` sends it on every call and redirects to `/signin` on 401. Cookies can only be set in Server Actions/Route Handlers.
 - Backend calls only from the server: `src/lib/api.ts` (`server-only`). Mutations are Server Actions (`src/app/actions.ts`, `src/app/auth-actions.ts`, `src/app/(app)/profile/actions.ts`) that call `refresh()` afterwards.
 - `redirect()` works by throwing. In `catch` blocks use `apiErrorMessage(err)`, which rethrows anything that isn't an `ApiError`, so redirects aren't swallowed.
