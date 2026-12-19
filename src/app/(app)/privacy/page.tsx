@@ -181,7 +181,7 @@ const sections: LegalSection[] = [
           <li>
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
             Anthropic (AI processing, see above), Stripe (payments: it receives your email address and the card details you
-            enter on its checkout page), Supabase (database hosting), our application and website hosting providers, our email provider, which delivers
+            enter on its checkout page), Supabase (database hosting), DigitalOcean (storage for uploaded resume files), our application and website hosting providers, our email provider, which delivers
             account emails to your address (a welcome email when you sign up, and password reset links), and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
@@ -261,7 +261,7 @@ const sections: LegalSection[] = [
           keeps its own payment records as the law requires, even after you delete your account.
         </li>
         <li>
-          When you delete your account on your Profile page, your data is deleted from our database right away. If you ask us
+          When you delete your account on your Profile page, your data, including your resume file, is deleted from our database and file storage right away. If you ask us
           by email instead, we do it within 30 days. Copies in our database backups are overwritten on a rolling schedule after
           that.
         </li>
