@@ -37,15 +37,31 @@ export function DayChart({ title, unit, days }: { title: string; unit: [string, 
         <span className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{title}</span>
         <span className="text-xs text-neutral-500">{fmt(total)} this week</span>
       </figcaption>
-      <div className="flex gap-2">
+      {/* pt-6 leaves room above the tallest column for its label. */}
+      <div className="flex gap-2 pt-6">
         {/* y-axis */}
         <div className="relative w-6 shrink-0 text-right text-[11px] text-neutral-500 tabular-nums" style={{ height: H }} aria-hidden>
-          <span className="absolute -top-1.5 right-0">{top}</span>
+          {max > 0 && (
+            <>
+              <span className="absolute -top-1.5 right-0">{top}</span>
+              {top % 2 === 0 && <span className="absolute top-1/2 right-0 -translate-y-1/2">{top / 2}</span>}
+            </>
+          )}
           <span className="absolute right-0 -bottom-1.5">0</span>
         </div>
         <div className="relative flex-1" style={{ height: H }}>
-          <div className="absolute inset-x-0 top-0 border-t border-neutral-200 dark:border-neutral-800" aria-hidden />
+          {max > 0 && (
+            <>
+              <div className="absolute inset-x-0 top-0 border-t border-dashed border-neutral-200 dark:border-neutral-800" aria-hidden />
+              {top % 2 === 0 && (
+                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-200 dark:border-neutral-800" aria-hidden />
+              )}
+            </>
+          )}
           <div className="absolute inset-x-0 bottom-0 border-t border-neutral-300 dark:border-neutral-700" aria-hidden />
+          {max === 0 && (
+            <p className="absolute inset-0 flex items-center justify-center text-xs text-neutral-500">No {unit[1]} yet this week</p>
+          )}
           <div className="absolute inset-0 flex items-end justify-around">
             {days.map((d, i) => {
               const h = top > 0 ? (d.value / top) * H : 0;
@@ -70,7 +86,7 @@ export function DayChart({ title, unit, days }: { title: string; unit: [string, 
                     </span>
                   )}
                   <span
-                    className="block w-full max-w-6 rounded-t bg-[var(--color-amber-500)] transition-opacity group-focus-visible:ring-2 group-focus-visible:ring-neutral-900 dark:bg-[var(--color-amber-400)] dark:group-focus-visible:ring-white"
+                    className="block w-full max-w-7 rounded-t-md bg-[var(--color-amber-500)] transition-opacity group-focus-visible:ring-2 group-focus-visible:ring-neutral-900 dark:bg-[var(--color-amber-400)] dark:group-focus-visible:ring-white"
                     style={{ height: d.value > 0 ? Math.max(h, 2) : 0, opacity: hover === null || hover === i ? 1 : 0.45 }}
                   />
                   {hover === i && (
