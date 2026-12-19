@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { ArrowRight, Check, EyeOff, Hand, Lock, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useRef, type ComponentType } from "react";
 
 import { LogoMark } from "@/components/illustrations";
@@ -206,7 +207,8 @@ export function FinalCta() {
   );
 }
 
-export function LandingFooter() {
+export function LandingFooter({ onLanding = true }: { onLanding?: boolean }) {
+  const base = onLanding ? "" : "/";
   return (
     <footer className={`flex flex-col items-start justify-between gap-6 border-t border-neutral-200/70 py-10 text-sm text-neutral-500 sm:flex-row sm:items-center dark:border-neutral-800 ${frame}`}>
       <div className="flex items-center gap-2.5">
@@ -214,8 +216,9 @@ export function LandingFooter() {
         <span className="font-display text-xl text-neutral-800 dark:text-neutral-100">Hunt HQ</span>
       </div>
       <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-        <a href="#features" className="hover:text-neutral-900 dark:hover:text-neutral-100">Features</a>
-        <a href="#pricing" className="hover:text-neutral-900 dark:hover:text-neutral-100">Pricing</a>
+        <a href={`${base}#features`} className="hover:text-neutral-900 dark:hover:text-neutral-100">Features</a>
+        <a href={`${base}#pricing`} className="hover:text-neutral-900 dark:hover:text-neutral-100">Pricing</a>
+        <Link href="/blog" className="hover:text-neutral-900 dark:hover:text-neutral-100">Blog</Link>
         <a href="/privacy" className="hover:text-neutral-900 dark:hover:text-neutral-100">Privacy</a>
         <a href="/terms" className="hover:text-neutral-900 dark:hover:text-neutral-100">Terms</a>
         <a href={`${site.appUrl}/signin`} className="hover:text-neutral-900 dark:hover:text-neutral-100">Sign in</a>

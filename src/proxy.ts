@@ -10,6 +10,8 @@ const PUBLIC_PATHS = ["/signin", "/signup", "/privacy", "/terms", site.landingPa
 // Reachable before a resume is uploaded.
 const ONBOARDING_PATHS = ["/welcome", "/profile/resume"];
 
+const isBlog = (path: string) => path === site.blogPath || path.startsWith(site.blogPath + "/");
+
 /**
  * Sends signed-out visitors to /signin, and signed-in users who haven't
  * uploaded a resume yet to /welcome. This only checks cookies; the backend
@@ -25,7 +27,7 @@ export function proxy(request: NextRequest) {
       url.pathname = site.landingPath;
       return NextResponse.rewrite(url);
     }
-    if (site.sitePaths.includes(pathname)) return NextResponse.next();
+    if (site.sitePaths.includes(pathname) || isBlog(pathname)) return NextResponse.next();
     return NextResponse.redirect(new URL(pathname + search, site.appUrl));
   }
   // Already signed in: skip the sign-in and sign-up pages. An expired session
@@ -44,7 +46,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   // The extension's API checks its own token.
-  if (PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/ext/api/")) return NextResponse.next();
+  if (PUBLIC_PATHS.includes(pathname) || isBlog(pathname) || pathname.startsWith("/ext/api/")) return NextResponse.next();
   if (request.cookies.has(SESSION_COOKIE)) {
     if (request.cookies.has(ONBOARDED_COOKIE) || ONBOARDING_PATHS.includes(pathname)) {
       return NextResponse.next();

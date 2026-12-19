@@ -7,15 +7,22 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/illustrations";
 import { site } from "@/lib/site";
 
-const links = [
+const sections = [
   { href: "#how", label: "How it works" },
   { href: "#features", label: "Features" },
   { href: "#day", label: "Your day" },
   { href: "#pricing", label: "Pricing" },
 ];
 
+/** Section links point at the landing page; on other pages (the blog) they go back to it. */
+function navLinks(onLanding: boolean) {
+  const base = onLanding ? "" : "/";
+  return [...sections.map((l) => ({ ...l, href: base + l.href })), { href: "/blog", label: "Blog" }];
+}
+
 /** Top bar: slides in, turns frosted once the page scrolls, and shows reading progress. */
-export function LandingNav() {
+export function LandingNav({ onLanding = true }: { onLanding?: boolean }) {
+  const links = navLinks(onLanding);
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
   const [scrolled, setScrolled] = useState(false);
@@ -43,7 +50,7 @@ export function LandingNav() {
             : "border border-transparent"
         }`}
       >
-        <a href="#top" className="group flex items-center gap-2.5 pl-1">
+        <a href={onLanding ? "#top" : "/"} className="group flex items-center gap-2.5 pl-1">
           <LogoMark className="size-8 text-neutral-900 transition-transform duration-500 group-hover:-rotate-12 dark:text-neutral-100 dark:[--logo-fg:#1f1c19]" />
           <span className="font-display text-[1.4rem] leading-none tracking-tight">Hunt HQ</span>
         </a>

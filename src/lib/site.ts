@@ -14,4 +14,6 @@ export const site = {
   landingPath: "/home",
   /** Paths the site's hosts serve themselves; anything else goes to the app. */
   sitePaths: ["/home", "/privacy", "/terms"],
+  /** Served on the site's hosts with everything under it, and public on the app's host. */
+  blogPath: "/blog",
 };

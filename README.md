@@ -5,6 +5,7 @@ Dashboard for Hunt HQ, built with Next.js 16 (App Router, Cache Components), Typ
 ## Pages
 
 - **Landing page** (`hunthq.tech`, route `/home`): the public site, with sign-in and sign-up buttons that go to `app.hunthq.tech`. The same Heroku app serves both hosts; `src/proxy.ts` picks by host (`src/lib/site.ts`).
+- **Blog** (`hunthq.tech/blog`): posts on resumes, applying, visas, interviews and using Hunt HQ. Posts are plain data in `src/lib/blog.ts`; add one there and it gets its own static page.
 
 - **Sign up / Sign in** (`/signup`, `/signin`): email and password accounts. Each user sees only their own jobs and searches.
 - **Welcome** (`/welcome`): after sign-up, upload your resume (required), check what Claude read from it, then set up your first search. Until a resume is uploaded, every page sends you here.

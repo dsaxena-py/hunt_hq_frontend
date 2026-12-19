@@ -18,8 +18,8 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 export const ease = [0.2, 0.7, 0.2, 1] as const;
 
-/** The landing page's content width: the whole window, up to a very wide screen. */
-export const frame = "mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-12 xl:px-20";
+// Lives in src/lib so server components (the blog) get the string, not a client reference.
+export { frame } from "@/lib/frame";
 
 /** A whole step (0..steps-1) from a 0..1 progress value, as React state. */
 export function useStep(progress: MotionValue<number>, steps: number) {
