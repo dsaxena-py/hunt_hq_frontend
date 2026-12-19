@@ -41,6 +41,14 @@ The extension talks to the backend through this app (`/ext/api/*`, forwarded to 
 
 All backend calls happen on the server (`src/lib/api.ts`, marked `server-only`), and changes go through Server Actions. Signing in stores the backend's session token in an httpOnly cookie (`hunt_session`), so browser scripts can't read it. `src/proxy.ts` sends visitors without a session cookie to `/signin`; the backend validates the session on every request, and an expired session also lands on `/signin`.
 
+## Deploying to Heroku
+
+The app runs on Heroku with the Node.js buildpack, as its own app next to the backend's. Heroku installs dependencies, runs `npm run build`, and starts `npm start` (`Procfile`); `next start` listens on Heroku's `PORT`. Node is pinned to 22 in `package.json`.
+
+- Config Vars: `HUNT_API_URL=https://api.hunthq.tech`. Heroku sets `NODE_ENV=production`, which makes the session cookie `Secure` (HTTPS only).
+- Domain: `app.hunthq.tech` (a CNAME to the Heroku DNS target, with automatic certificates).
+- The browser extension works on `https://app.hunthq.tech` and `http://localhost:3000` without extra setup.
+
 ## Scripts
 
 - `npm run dev`: development server

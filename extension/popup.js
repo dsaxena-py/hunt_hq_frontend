@@ -9,7 +9,7 @@ async function render() {
   if (!s?.connected) {
     $("who").textContent = "Not connected";
     $("state").textContent = "Open Hunt HQ and connect the extension on the Extension page.";
-    $("open").onclick = () => chrome.tabs.create({ url: `${s?.appUrl || "http://localhost:3000"}/extension` });
+    $("open").onclick = () => chrome.tabs.create({ url: `${s?.appUrl || "https://app.hunthq.tech"}/extension` });
     return;
   }
   $("who").textContent = s.email;

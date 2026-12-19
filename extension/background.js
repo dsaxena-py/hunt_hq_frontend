@@ -9,7 +9,9 @@
 // chrome.storage, and the queue moves on from events (a report from the
 // form, a closed tab, a one-minute alarm) rather than from a running loop.
 
-const DEFAULT_APP_URL = "http://localhost:3000";
+const DEFAULT_APP_URL = "https://app.hunthq.tech";
+// Addresses the manifest already covers (the bridge runs there without extra permission).
+const BUILT_IN_ORIGINS = ["https://app.hunthq.tech", "http://localhost:3000", "http://127.0.0.1:3000"];
 // An application the form hasn't reported on for this long is given up.
 const TASK_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -254,7 +256,7 @@ async function allowed(type, sender) {
   if (FORM_MESSAGES.has(type)) return true; // answered only for the sender's own tab
   if (!APP_MESSAGES.has(type)) return false;
   const { appUrl } = await settings();
-  return ["http://localhost:3000", "http://127.0.0.1:3000", new URL(appUrl).origin].includes(sender.origin);
+  return [...BUILT_IN_ORIGINS, new URL(appUrl).origin].includes(sender.origin);
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
@@ -293,7 +295,7 @@ chrome.alarms.onAlarm.addListener((a) => {
 
 async function setup() {
   chrome.alarms.create("queue", { periodInMinutes: 1 });
-  // Hunt HQ at an address other than localhost:3000 (set in Options).
+  // Hunt HQ at an address the manifest doesn't cover (set in Options).
   const { appUrl } = await settings();
   await registerBridge(appUrl);
   runQueue();
@@ -302,7 +304,7 @@ async function setup() {
 /** Runs the bridge on a Hunt HQ address that isn't in the manifest. */
 async function registerBridge(appUrl) {
   const origin = new URL(appUrl).origin;
-  if (["http://localhost:3000", "http://127.0.0.1:3000"].includes(origin)) return;
+  if (BUILT_IN_ORIGINS.includes(origin)) return;
   const pattern = `${origin}/*`;
   if (!(await chrome.permissions.contains({ origins: [pattern] }))) return;
   const existing = await chrome.scripting.getRegisteredContentScripts({ ids: ["bridge"] });

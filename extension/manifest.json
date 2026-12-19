@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Hunt HQ Auto Apply",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fills in and sends the job applications you approve in Hunt HQ (Greenhouse, Lever and Ashby forms).",
   "permissions": ["storage", "tabs", "alarms", "scripting"],
   "host_permissions": [
     "https://*.greenhouse.io/*",
     "https://jobs.lever.co/*",
     "https://jobs.ashbyhq.com/*",
+    "https://app.hunthq.tech/*",
     "http://localhost:3000/*",
     "http://127.0.0.1:3000/*"
   ],
@@ -15,7 +16,7 @@
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {
-      "matches": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+      "matches": ["https://app.hunthq.tech/*", "http://localhost:3000/*", "http://127.0.0.1:3000/*"],
       "js": ["bridge.js"],
       "run_at": "document_start"
     },

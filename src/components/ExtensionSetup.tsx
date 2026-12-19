@@ -29,10 +29,10 @@ const steps = [
     ),
   },
   {
-    title: "Using a different address than localhost:3000?",
+    title: "Running Hunt HQ at your own address?",
     body: (
       <>
-        Open the extension&apos;s options, enter this site&apos;s address and allow access. Then reload this page.
+        It works on app.hunthq.tech and localhost:3000 out of the box. For any other address, open the extension&apos;s options, enter this site&apos;s address and allow access. Then reload this page.
       </>
     ),
   },

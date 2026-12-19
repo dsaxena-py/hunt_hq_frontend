@@ -27,6 +27,7 @@ Next.js app for Hunt HQ, written in TypeScript. The backend is a separate repo: 
 - A `"use client"` module must not export plain helpers that server components call (React error: "Attempted to call X() from the server"). Put shared helpers in `src/lib/` (e.g. `outcomeLabel` in `src/lib/format.ts`).
 - Features (`src/app/feature-actions.ts` holds their Server Actions): visa badges and card (`Visa.tsx`), outcomes (`Outcome.tsx`), interview prep (`src/app/jobs/[id]/interview/`; old packs may hold `null` lists, so the page normalizes them), watchlist (`WatchForms.tsx`, `/sources#watchlist`), alerts (`AlertsBell.tsx` in `UserMenu`), weekly report (`src/app/report/`, `DayChart.tsx`: single-series columns in the clay accent, with a table view).
 - Next.js keeps visited pages mounted but hidden, so tests should use visible locators (`h1:visible`).
+- Hosting: Heroku (Node.js buildpack, `Procfile`, Node 22 in `engines`) at `https://app.hunthq.tech`; backend at `https://api.hunthq.tech`. The extension's built-in addresses (`BUILT_IN_ORIGINS` in `extension/background.js`, the manifest, `options.js`) include both the production and the localhost address; keep them in step.
 - Tailwind CSS v4; shared bits in `src/components/ui.tsx`. Icon-only buttons use `iconButtonClass`: adding `px-0` to `buttonClass.ghost` loses to its `px-3.5`.
 
 ## Design system

@@ -9,7 +9,7 @@ Sends the job applications you approve in Hunt HQ, from your own browser. It wor
 3. Choose **Load unpacked** and pick this `extension` folder.
 4. Open Hunt HQ, go to **Extension** (the puzzle icon in the header) and press **Connect**.
 
-Hunt HQ is expected at `http://localhost:3000`. If it runs somewhere else, open the extension's options (right-click its icon, then Options), enter the address and allow access, then reload Hunt HQ and connect.
+Hunt HQ is expected at `https://app.hunthq.tech` (or `http://localhost:3000` in development). If it runs somewhere else, open the extension's options (right-click its icon, then Options), enter the address and allow access, then reload Hunt HQ and connect.
 
 ## What it does
 
