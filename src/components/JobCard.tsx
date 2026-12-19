@@ -10,8 +10,7 @@ import { ActionButton } from "./ActionButton";
 import { VisaBadge } from "./Visa";
 import { Badge, Card, Monogram, buttonClass } from "./ui";
 
-/** `showVisa` adds the visa signal (for people who need sponsorship). */
-export function JobCard({ job, index = 0, showVisa = false }: { job: Job; index?: number; showVisa?: boolean }) {
+export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
   const salary = formatSalary(job);
   const posted = formatPosted(job.posted_at);
   const site = formatWorkSite(job.work_site) ?? (job.is_remote ? "Remote" : null);
@@ -62,7 +61,7 @@ export function JobCard({ job, index = 0, showVisa = false }: { job: Job; index?
                   {outcomeLabel(job.outcome)}
                 </Badge>
               )}
-              {showVisa && <VisaBadge job={job} />}
+              <VisaBadge job={job} />
               {job.status === "skipped" && <Badge>Skipped</Badge>}
               <span className="text-xs text-neutral-500">
                 {[posted && `Posted ${posted}`, job.publisher && `via ${job.publisher}`].filter(Boolean).join(" · ")}
