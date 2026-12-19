@@ -8,7 +8,7 @@ import { LogoMark } from "@/components/illustrations";
 import { legal } from "@/lib/legal";
 import { site } from "@/lib/site";
 
-import { ScrubWords, SectionHead, useScrubbed } from "./scroll";
+import { ScrubWords, SectionHead, frame, useScrubbed } from "./scroll";
 
 const promises = [
   { icon: Hand, title: "You approve every application", text: "Nothing goes to an employer until you say so, and it's sent from your own browser." },
@@ -22,7 +22,7 @@ export function Promises() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 35%"] });
   const p = useScrubbed(scrollYProgress);
   return (
-    <section className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section className={`relative py-24 ${frame}`}>
       <SectionHead eyebrow="You stay in charge" title="Automation that" accent="knows its place." />
       <ul ref={ref} className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {promises.map((item, k) => (
@@ -89,7 +89,7 @@ export function Pricing() {
   const dayText = useTransform(days, (v) => String(Math.round(v)));
 
   return (
-    <section id="pricing" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-6">
+    <section id="pricing" className={`relative scroll-mt-24 py-24 ${frame}`}>
       <SectionHead
         eyebrow="Pricing"
         title="Try everything,"
@@ -97,8 +97,8 @@ export function Pricing() {
         text="No card needed to start. Paid plans are on the way, and we'll tell you before anything changes."
       />
       <div ref={ref} className="mt-14 [perspective:1400px]">
-        <motion.div style={{ rotateX, scale, y, opacity }} className="glow-border relative mx-auto max-w-3xl origin-bottom rounded-[32px] p-px">
-          <div className="relative grid grid-cols-1 gap-8 rounded-[31px] bg-white/95 p-8 sm:p-10 md:grid-cols-[1fr_1.2fr] dark:bg-neutral-900/95">
+        <motion.div style={{ rotateX, scale, y, opacity }} className="glow-border relative mx-auto max-w-5xl origin-bottom rounded-[32px] p-px">
+          <div className="relative grid grid-cols-1 gap-8 rounded-[31px] bg-white/95 p-8 sm:p-10 md:grid-cols-[1fr_1.2fr] lg:gap-14 lg:p-14 dark:bg-neutral-900/95">
             <div>
               <p className="text-sm font-medium text-neutral-500">Free trial</p>
               <p className="mt-2 font-display text-7xl leading-none text-neutral-900 tabular-nums dark:text-neutral-50">
@@ -159,7 +159,7 @@ export function FinalCta() {
   const ctaS = useTransform(p, [0.72, 0.92], [0.9, 1]);
 
   return (
-    <section ref={ref} className="relative mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6">
+    <section ref={ref} className={`relative pt-12 pb-24 ${frame}`}>
       <div className="relative overflow-hidden rounded-[40px] border border-neutral-200/80 bg-gradient-to-b from-amber-50 via-neutral-50 to-emerald-50 px-6 pt-56 pb-20 text-center sm:px-12 dark:border-neutral-800 dark:from-neutral-900 dark:via-neutral-900 dark:to-neutral-950">
         <div aria-hidden className="paper-dots pointer-events-none absolute inset-0 opacity-60" />
         <motion.div aria-hidden style={{ top: sunY, opacity: glow }} className="pointer-events-none absolute left-1/2 size-48 -translate-x-1/2 -translate-y-1/2">
@@ -178,7 +178,7 @@ export function FinalCta() {
           <path d="M300 170 Q620 110 900 150 T1300 140 V200 H300 Z" fill="var(--ill-sage-deep)" opacity="0.5" />
         </motion.svg>
         <div className="relative">
-          <h2 className="mx-auto max-w-3xl font-display text-[clamp(2.6rem,6vw,4.6rem)] leading-[1] text-neutral-900 dark:text-neutral-50">
+          <h2 className="mx-auto max-w-5xl font-display text-[clamp(2.6rem,6vw,6rem)] leading-[1] text-neutral-900 dark:text-neutral-50">
             <ScrubWords text="Tomorrow at 8:45," progress={p} from={0.3} to={0.5} />
             <ScrubWords text="your board could be full." progress={p} from={0.45} to={0.7} className="text-neutral-500 italic dark:text-neutral-400" />
           </h2>
@@ -208,7 +208,7 @@ export function FinalCta() {
 
 export function LandingFooter() {
   return (
-    <footer className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 border-t border-neutral-200/70 px-4 py-10 text-sm text-neutral-500 sm:flex-row sm:items-center sm:px-6 dark:border-neutral-800">
+    <footer className={`flex flex-col items-start justify-between gap-6 border-t border-neutral-200/70 py-10 text-sm text-neutral-500 sm:flex-row sm:items-center dark:border-neutral-800 ${frame}`}>
       <div className="flex items-center gap-2.5">
         <LogoMark className="size-7 text-neutral-900 dark:text-neutral-100 dark:[--logo-fg:#1f1c19]" />
         <span className="font-display text-xl text-neutral-800 dark:text-neutral-100">Hunt HQ</span>

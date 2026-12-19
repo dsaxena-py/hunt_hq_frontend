@@ -16,7 +16,7 @@ import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode
 
 import { site } from "@/lib/site";
 
-import { ease, useWide } from "./scroll";
+import { ease, frame, useWide } from "./scroll";
 
 const words = ["lined up.", "tailored.", "filled in.", "ready to send."];
 
@@ -106,7 +106,7 @@ export function Hero() {
   return (
     <section id="top" ref={section} onPointerMove={onMove} className="relative lg:h-[250vh]">
       <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
-        <div className="relative mx-auto grid w-full max-w-[1680px] items-center gap-14 px-4 pt-32 pb-16 sm:px-6 md:pt-40 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 lg:px-12 lg:pt-16 lg:pb-0 xl:px-20">
+        <div className={`relative grid items-center gap-14 pt-32 pb-16 md:pt-40 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16 lg:pt-16 lg:pb-0 ${frame}`}>
           <motion.div style={{ y: textY }} className="relative z-10">
             <motion.a
               href={`${site.appUrl}/signup`}

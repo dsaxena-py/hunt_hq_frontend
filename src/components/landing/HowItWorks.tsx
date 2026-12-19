@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState, type ComponentType, type Ref, type S
 
 import { MorningIllustration, PlaneIllustration, ProfileIllustration } from "@/components/illustrations";
 
-import { SectionHead, useScrubbed, useWide } from "./scroll";
+import { SectionHead, frame, useScrubbed, useWide } from "./scroll";
 
 const sources = [
   "LinkedIn",
@@ -134,9 +134,9 @@ function PinnedSteps() {
 
   return (
     <section id="how" ref={ref} className="relative h-[360vh]">
-      <div className="sticky top-0 flex h-screen flex-col justify-center px-6 pt-16">
+      <div className="sticky top-0 flex h-screen flex-col justify-center pt-16">
         <Head />
-        <div className="mx-auto mt-10 grid w-full max-w-6xl grid-cols-[auto_1fr_1fr] items-center gap-12">
+        <div className={`mt-10 grid grid-cols-[auto_1fr_1fr] items-center gap-12 xl:gap-20 ${frame}`}>
           <Rail p={p} />
           <div className="grid [&>*]:[grid-area:1/1]">
             {steps.map((s, i) => (
@@ -199,8 +199,8 @@ function StepText({ step: s, i, p }: { step: Step; i: number; p: MotionValue<num
   return (
     <motion.div style={{ opacity, y, filter }} className="self-center">
       <p className="font-mono text-xs tracking-[0.2em] text-amber-700 dark:text-amber-400">STEP {s.n}</p>
-      <h3 className="mt-2 font-display text-[clamp(2.2rem,3.6vw,3rem)] leading-[1.02] text-neutral-900 dark:text-neutral-50">{s.title}</h3>
-      <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-300">{s.text}</p>
+      <h3 className="mt-2 font-display text-[clamp(2.2rem,3.4vw,3.8rem)] leading-[1.02] text-neutral-900 dark:text-neutral-50">{s.title}</h3>
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-neutral-600 xl:text-lg dark:text-neutral-300">{s.text}</p>
       <ul className="mt-5 flex flex-wrap gap-2">
         {s.points.map((pt, k) => (
           <Point key={pt} text={pt} p={p} first={i === 0} at={i / 3 + 0.02 + k * 0.025} />
@@ -232,7 +232,7 @@ function StepArt({ step: s, i, p }: { step: Step; i: number; p: MotionValue<numb
   return (
     <motion.div
       style={{ opacity, x, rotate, scale }}
-      className="mx-auto w-full max-w-[min(440px,54vh)] rounded-[28px] border border-neutral-200/80 bg-gradient-to-br from-white to-amber-50/60 p-6 shadow-[0_30px_60px_-34px_rgb(31_28_25/0.4)] dark:border-neutral-800 dark:from-neutral-900 dark:to-neutral-900"
+      className="mx-auto w-full max-w-[min(600px,56vh)] rounded-[28px] border border-neutral-200/80 bg-gradient-to-br from-white to-amber-50/60 p-6 shadow-[0_30px_60px_-34px_rgb(31_28_25/0.4)] dark:border-neutral-800 dark:from-neutral-900 dark:to-neutral-900"
     >
       <s.Art className="w-full" />
     </motion.div>
@@ -242,7 +242,7 @@ function StepArt({ step: s, i, p }: { step: Step; i: number; p: MotionValue<numb
 /* Phones and reduced motion: a list, each row slid in by its own scroll. */
 function StepList() {
   return (
-    <section id="how" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-6">
+    <section id="how" className={`relative scroll-mt-24 py-24 ${frame}`}>
       <Head />
       <ol className="mt-14 space-y-16">
         {steps.map((s, i) => (
@@ -257,7 +257,7 @@ function StepRow({ step: s, flip }: { step: Step; flip: boolean }) {
   const ref = useRef<HTMLLIElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 45%"] });
   const p = useScrubbed(scrollYProgress);
-  const textX = useTransform(p, [0, 1], [flip ? 50 : -50, 0]);
+  const textX = useTransform(p, [0, 1], [flip ? 16 : -16, 0]);
   const artX = useTransform(p, [0, 1], [flip ? -50 : 50, 0]);
   const rotate = useTransform(p, [0, 1], [flip ? -5 : 5, 0]);
   const opacity = useTransform(p, [0, 0.7], [0, 1]);

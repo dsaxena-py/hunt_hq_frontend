@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform, type Motio
 import { BarChart3, Bell, Check, FileText, Globe2, MessagesSquare, Puzzle, Wand2 } from "lucide-react";
 import { useRef, type ComponentType, type PointerEvent } from "react";
 
-import { SectionHead, ease, useScrubbed, useStep, useWide } from "./scroll";
+import { SectionHead, ease, frame, useScrubbed, useStep, useWide } from "./scroll";
 
 type Feature = {
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -58,7 +58,7 @@ export function Features() {
   const wide = useWide();
 
   return (
-    <section id="features" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-6">
+    <section id="features" className={`relative scroll-mt-24 py-24 ${frame}`}>
       <SectionHead
         eyebrow="Features"
         title="Everything between the posting"
@@ -102,7 +102,7 @@ function Card({ f, i, stack, wide }: { f: Feature; i: number; stack: MotionValue
         <motion.article
           onPointerMove={spot}
           style={{ scale }}
-          className="spotlight group relative grid origin-top grid-cols-1 items-center gap-8 overflow-hidden rounded-[30px] border border-neutral-200/80 bg-white/95 p-6 shadow-[0_30px_60px_-40px_rgb(31_28_25/0.45)] backdrop-blur sm:p-8 md:min-h-[340px] md:grid-cols-[1fr_1.1fr] md:gap-12 dark:border-neutral-800 dark:bg-neutral-900/95"
+          className="spotlight group relative grid origin-top grid-cols-1 items-center gap-8 overflow-hidden rounded-[30px] border border-neutral-200/80 bg-white/95 p-6 shadow-[0_30px_60px_-40px_rgb(31_28_25/0.45)] backdrop-blur sm:p-8 md:min-h-[340px] md:grid-cols-[1fr_1.1fr] md:gap-12 lg:min-h-[380px] lg:p-12 xl:gap-20 dark:border-neutral-800 dark:bg-neutral-900/95"
         >
           <div className="relative">
             <div className="flex items-center justify-between">
@@ -113,8 +113,8 @@ function Card({ f, i, stack, wide }: { f: Feature; i: number; stack: MotionValue
                 {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
               </span>
             </div>
-            <h3 className="mt-5 font-display text-[clamp(1.9rem,3vw,2.4rem)] leading-[1.05] text-neutral-900 dark:text-neutral-50">{f.title}</h3>
-            <p className="mt-3 max-w-prose text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-300">{f.text}</p>
+            <h3 className="mt-5 font-display text-[clamp(1.9rem,2.8vw,3rem)] leading-[1.05] text-neutral-900 dark:text-neutral-50">{f.title}</h3>
+            <p className="mt-3 max-w-prose text-sm leading-relaxed text-neutral-600 sm:text-base xl:text-lg dark:text-neutral-300">{f.text}</p>
           </div>
           <div aria-hidden className="relative">
             <f.Demo d={d} />

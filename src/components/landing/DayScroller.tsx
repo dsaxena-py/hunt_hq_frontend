@@ -78,7 +78,7 @@ export function DayScroller() {
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-16">
         <div className="px-4 sm:px-6">
           <SectionHead size="sm" eyebrow="A day with Hunt HQ" title="Your hunt runs" accent="while you live your day." />
-          <div aria-hidden className="relative mx-auto mt-5 h-8 max-w-3xl">
+          <div aria-hidden className="relative mx-auto mt-5 h-8 max-w-5xl">
             <div className="absolute inset-x-0 top-1/2 h-px bg-neutral-200 dark:bg-neutral-800" />
             <motion.div style={{ scaleX: smooth }} className="absolute inset-x-0 top-1/2 h-px origin-left bg-gradient-to-r from-amber-400 to-emerald-500" />
             <motion.span style={{ left: sun }} className="absolute top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-amber-200 text-amber-800 shadow-md ring-4 ring-neutral-50 dark:bg-amber-800 dark:text-amber-100 dark:ring-neutral-950">

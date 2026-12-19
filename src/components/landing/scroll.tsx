@@ -18,6 +18,9 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 export const ease = [0.2, 0.7, 0.2, 1] as const;
 
+/** The landing page's content width: the whole window, up to a very wide screen. */
+export const frame = "mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-12 xl:px-20";
+
 /** A whole step (0..steps-1) from a 0..1 progress value, as React state. */
 export function useStep(progress: MotionValue<number>, steps: number) {
   const at = (v: number) => Math.max(0, Math.min(steps - 1, Math.floor(v * steps)));
@@ -103,13 +106,13 @@ export function SectionHead({
   const textO = useTransform(p, [0.6, 1], [0, 1]);
   const textY = useTransform(p, [0.6, 1], [14, 0]);
   return (
-    <div ref={ref} className="mx-auto max-w-2xl text-center">
+    <div ref={ref} className="mx-auto max-w-3xl text-center">
       <motion.p style={{ x: eyebrowX, opacity: eyebrowO }} className="text-xs font-medium tracking-[0.22em] text-amber-700 uppercase dark:text-amber-400">
         {eyebrow}
       </motion.p>
       <h2
         className={`mt-3 font-display leading-[1.02] text-neutral-900 dark:text-neutral-50 ${
-          size === "sm" ? "text-[clamp(2rem,4vw,2.9rem)]" : "text-[clamp(2.4rem,5vw,3.6rem)]"
+          size === "sm" ? "text-[clamp(2rem,4vw,2.9rem)]" : "text-[clamp(2.4rem,4.6vw,4.4rem)]"
         }`}
       >
         <ScrubWords text={title} progress={p} from={0.05} to={accent ? 0.5 : 0.9} />
