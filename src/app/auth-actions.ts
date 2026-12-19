@@ -48,6 +48,46 @@ export async function signIn(_prev: ActionResult | null, fd: FormData): Promise<
   redirect(session.has_resume ? safeNext(fd.get("next")) : "/welcome");
 }
 
+export async function forgotPassword(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const email = str(fd, "email").trim();
+  try {
+    await api.forgotPassword(email);
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err), fields: { email } };
+  }
+  return { ok: true, message: email };
+}
+
+export async function resetPassword(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const password = str(fd, "password");
+  if (password !== str(fd, "confirm_password")) {
+    return { ok: false, error: "Passwords don't match" };
+  }
+  let session;
+  try {
+    session = await api.resetPassword({ token: str(fd, "token"), password });
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  await setSessionCookie(session.token, session.expires_at);
+  await setOnboarded(session.has_resume);
+  redirect(session.has_resume ? "/" : "/welcome");
+}
+
+export async function deleteAccount(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  if (str(fd, "confirm").trim().toLowerCase() !== "delete") {
+    return { ok: false, error: "Type DELETE to confirm." };
+  }
+  try {
+    await api.deleteAccount(str(fd, "password"));
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  await clearSessionCookie();
+  await setOnboarded(false);
+  redirect("/signin?deleted=1");
+}
+
 export async function signOut(): Promise<void> {
   try {
     await api.signOut();

@@ -228,7 +228,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          You can stop using {product} at any time and ask us to delete your account by writing to {contactEmail}.
+          You can stop using {product} at any time. You can delete your account yourself on your Profile page, or ask us to by writing to {contactEmail}.
         </p>
         <p>
           We may suspend or close your account if you break these terms, misuse {product}, or if we must for legal reasons. Where

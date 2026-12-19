@@ -6,9 +6,9 @@ import { site } from "@/lib/site";
 const SESSION_COOKIE = "hunt_session";
 const ONBOARDED_COOKIE = "hunt_onboarded";
 // Reachable signed out (and before onboarding).
-const PUBLIC_PATHS = ["/signin", "/signup", "/privacy", "/terms", site.landingPath];
+const PUBLIC_PATHS = ["/signin", "/signup", "/forgot-password", "/reset-password", "/privacy", "/terms", site.landingPath];
 // Reachable before a resume is uploaded.
-const ONBOARDING_PATHS = ["/welcome", "/profile/resume"];
+const ONBOARDING_PATHS = ["/welcome", "/profile/resume", "/delete-account"];
 
 const isBlog = (path: string) => path === site.blogPath || path.startsWith(site.blogPath + "/");
 

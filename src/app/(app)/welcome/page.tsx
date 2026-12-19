@@ -95,6 +95,12 @@ async function Welcome() {
         <div className="anim-rise" style={{ "--i": 2 } as CSSProperties}>
           <ResumeDrop action={uploadFirstResume} />
         </div>
+        <p className="text-center text-xs text-neutral-500">
+          Changed your mind?{" "}
+          <Link href="/delete-account" className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100">
+            Delete your account
+          </Link>
+        </p>
       </div>
     );
   }

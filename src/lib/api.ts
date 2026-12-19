@@ -115,6 +115,18 @@ export const signUp = (body: { email: string; password: string; first_name: stri
 export const signIn = (body: { email: string; password: string }) =>
   request<Session>("/auth/signin", { method: "POST", body: JSON.stringify(body), auth: false });
 export const signOut = () => request<void>("/auth/signout", { method: "POST" });
+/** Emails a reset link if an account has this address; answers the same either way. */
+export const forgotPassword = (email: string) =>
+  request<{ ok: boolean }>("/auth/password/forgot", { method: "POST", body: JSON.stringify({ email }), auth: false });
+/** Throws an ApiError with status 410 when the link is invalid, used or expired. */
+export const checkPasswordReset = (token: string) =>
+  request<void>("/auth/password/check", { method: "POST", body: JSON.stringify({ token }), auth: false });
+/** Sets a new password, signs out every other session and returns a new one. */
+export const resetPassword = (body: { token: string; password: string }) =>
+  request<Session>("/auth/password/reset", { method: "POST", body: JSON.stringify(body), auth: false });
+/** Deletes the account and all its data. 403 when the password is wrong. */
+export const deleteAccount = (password: string) =>
+  request<void>("/account", { method: "DELETE", body: JSON.stringify({ password }) });
 export const getMe = () => request<{ user: User; has_resume: boolean }>("/auth/me");
 
 export const getProfile = () => request<ProfileResponse>("/profile");

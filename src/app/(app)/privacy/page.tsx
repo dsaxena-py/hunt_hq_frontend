@@ -15,7 +15,7 @@ const sections: LegalSection[] = [
         <li>Applications go to an employer only when you approve them, and they are sent from your own browser.</li>
         <li>Claude, an AI model made by Anthropic, reads your resume and job postings to suggest changes and draft answers. It never receives your date of birth, home address or self-identification answers.</li>
         <li>We don&apos;t sell your data, and we don&apos;t use it for advertising.</li>
-        <li>You can see and change your details at any time, and ask us to delete your account.</li>
+        <li>You can see and change your details at any time, and delete your account yourself from your Profile page.</li>
       </List>
     ),
   },
@@ -178,7 +178,8 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
-            Anthropic (AI processing, see above), Supabase (database hosting), our application and website hosting providers, and
+            Anthropic (AI processing, see above), Supabase (database hosting), our application and website hosting providers, our email provider, which delivers
+            password reset emails to your address, and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
           </li>
@@ -257,10 +258,11 @@ const sections: LegalSection[] = [
           then we may delete your account.
         </li>
         <li>
-          When you ask us to delete your account, we delete your data within 30 days. Copies in our database backups are
-          overwritten on a rolling schedule after that.
+          When you delete your account on your Profile page, your data is deleted from our database right away. If you ask us
+          by email instead, we do it within 30 days. Copies in our database backups are overwritten on a rolling schedule after
+          that.
         </li>
-        <li>Sign-ins expire after 30 days without use, and the extension&apos;s key after 180 days.</li>
+        <li>Sign-ins expire after 30 days without use, and the extension&apos;s key after 180 days. Password reset links work once, for an hour.</li>
       </List>
     ),
   },
@@ -283,7 +285,8 @@ const sections: LegalSection[] = [
         <List>
           <li>See and correct your details on your Profile page at any time.</li>
           <li>Remove your resume, discard prepared applications, and disconnect the extension yourself.</li>
-          <li>Ask us for a copy of your data, or to delete your account, by writing to {contactEmail}.</li>
+          <li>Delete your account and all its data yourself, at the bottom of your Profile page.</li>
+          <li>Ask us for a copy of your data by writing to {contactEmail}.</li>
           <li>Withdraw your self-identification answers at any time by choosing &ldquo;Prefer not to say&rdquo;.</li>
         </List>
         <p>
