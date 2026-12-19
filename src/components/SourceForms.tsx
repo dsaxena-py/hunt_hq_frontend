@@ -56,6 +56,7 @@ export interface SearchDefaults {
   work_site?: string;
   salary_min?: string;
   salary_max?: string;
+  country?: string;
 }
 
 /**

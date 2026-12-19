@@ -10,6 +10,7 @@ import { ResumeDrop } from "@/components/ResumeDrop";
 import { SearchForm, type SearchDefaults } from "@/components/SourceForms";
 import { Badge, ErrorBox, PageTransition, Reveal, SkeletonList, buttonClass } from "@/components/ui";
 import { apiErrorMessage, getProfile } from "@/lib/api";
+import { searchCountry } from "@/lib/format";
 import type { Profile, ProfileResponse } from "@/lib/types";
 
 import { createFirstSearch, finishOnboarding, uploadFirstResume } from "./actions";
@@ -62,6 +63,7 @@ function defaultsFrom(p: Profile): SearchDefaults {
     location: [p.city, p.state].filter(Boolean).join(", "),
     work_site: remoteToSite[p.remote_preference] ?? "any",
     salary_min: p.min_salary ? String(p.min_salary) : "",
+    country: searchCountry(p.country),
   };
 }
 

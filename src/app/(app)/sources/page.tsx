@@ -25,18 +25,34 @@ import {
   SectionTitle,
   SkeletonList,
 } from "@/components/ui";
-import { apiErrorMessage, listFetchRuns, listSearchQueries, listWatchlist, listWorkdayCompanies } from "@/lib/api";
+import { apiErrorMessage, getProfile, listFetchRuns, listSearchQueries, listWatchlist, listWorkdayCompanies } from "@/lib/api";
 import {
   formatDateTime,
   formatEmploymentTypes,
   formatExperience,
   formatSalaryRange,
   formatWorkSite,
+  searchCountry,
 } from "@/lib/format";
 
 export const metadata = { title: "Searches · Hunt HQ" };
 
 const countryName = (code: string) => ({ us: "United States", in: "India" })[code] ?? code.toUpperCase();
+
+/** The add-search form, with the country set from the user's profile. */
+async function NewSearch() {
+  let country = "us";
+  try {
+    country = searchCountry((await getProfile()).profile.country);
+  } catch (err) {
+    apiErrorMessage(err); // rethrows redirects; otherwise keep the US default
+  }
+  return (
+    <Card className="anim-rise">
+      <SearchForm action={addSearchQuery} defaults={{ country }} />
+    </Card>
+  );
+}
 
 const triggerLabel: Record<string, string> = { schedule: "scheduled", search: "new search", manual: "manual" };
 
@@ -73,9 +89,9 @@ export default function SourcesPage() {
           <Reveal fallback={<SkeletonList rows={2} />}>
             <SearchQueries />
           </Reveal>
-          <Card className="anim-rise">
-            <SearchForm action={addSearchQuery} />
-          </Card>
+          <Reveal fallback={<SkeletonList rows={1} />}>
+            <NewSearch />
+          </Reveal>
         </section>
 
         <section id="watchlist" className="scroll-mt-24 space-y-4">
