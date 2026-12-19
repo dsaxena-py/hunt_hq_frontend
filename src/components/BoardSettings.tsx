@@ -80,6 +80,15 @@ export function BoardSettings({ prefs }: { prefs: Preferences }) {
         <Toggle id="pref-digest" on={prefs.digest_email} onChange={(on) => setPreference("digest_email", on)} title="Daily email of new matches">
           Around 8am, your best new jobs since the last email, best matches first. Only sent when there&apos;s something new.
         </Toggle>
+        <Toggle
+          id="pref-checkin"
+          on={prefs.checkin_email}
+          onChange={(on) => setPreference("checkin_email", on)}
+          title="“Did they reply?” emails"
+        >
+          Five days after you apply, one email asks whether you heard back. Your answer updates the job and its follow-up
+          reminders.
+        </Toggle>
         <Toggle id="pref-staffing" on={prefs.hide_staffing} onChange={(on) => setPreference("hide_staffing", on)} title="Hide staffing agencies">
           Leave jobs posted by recruiting agencies and job resellers off your board. Ones you&apos;ve saved or applied to stay.
         </Toggle>

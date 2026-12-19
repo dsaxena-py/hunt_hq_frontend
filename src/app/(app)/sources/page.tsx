@@ -1,4 +1,4 @@
-import type { RegionInfo } from "@/lib/types";
+import type { RegionInfo, ResumeSummary } from "@/lib/types";
 import { Building2, Eye, MapPin, Pause, Play, RefreshCw, Search, Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -14,7 +14,7 @@ import { BoardSettings } from "@/components/BoardSettings";
 import { ActionButton } from "@/components/ActionButton";
 import { WatchEditForm, WatchForm } from "@/components/WatchForms";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { SearchForm, WorkdayCompanyForm } from "@/components/SourceForms";
+import { SearchForm, SearchResumeSelect, WorkdayCompanyForm } from "@/components/SourceForms";
 import { EmptyIllustration, SearchIllustration } from "@/components/illustrations";
 import {
   Badge,
@@ -44,8 +44,11 @@ const countryName = (code: string) => ({ us: "United States", in: "India" })[cod
 /** The add-search form, for the user's market (US or India). */
 async function NewSearch() {
   let region: RegionInfo = { region: "us", country: "", known: false };
+  let resumes: ResumeSummary[] = [];
   try {
-    region = (await getProfile()).region ?? region;
+    const profile = await getProfile();
+    region = profile.region ?? region;
+    resumes = profile.resumes ?? [];
   } catch (err) {
     apiErrorMessage(err); // rethrows redirects; otherwise keep the US default
   }
@@ -58,7 +61,7 @@ async function NewSearch() {
   }
   return (
     <Card className="anim-rise">
-      <SearchForm action={addSearchQuery} defaults={{ country: region.region }} />
+      <SearchForm action={addSearchQuery} defaults={{ country: region.region }} resumes={resumes} />
     </Card>
   );
 }
@@ -208,8 +211,11 @@ async function FetchRuns() {
 
 async function SearchQueries() {
   let items;
+  let resumes: ResumeSummary[] = [];
   try {
-    items = (await listSearchQueries()).search_queries;
+    const [data, profile] = await Promise.all([listSearchQueries(), getProfile()]);
+    items = data.search_queries;
+    resumes = profile.resumes ?? [];
   } catch (err) {
     return <ErrorBox title="Couldn't load searches" message={apiErrorMessage(err)} />;
   }
@@ -252,6 +258,7 @@ async function SearchQueries() {
                       .join(" · ")}
                   </span>
                 </div>
+                {resumes.length > 1 && <SearchResumeSelect searchId={q.id} resumeId={q.resume_id} resumes={resumes} />}
               </div>
             </div>
             <div className="flex gap-1">

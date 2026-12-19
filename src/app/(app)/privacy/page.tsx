@@ -43,7 +43,8 @@ const sections: LegalSection[] = [
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
             current title and company, years of experience, education, work authorization and visa sponsorship needs, willingness
-            to relocate, start date, expected salary and the jobs and locations you want.
+            to relocate, start date, expected salary and the jobs and locations you want. For jobs in India, also your notice
+            period, whether you&apos;re serving it and your last working day, and your current and expected CTC, if you give them.
           </li>
           <li>
             <Term>Voluntary self-identification:</Term> gender, race or ethnicity, veteran status and disability status, if you
@@ -54,19 +55,27 @@ const sections: LegalSection[] = [
             .
           </li>
           <li>
-            <Term>Resume:</Term> the file you upload and the details read from it (experience, education, skills, projects), plus
-            any tailored versions you make for specific jobs.
+            <Term>Resumes:</Term> the files you upload (up to five, each with a name you choose, one of them the default), the
+            details read from them (experience, education, skills, projects), which resume each search uses, plus any tailored
+            versions you make for specific jobs.
           </li>
           <li>
             <Term>Job searches and jobs:</Term> the searches you set up, the job listings we find for you, and what you do with
             them (saved, applied, skipped), and what happened after you applied (a reply, an interview, an offer or a rejection)
             if you record it. We use these to build your weekly report and your pipeline. Each job gets a match score, worked out
             on our servers by comparing the skills in the posting with the ones on your resume (nothing is sent to an AI provider
-            for this).
+            for this). For jobs you&apos;ve applied to, when you followed up and whether you told us there was no reply yet. Follow-up
+            drafts are filled in from templates with the job, your name and your contact details (no AI), and we never send them
+            for you.
+          </li>
+          <li>
+            <Term>Answer bank:</Term> the questions and answers you save, and how many applications each has filled. They fill the
+            same or similar questions on your later applications; never self-identification questions, files or consent boxes.
           </li>
           <li>
             <Term>Board and email settings:</Term> the companies you hide, whether you hide staffing agencies, and whether you get
-            the daily email of new matches, with a random code that lets its unsubscribe link work without signing in.
+            the daily email of new matches and the &ldquo;did they reply?&rdquo; email, with a random code that lets their
+            unsubscribe and answer links work without signing in.
           </li>
           <li>
             <Term>Watched companies:</Term> the companies you watch, their job board links and your keywords, and the alerts we
@@ -195,8 +204,9 @@ const sections: LegalSection[] = [
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
             Anthropic (AI processing, see above), Stripe (payments: it receives your email address and the card details you
             enter on its checkout page), Supabase (database hosting), DigitalOcean (storage for uploaded resume files), our application and website hosting providers, our email provider, which delivers
-            emails to your address (a welcome email when you sign up, password reset links, and the daily email of new matches,
-            which you can turn off on the Searches page or with the unsubscribe link in each one), and
+            emails to your address (a welcome email when you sign up, password reset links, the daily email of new matches, and
+            an email five days after you apply that asks whether the employer replied; you can turn off the last two on the
+            Searches page or with the unsubscribe link in each one), and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
           </li>
@@ -269,7 +279,7 @@ const sections: LegalSection[] = [
     body: (
       <List>
         <li>We keep your data while your account is open, so your searches, resume and applications are there when you come back.</li>
-        <li>When you replace or remove your resume, the old file is deleted.</li>
+        <li>When you replace or remove a resume, its file is deleted.</li>
         <li>
           After your trial or a paid plan ends you stay on the Free plan, and we keep your data while your account is open. Stripe
           keeps its own payment records as the law requires, even after you delete your account.
@@ -301,7 +311,7 @@ const sections: LegalSection[] = [
       <>
         <List>
           <li>See and correct your details on your Profile page at any time.</li>
-          <li>Remove your resume, discard prepared applications, and disconnect the extension yourself.</li>
+          <li>Remove your resumes and saved answers, discard prepared applications, and disconnect the extension yourself.</li>
           <li>Delete your account and all its data yourself, at the bottom of your Profile page.</li>
           <li>Ask us for a copy of your data by writing to {contactEmail}.</li>
           <li>Withdraw your self-identification answers at any time by choosing &ldquo;Prefer not to say&rdquo;.</li>

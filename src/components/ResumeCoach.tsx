@@ -2,7 +2,7 @@ import { FileSearch, FileText, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { checkResume } from "@/app/actions";
-import { readResumeAgain } from "@/app/(app)/profile/actions";
+import { readOneResumeAgain } from "@/app/(app)/profile/actions";
 import { apiErrorMessage, getResumeReview } from "@/lib/api";
 
 import { ActionButton } from "./ActionButton";
@@ -52,6 +52,7 @@ export async function ResumeCoach({ jobId }: { jobId: number }) {
     return <ErrorBox title="Couldn't load the resume check" message={apiErrorMessage(err)} />;
   }
   const { review, resume } = data;
+  const readAgain = resume ? readOneResumeAgain.bind(null, resume.id) : null;
 
   if (!data.ai_enabled) {
     return (
@@ -81,7 +82,7 @@ export async function ResumeCoach({ jobId }: { jobId: number }) {
         {resume.parse_status === "parsing" ? (
           <Waiting title="Reading your resume…">This takes under a minute, once per upload.</Waiting>
         ) : (
-          <ActionButton action={readResumeAgain} variant="primary" pendingText="Starting…">
+          <ActionButton action={readAgain!} variant="primary" pendingText="Starting…">
             <FileSearch className="size-4" aria-hidden />
             Read my resume
           </ActionButton>
@@ -94,7 +95,7 @@ export async function ResumeCoach({ jobId }: { jobId: number }) {
       <Shell>
         <ErrorBox title="Your resume couldn't be read" message={resume.parse_error ?? "Try uploading it again."} />
         <div className="mt-3">
-          <ActionButton action={readResumeAgain} pendingText="Starting…">
+          <ActionButton action={readAgain!} pendingText="Starting…">
             <RotateCcw className="size-3.5" aria-hidden />
             Try again
           </ActionButton>

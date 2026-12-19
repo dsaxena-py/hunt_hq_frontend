@@ -2,8 +2,9 @@ import Link from "next/link";
 
 import { PipelineIllustration } from "@/components/illustrations";
 import { PipelineBoard } from "@/components/PipelineBoard";
-import { ErrorBox, PageHero, PageTransition, Reveal, SkeletonList, buttonClass } from "@/components/ui";
-import { apiErrorMessage, listJobs } from "@/lib/api";
+import { FollowUpsDue } from "@/components/FollowUps";
+import { ErrorBox, PageHero, PageTransition, Reveal, SectionTitle, SkeletonList, buttonClass } from "@/components/ui";
+import { apiErrorMessage, listFollowUps, listJobs } from "@/lib/api";
 
 export const metadata = { title: "Pipeline · Hunt HQ" };
 
@@ -36,19 +37,35 @@ export default function PipelinePage() {
 }
 
 async function Board() {
-  let data;
+  let data, followups;
   try {
-    data = await listJobs({ status: "saved,applied", sort: "updated", limit: 200 });
+    [data, { followups }] = await Promise.all([
+      listJobs({ status: "saved,applied", sort: "updated", limit: 200 }),
+      listFollowUps(),
+    ]);
   } catch (err) {
     return <ErrorBox title="Couldn't load your pipeline" message={apiErrorMessage(err)} />;
   }
   return (
-    <div className="space-y-2">
-      <PipelineBoard jobs={data.jobs} />
-      {data.total > data.jobs.length && (
-        <p className="text-xs text-neutral-500">
-          Showing the {data.jobs.length} most recently updated of {data.total} jobs.
-        </p>
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <PipelineBoard jobs={data.jobs} due={followups.map((f) => f.job.id)} />
+        {data.total > data.jobs.length && (
+          <p className="text-xs text-neutral-500">
+            Showing the {data.jobs.length} most recently updated of {data.total} jobs.
+          </p>
+        )}
+      </div>
+      {followups.length > 0 && (
+        <section id="follow-ups" className="scroll-mt-24 space-y-3">
+          <SectionTitle
+            count={followups.length}
+            hint="No reply a week after you applied (or after your last follow-up). A short, polite note can bring a job back to the top of the pile."
+          >
+            Follow-ups due
+          </SectionTitle>
+          <FollowUpsDue items={followups} />
+        </section>
       )}
     </div>
   );

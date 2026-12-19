@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 
 import { Briefcase, Building2, ChevronDown, Globe2, House, MapPin, Shuffle } from "lucide-react";
 
-import { addWorkdayCompany } from "@/app/actions";
-import type { ActionResult } from "@/lib/types";
+import { addWorkdayCompany, setSearchResume } from "@/app/actions";
+import type { ActionResult, ResumeSummary } from "@/lib/types";
 
 import { buttonClass, inputClass } from "./ui";
 
@@ -69,8 +69,11 @@ export function SearchForm({
   submitLabel = "Add search",
   pendingLabel = "Adding…",
   secondary,
+  resumes = [],
 }: {
   action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>;
+  /** The user's resumes; with more than one, the form asks which this search uses. */
+  resumes?: ResumeSummary[];
   defaults?: SearchDefaults;
   submitLabel?: string;
   pendingLabel?: string;
@@ -176,6 +179,23 @@ export function SearchForm({
         </div>
       </div>
 
+      {resumes.length > 1 && (
+        <div className="sm:w-80">
+          <label htmlFor="resume_id" className={label}>
+            Resume for this search
+          </label>
+          <select id="resume_id" name="resume_id" defaultValue={f.resume_id ?? "0"} className={inputClass}>
+            {resumes.map((r) => (
+              <option key={r.id} value={r.is_default ? "0" : String(r.id)}>
+                {r.name || r.file_name}
+                {r.is_default ? " (default)" : ""}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-xs text-neutral-500">Match scores, resume checks and applications for its jobs use this resume.</p>
+        </div>
+      )}
+
       <details className="group rounded-2xl border border-neutral-200 px-4 py-3 open:pb-4 dark:border-neutral-800">
         <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-neutral-700 dark:text-neutral-300">
           More options
@@ -265,5 +285,46 @@ export function WorkdayCompanyForm() {
         <Result state={state} />
       </div>
     </form>
+  );
+}
+
+/** Changes which resume a saved search's jobs use. */
+export function SearchResumeSelect({
+  searchId,
+  resumeId,
+  resumes,
+}: {
+  searchId: number;
+  resumeId: number | null;
+  resumes: ResumeSummary[];
+}) {
+  const [pending, start] = useTransition();
+  const [result, setResult] = useState<ActionResult | null>(null);
+  const current = resumes.some((r) => r.id === resumeId && !r.is_default) ? String(resumeId) : "0";
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select
+        aria-label="Resume for this search"
+        defaultValue={current}
+        disabled={pending}
+        onChange={(e) => {
+          const id = Number(e.target.value);
+          start(async () => setResult(await setSearchResume(searchId, id)));
+        }}
+        className="h-8 rounded-full border border-neutral-200 bg-white/70 pr-8 pl-3 text-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900/60 dark:text-neutral-300"
+      >
+        {resumes.map((r) => (
+          <option key={r.id} value={r.is_default ? "0" : String(r.id)}>
+            Resume: {r.name || r.file_name}
+            {r.is_default ? " (default)" : ""}
+          </option>
+        ))}
+      </select>
+      {result && !result.ok && (
+        <span role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {result.error}
+        </span>
+      )}
+    </div>
   );
 }

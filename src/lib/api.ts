@@ -31,6 +31,13 @@ import type {
   Region,
   Resume,
   ResumeReviewResponse,
+  ResumeSummary,
+  SavedAnswer,
+  EmailList,
+  FollowUpDue,
+  FollowUpState,
+  ReplyInfo,
+  ReplyAnswer,
   ReviewSelection,
   SearchQuery,
   TrialExtensionRequest,
@@ -175,6 +182,39 @@ export const uploadResume = (file: File) => {
 export const deleteResume = () => request<void>("/profile/resume", { method: "DELETE" });
 export const readResumeAgain = () => request<{ resume: Resume }>("/profile/resume/read", { method: "POST" });
 
+export const listResumes = () => request<{ resumes: ResumeSummary[]; max: number }>("/resumes");
+export const addResume = (file: File, name: string) => {
+  const fd = new FormData();
+  fd.set("file", file);
+  fd.set("name", name);
+  return request<{ resume: Resume }>("/resumes", { method: "POST", body: fd });
+};
+export const replaceResume = (id: number, file: File) => {
+  const fd = new FormData();
+  fd.set("file", file);
+  return request<{ resume: Resume }>(`/resumes/${id}`, { method: "PUT", body: fd });
+};
+export const updateResume = (id: number, body: { name?: string; is_default?: boolean }) =>
+  request<{ resumes: ResumeSummary[] }>(`/resumes/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const removeResumeById = (id: number) => request<void>(`/resumes/${id}`, { method: "DELETE" });
+export const readResumeById = (id: number) => request<{ resume: Resume }>(`/resumes/${id}/read`, { method: "POST" });
+
+export const listAnswers = () => request<{ answers: SavedAnswer[]; max: number }>("/answers");
+export const saveAnswer = (body: { question: string; answer: string }) =>
+  request<SavedAnswer>("/answers", { method: "POST", body: JSON.stringify(body) });
+export const updateAnswer = (id: number, body: { question?: string; answer?: string }) =>
+  request<SavedAnswer>(`/answers/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteAnswer = (id: number) => request<void>(`/answers/${id}`, { method: "DELETE" });
+
+export const listFollowUps = () => request<{ followups: FollowUpDue[] }>("/followups");
+export const getFollowUp = (jobId: number) => request<FollowUpState>(`/jobs/${jobId}/follow-up`);
+export const markFollowedUp = (jobId: number) => request<FollowUpState>(`/jobs/${jobId}/follow-up`, { method: "POST" });
+/** What a "did they reply?" link is about (no session; the link is signed). */
+export const getReplyInfo = (q: { u: string; j: string; t: string }) =>
+  request<ReplyInfo>(`/email/reply?${new URLSearchParams(q)}`, { auth: false });
+export const answerReply = (body: { u: string; j: string; t: string; answer: ReplyAnswer }) =>
+  request<ReplyInfo>("/email/reply", { method: "POST", body: JSON.stringify(body), auth: false });
+
 /** Raw response for streaming a file from the backend to the browser. */
 async function download(path: string): Promise<Response> {
   const token = await getSessionToken();
@@ -185,7 +225,7 @@ async function download(path: string): Promise<Response> {
   });
 }
 
-export const downloadResume = () => download("/profile/resume");
+export const downloadResume = (id?: number) => download(id ? `/resumes/${id}/file` : "/profile/resume");
 export const downloadTailoredResume = (jobId: number) => download(`/jobs/${jobId}/resume.pdf`);
 
 export const getResumeReview = (jobId: number) => request<ResumeReviewResponse>(`/jobs/${jobId}/resume-review`);
@@ -220,14 +260,22 @@ export function listJobs(f: JobFilters) {
 export const getJob = (id: number) => request<Job>(`/jobs/${id}`);
 
 export const getPreferences = () => request<Preferences>("/preferences");
-export const updatePreferences = (body: { digest_email?: boolean; hide_staffing?: boolean }) =>
+export const updatePreferences = (body: { digest_email?: boolean; checkin_email?: boolean; hide_staffing?: boolean }) =>
   request<Preferences>("/preferences", { method: "PATCH", body: JSON.stringify(body) });
 export const hideCompany = (body: { name?: string; job_id?: number }) =>
   request<HiddenCompany>("/hidden-companies", { method: "POST", body: JSON.stringify(body) });
 export const unhideCompany = (id: number) => request<void>(`/hidden-companies/${id}`, { method: "DELETE" });
-/** Turns the daily email off with the token from its unsubscribe link (no session). */
-export const unsubscribeEmail = (token: string) =>
-  request<{ unsubscribed: boolean }>(`/email/unsubscribe?t=${encodeURIComponent(token)}`, { method: "POST", auth: false });
+/**
+ * Turns an email off with the token from its unsubscribe link (no session):
+ * the daily email, or the "did they reply?" email when list is "checkin".
+ */
+export const unsubscribeEmail = (token: string, list: EmailList = "digest") =>
+  request<{ unsubscribed: boolean }>(
+    `/email/unsubscribe?${new URLSearchParams(list === "checkin" ? { t: token, list } : { t: token })}`,
+    { method: "POST", auth: false },
+  );
+
+export type { EmailList } from "./types";
 
 export const updateJob = (id: number, body: { status?: string; outcome?: Outcome }) =>
   request<Job>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) });

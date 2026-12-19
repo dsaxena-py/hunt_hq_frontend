@@ -1,18 +1,20 @@
-import { ArrowUpRight, CalendarDays, Clock, MapPin, MessagesSquare, Sparkles } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, MapPin, MessagesSquare, Send, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
 import { ApplyOptions } from "@/components/ApplyOptions";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { FollowUpDraftView } from "@/components/FollowUps";
 import { JobActions } from "@/components/JobCard";
 import { MatchCard } from "@/components/Match";
+import { NoticeBadge } from "@/components/Notice";
 import { OutcomePicker } from "@/components/Outcome";
 import { ResumeCoach } from "@/components/ResumeCoach";
 import { VisaCard } from "@/components/Visa";
 import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, SkeletonList, buttonClass } from "@/components/ui";
-import { ApiError, apiErrorMessage, getAutoApplyOptions, getJob, getProfile } from "@/lib/api";
+import { ApiError, apiErrorMessage, getAutoApplyOptions, getFollowUp, getJob, getProfile } from "@/lib/api";
 import type { Job } from "@/lib/types";
-import { atsLabel, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
+import { atsLabel, formatDay, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
 
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
   return (
@@ -32,12 +34,14 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
   const num = Number(id);
   if (!Number.isInteger(num) || num <= 0) return <ErrorBox title="Job not found" message={`"${id}" is not a job id.`} />;
 
-  let job, needsSponsorship: boolean | null = null;
+  let job,
+    needsSponsorship: boolean | null = null,
+    myNotice: number | null = null;
   try {
-    [job, needsSponsorship] = await Promise.all([
-      getJob(num),
-      getProfile().then((p) => p.profile.needs_sponsorship),
-    ]);
+    let profile;
+    [job, profile] = await Promise.all([getJob(num), getProfile().then((p) => p.profile)]);
+    needsSponsorship = profile.needs_sponsorship;
+    myNotice = profile.serving_notice ? null : profile.notice_period_days;
   } catch (err) {
     const notFound = err instanceof ApiError && err.status === 404;
     return <ErrorBox title={notFound ? "Job not found" : "Couldn't load this job"} message={apiErrorMessage(err)} />;
@@ -96,6 +100,7 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
               )}
               {formatWorkSite(job.work_site) && <Badge tone="blue">{formatWorkSite(job.work_site)}</Badge>}
               {salary && <Badge tone="amber">{salary}</Badge>}
+              <NoticeBadge days={job.notice_days} mine={myNotice} />
               {job.status !== "new" && (
                 <Badge tone={job.status === "skipped" ? "neutral" : "ink"}>
                   {job.status[0].toUpperCase() + job.status.slice(1)}
@@ -128,6 +133,12 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
       <Reveal fallback={<SkeletonList rows={1} />}>
         <ApplyPanel job={job} />
       </Reveal>
+
+      {job.status === "applied" && !job.outcome && (
+        <Reveal fallback={<SkeletonList rows={1} />}>
+          <FollowUpCard jobId={job.id} />
+        </Reveal>
+      )}
 
       <Reveal fallback={<SkeletonList rows={1} />}>
         <ResumeCoach jobId={job.id} />
@@ -217,5 +228,44 @@ async function ApplyPanel({ job }: { job: Job }) {
       <AutoRefresh active={moving} />
       <ApplyOptions job={job} options={options} />
     </>
+  );
+}
+
+/** Follow-up reminders for an applied job that has no reply yet. */
+async function FollowUpCard({ jobId }: { jobId: number }) {
+  let state;
+  try {
+    state = await getFollowUp(jobId);
+  } catch (err) {
+    return <ErrorBox title="Couldn't load the follow-up" message={apiErrorMessage(err)} />;
+  }
+  const sent =
+    state.follow_ups > 0
+      ? `You've followed up ${state.follow_ups === 1 ? "once" : "twice"}${state.followed_up_at ? `, last ${formatPosted(state.followed_up_at)}` : ""}.`
+      : "";
+  return (
+    <Card className="anim-rise space-y-3">
+      <h2 className="flex items-center gap-2 font-display text-2xl">
+        <Send className="size-5 text-neutral-400" strokeWidth={1.6} aria-hidden />
+        Follow up
+      </h2>
+      {state.due && state.draft ? (
+        <>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            No reply yet. Here&apos;s a short note you can send. {sent}
+          </p>
+          <FollowUpDraftView jobId={jobId} draft={state.draft} />
+        </>
+      ) : (
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          {sent}{" "}
+          {state.next_due
+            ? `We'll have a follow-up draft ready ${formatDay(state.next_due)} if they haven't replied.`
+            : state.follow_ups >= state.max
+              ? "That's enough follow-ups for this one. Time to focus on other applications."
+              : "No follow-up needed for now."}
+        </p>
+      )}
+    </Card>
   );
 }

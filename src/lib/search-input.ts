@@ -31,5 +31,7 @@ export function searchInputFrom(fd: FormData): SearchQueryInput | string {
     country: str(fd, "country").toLowerCase() || "us",
     date_posted: (str(fd, "date_posted") || "3days") as never,
     num_pages: 1,
+    // Only sent when the form offers a choice; 0 means the default resume.
+    ...(fd.has("resume_id") ? { resume_id: Number(str(fd, "resume_id")) || 0 } : {}),
   };
 }

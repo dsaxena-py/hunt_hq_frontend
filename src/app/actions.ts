@@ -61,6 +61,18 @@ export async function setSearchQueryEnabled(id: number, enabled: boolean): Promi
   return { ok: true };
 }
 
+/** Picks the resume a search's jobs use (0 for the default). */
+export async function setSearchResume(id: number, resumeId: number): Promise<ActionResult> {
+  if (!Number.isInteger(id) || !Number.isInteger(resumeId) || resumeId < 0) return { ok: false, error: "Invalid request" };
+  try {
+    await api.updateSearchQuery(id, { resume_id: resumeId });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true, message: "Saved. Match scores are being updated." };
+}
+
 export async function removeSearchQuery(id: number): Promise<ActionResult> {
   try {
     await api.deleteSearchQuery(id);

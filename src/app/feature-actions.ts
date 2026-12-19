@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 
 import * as api from "@/lib/api";
-import type { ActionResult, Outcome } from "@/lib/types";
+import type { EmailList } from "@/lib/api";
+import type { ActionResult, Outcome, ReplyAnswer } from "@/lib/types";
 
 function fail(err: unknown): ActionResult {
   return { ok: false, error: api.apiErrorMessage(err) };
@@ -166,9 +167,13 @@ export async function unhideCompany(id: number): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Turns the daily email or hiding staffing agencies on or off. */
-export async function setPreference(key: "digest_email" | "hide_staffing", on: boolean): Promise<ActionResult> {
-  if (key !== "digest_email" && key !== "hide_staffing") return { ok: false, error: "Invalid request" };
+export type PreferenceKey = "digest_email" | "checkin_email" | "hide_staffing";
+
+/** Turns an email or hiding staffing agencies on or off. */
+export async function setPreference(key: PreferenceKey, on: boolean): Promise<ActionResult> {
+  if (key !== "digest_email" && key !== "checkin_email" && key !== "hide_staffing") {
+    return { ok: false, error: "Invalid request" };
+  }
   try {
     await api.updatePreferences({ [key]: Boolean(on) });
   } catch (err) {
@@ -178,15 +183,93 @@ export async function setPreference(key: "digest_email" | "hide_staffing", on: b
   return { ok: true };
 }
 
-/** Unsubscribes from the daily email with the link's token (no session needed). */
-export async function unsubscribe(token: string): Promise<ActionResult> {
-  if (typeof token !== "string" || token.length < 32 || token.length > 128) {
-    return { ok: false, error: "This unsubscribe link isn't valid. Turn the daily email off on the Searches page instead." };
+/** Unsubscribes from an email with the link's token (no session needed). */
+export async function unsubscribe(token: string, list: EmailList = "digest"): Promise<ActionResult> {
+  const name = list === "checkin" ? "the “did they reply?” emails" : "the daily email";
+  if (typeof token !== "string" || token.length < 32 || token.length > 128 || (list !== "digest" && list !== "checkin")) {
+    return { ok: false, error: `This unsubscribe link isn't valid. Turn off ${name} on the Searches page instead.` };
   }
   try {
-    await api.unsubscribeEmail(token);
+    await api.unsubscribeEmail(token, list);
   } catch (err) {
     return fail(err);
   }
-  return { ok: true, message: "You won't get the daily email anymore." };
+  return { ok: true, message: `You won't get ${name} anymore.` };
+}
+
+/** Saves an answer to the answer bank (replacing the answer to the same question). */
+export async function saveToAnswerBank(question: string, answer: string): Promise<ActionResult> {
+  if (typeof question !== "string" || typeof answer !== "string" || !question.trim() || !answer.trim()) {
+    return { ok: false, error: "Write an answer first" };
+  }
+  try {
+    await api.saveAnswer({ question: question.trim(), answer: answer.trim() });
+  } catch (err) {
+    return fail(err);
+  }
+  return { ok: true, message: "Saved to your answer bank" };
+}
+
+/** The answer bank page's form: add an answer. */
+export async function addBankAnswer(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const question = str(fd, "question");
+  const answer = str(fd, "answer");
+  try {
+    await api.saveAnswer({ question, answer });
+  } catch (err) {
+    return { ...fail(err), fields: { question, answer } } as ActionResult;
+  }
+  refresh();
+  return { ok: true, message: "Saved" };
+}
+
+export async function editBankAnswer(id: number, _prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  if (!Number.isInteger(id)) return { ok: false, error: "Invalid request" };
+  const question = str(fd, "question");
+  const answer = str(fd, "answer");
+  try {
+    await api.updateAnswer(id, { question, answer });
+  } catch (err) {
+    return { ...fail(err), fields: { question, answer } } as ActionResult;
+  }
+  refresh();
+  return { ok: true, message: "Saved" };
+}
+
+export async function deleteBankAnswer(id: number): Promise<ActionResult> {
+  if (!Number.isInteger(id)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.deleteAnswer(id);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Records that the user sent a follow-up for a job. */
+export async function markFollowedUp(jobId: number): Promise<ActionResult> {
+  if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.markFollowedUp(jobId);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true, message: "Marked as sent. We'll remind you again in a week if there's still no reply." };
+}
+
+const replyAnswers: ReplyAnswer[] = ["replied", "interview", "offer", "rejected", "no_reply"];
+
+/** Saves an answer from a "did they reply?" email link (no session needed). */
+export async function answerReplyCheck(link: { u: string; j: string; t: string }, answer: ReplyAnswer): Promise<ActionResult> {
+  if (!replyAnswers.includes(answer) || ![link.u, link.j, link.t].every((v) => typeof v === "string" && v.length <= 64)) {
+    return { ok: false, error: "Invalid request" };
+  }
+  try {
+    await api.answerReply({ u: link.u, j: link.j, t: link.t, answer });
+  } catch (err) {
+    return fail(err);
+  }
+  return { ok: true };
 }

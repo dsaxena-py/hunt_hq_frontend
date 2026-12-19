@@ -9,10 +9,20 @@ import type { Job } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
 import { MatchBadge } from "./Match";
+import { NoticeBadge } from "./Notice";
 import { VisaBadge } from "./Visa";
 import { Badge, Card, Monogram, buttonClass } from "./ui";
 
-export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
+export function JobCard({
+  job,
+  index = 0,
+  notice,
+}: {
+  job: Job;
+  index?: number;
+  /** The user's notice period in days (India), to flag postings that want less. */
+  notice?: number | null;
+}) {
   const salary = formatSalary(job);
   const posted = formatPosted(job.posted_at);
   const site = formatWorkSite(job.work_site) ?? (job.is_remote ? "Remote" : null);
@@ -54,6 +64,7 @@ export function JobCard({ job, index = 0 }: { job: Job; index?: number }) {
                 <Badge>Apply yourself · {atsLabel(job.apply_ats)}</Badge>
               )}
               {salary && <Badge tone="amber">{salary}</Badge>}
+              <NoticeBadge days={job.notice_days} mine={notice} />
               {job.status === "applied" && (
                 <Badge tone="ink" icon={<Check className="size-3" strokeWidth={2.4} aria-hidden />}>
                   Applied

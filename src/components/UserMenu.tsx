@@ -1,4 +1,4 @@
-import { CreditCard, LogOut, Puzzle, ShieldCheck } from "lucide-react";
+import { BookMarked, CreditCard, LogOut, Puzzle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
@@ -71,6 +71,15 @@ export async function UserMenu() {
               <span className="sr-only">Admin</span>
             </Link>
           )}
+          <Link
+            href="/answers"
+            transitionTypes={["nav-tab"]}
+            className={iconButtonClass}
+            title="Answer bank"
+          >
+            <BookMarked className="size-4" strokeWidth={1.8} aria-hidden />
+            <span className="sr-only">Answer bank</span>
+          </Link>
           <Link
             href="/extension"
             transitionTypes={["nav-tab"]}

@@ -55,6 +55,15 @@ export interface Job {
   match_missing: string[] | null;
   /** The employer looks like a staffing agency or job reseller. */
   staffing: boolean;
+  /** When we emailed to ask whether the company replied. */
+  reply_check_at?: string;
+  /** When the user last said there's no reply yet. */
+  no_reply_at?: string;
+  /** The user's last follow-up, and how many they've sent. */
+  followed_up_at?: string;
+  follow_ups: number;
+  /** Longest notice period the posting accepts (0: immediate joiners), when it says. */
+  notice_days?: number;
 }
 
 export interface HiddenCompany {
@@ -65,6 +74,8 @@ export interface HiddenCompany {
 
 export interface Preferences {
   digest_email: boolean;
+  /** The "did they reply?" email, 5 days after applying. */
+  checkin_email: boolean;
   hide_staffing: boolean;
   hidden_companies: HiddenCompany[];
 }
@@ -201,6 +212,8 @@ export interface SearchQuery {
   job_requirements: string;
   num_pages: number;
   enabled: boolean;
+  /** The resume this search's jobs use; null for the default. */
+  resume_id: number | null;
 }
 
 export interface WorkdayCompany {
@@ -271,6 +284,13 @@ export interface Profile {
   remote_preference: RemotePreference;
   min_salary: number | null;
   salary_currency: string;
+  /** Asked on Indian applications. CTC is yearly, in salary_currency. */
+  notice_period_days: number | null;
+  serving_notice: boolean | null;
+  /** YYYY-MM-DD */
+  last_working_day: string;
+  current_ctc: number | null;
+  expected_ctc: number | null;
 }
 
 export interface ResumeRole {
@@ -319,6 +339,10 @@ export type ParseStatus = "" | "parsing" | "ready" | "failed";
 export interface Resume {
   id: number;
   uploaded_at: string;
+  /** Tells the user's resumes apart, e.g. "Product manager". */
+  name: string;
+  /** Fills the profile and is used for searches that don't pick another. */
+  is_default: boolean;
   file_name: string;
   content_type: string;
   size: number;
@@ -327,10 +351,16 @@ export interface Resume {
   parsed: ResumeDoc;
 }
 
+/** A resume in a list (without its parsed contents). */
+export type ResumeSummary = Omit<Resume, "parsed">;
+
 export interface ProfileResponse {
   email: string;
   profile: Profile;
+  /** The default resume. */
   resume: Resume | null;
+  /** All of the user's resumes, the default first. */
+  resumes: ResumeSummary[];
   /** Claude is configured: resumes are read and can be tailored. */
   ai_enabled: boolean;
   completion: Completion;
@@ -576,7 +606,8 @@ export interface ResumeReview {
 
 export interface ResumeReviewResponse {
   ai_enabled: boolean;
-  resume: { file_name: string; parse_status: ParseStatus; parse_error?: string } | null;
+  /** The resume this job uses (its search's, or the default). */
+  resume: { id: number; name: string; file_name: string; parse_status: ParseStatus; parse_error?: string } | null;
   review: ResumeReview | null;
   running: boolean;
   /** The resume was replaced after this check. */
@@ -614,7 +645,7 @@ export interface Answer {
   options?: string[];
   /** multi_select values are joined with "\n" */
   value: string;
-  source: "" | "profile" | "ai" | "user";
+  source: "" | "profile" | "ai" | "user" | "bank";
   needs_review: boolean;
   sensitive?: boolean;
   note?: string;
@@ -663,3 +694,50 @@ export interface ApplicationsResponse {
   can_prepare: number;
   ai_enabled: boolean;
 }
+
+/** An answer in the user's answer bank. */
+export interface SavedAnswer {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  question: string;
+  answer: string;
+  /** Applications it filled. */
+  uses: number;
+}
+
+/** A follow-up the user can send themselves. */
+export interface FollowUpDraft {
+  subject: string;
+  body: string;
+  /** For LinkedIn (300 characters at most). */
+  note: string;
+}
+
+export interface FollowUpDue {
+  job: Job;
+  draft: FollowUpDraft;
+}
+
+export interface FollowUpState {
+  due: boolean;
+  next_due: string | null;
+  follow_ups: number;
+  followed_up_at: string | null;
+  max: number;
+  draft?: FollowUpDraft;
+}
+
+export type ReplyAnswer = "replied" | "interview" | "offer" | "rejected" | "no_reply";
+
+/** What a "did they reply?" link is about. */
+export interface ReplyInfo {
+  title: string;
+  company: string;
+  outcome: Outcome;
+  no_reply_at: string | null;
+  applied_at: string | null;
+}
+
+/** Which email an unsubscribe link turns off. */
+export type EmailList = "digest" | "checkin";

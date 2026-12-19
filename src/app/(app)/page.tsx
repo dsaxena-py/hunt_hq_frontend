@@ -206,7 +206,7 @@ async function JobsView({ searchParams }: { searchParams: PageProps<"/">["search
         <ul className="grid gap-3 2xl:grid-cols-2">
           {data.jobs.map((job, n) => (
             <li key={job.id}>
-              <JobCard job={job} index={n} />
+              <JobCard job={job} index={n} notice={profile?.profile.serving_notice ? null : profile?.profile.notice_period_days} />
             </li>
           ))}
         </ul>

@@ -35,7 +35,7 @@ function since(date?: string) {
  * Saved and applied jobs as columns. Drag a card to another column, or use
  * its "Move to" menu (keyboard and touch).
  */
-export function PipelineBoard({ jobs }: { jobs: Job[] }) {
+export function PipelineBoard({ jobs, due = [] }: { jobs: Job[]; /** Jobs with a follow-up due. */ due?: number[] }) {
   const [moves, addMove] = useOptimistic(new Map<number, PipelineColumn>(), (m, [id, col]: [number, PipelineColumn]) => {
     const next = new Map(m);
     next.set(id, col);
@@ -113,6 +113,7 @@ export function PipelineBoard({ jobs }: { jobs: Job[] }) {
                         <PipelineCard
                           job={job}
                           column={col.id}
+                          followUp={col.id === "applied" && due.includes(job.id)}
                           dragging={dragging === job.id}
                           onDragStart={(e) => {
                             e.dataTransfer.setData("text/plain", String(job.id));
@@ -141,6 +142,7 @@ export function PipelineBoard({ jobs }: { jobs: Job[] }) {
 function PipelineCard({
   job,
   column,
+  followUp,
   dragging,
   onDragStart,
   onDragEnd,
@@ -148,6 +150,7 @@ function PipelineCard({
 }: {
   job: Job;
   column: PipelineColumn;
+  followUp: boolean;
   dragging: boolean;
   onDragStart: (e: DragEvent) => void;
   onDragEnd: () => void;
@@ -179,6 +182,16 @@ function PipelineCard({
         <p className="mt-1 truncate text-[11px] text-neutral-500">
           {when ? (column === "applied" ? `Applied ${when}` : `Updated ${when}`) : `${job.match_score}% match`}
         </p>
+      )}
+      {followUp && (
+        <a
+          href="#follow-ups"
+          draggable={false}
+          className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-700/15 ring-inset hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-300/15"
+        >
+          <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
+          Follow up
+        </a>
       )}
       <label className="mt-2.5 block">
         <span className="sr-only">Move {job.title} to</span>

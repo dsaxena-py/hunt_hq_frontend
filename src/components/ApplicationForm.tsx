@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, FileText, Paperclip, Send, Sparkles, UserRound } from "lucide-react";
-import { startTransition, useActionState, useState, type CSSProperties } from "react";
+import { BookmarkCheck, BookmarkPlus, Check, FileText, Paperclip, Send, Sparkles, UserRound } from "lucide-react";
+import { startTransition, useActionState, useState, useTransition, type CSSProperties } from "react";
 
 import { saveApplication } from "@/app/(app)/apply/actions";
+import { saveToAnswerBank } from "@/app/feature-actions";
 import type { ActionResult, Answer, Application } from "@/lib/types";
 
 import { Badge, Card, SectionTitle, buttonClass, inputClass, textareaClass } from "./ui";
@@ -12,8 +13,42 @@ const sourceLabel: Record<Answer["source"], string> = {
   profile: "From profile",
   ai: "Drafted by Claude",
   user: "Your answer",
+  bank: "From your answer bank",
   "": "",
 };
+
+/** Saves a written answer to the answer bank, for the same question on later applications. */
+function SaveToBank({ question, answer }: { question: string; answer: string }) {
+  const [pending, start] = useTransition();
+  const [result, setResult] = useState<ActionResult | null>(null);
+  const [savedFor, setSavedFor] = useState("");
+  if (!answer.trim()) return null;
+  const saved = result?.ok && savedFor === answer;
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button
+        type="button"
+        disabled={pending || saved}
+        onClick={() =>
+          start(async () => {
+            const res = await saveToAnswerBank(question, answer);
+            setResult(res);
+            if (res.ok) setSavedFor(answer);
+          })
+        }
+        className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-800 disabled:opacity-70 dark:hover:text-neutral-200"
+      >
+        {saved ? <Check className="size-3.5" aria-hidden /> : <BookmarkPlus className="size-3.5" aria-hidden />}
+        {pending ? "Saving…" : saved ? "In your answer bank" : "Save to answer bank"}
+      </button>
+      {result && !result.ok && (
+        <span role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {result.error}
+        </span>
+      )}
+    </span>
+  );
+}
 
 function QuestionInput({
   q,
@@ -113,10 +148,12 @@ export function ApplicationForm({ app }: { app: Application }) {
           </label>
           {q.source && (
             <Badge
-              tone={q.source === "ai" ? "blue" : q.source === "user" ? "green" : "neutral"}
+              tone={q.source === "ai" ? "blue" : q.source === "user" || q.source === "bank" ? "green" : "neutral"}
               icon={
                 q.source === "ai" ? (
                   <Sparkles className="size-3" strokeWidth={2} aria-hidden />
+                ) : q.source === "bank" ? (
+                  <BookmarkCheck className="size-3" strokeWidth={2} aria-hidden />
                 ) : q.source === "user" ? (
                   <Check className="size-3" strokeWidth={2.4} aria-hidden />
                 ) : (
@@ -143,6 +180,9 @@ export function ApplicationForm({ app }: { app: Application }) {
           <p className="text-xs text-red-600 dark:text-red-400">{err}</p>
         ) : (
           q.note && <p className="text-xs text-amber-700 dark:text-amber-400">{q.note}</p>
+        )}
+        {editable && q.source !== "profile" && (q.type === "text" || q.type === "textarea") && (
+          <SaveToBank question={q.label} answer={values[q.id] ?? ""} />
         )}
       </div>
     );

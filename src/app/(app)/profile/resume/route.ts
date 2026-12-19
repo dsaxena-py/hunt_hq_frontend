@@ -1,8 +1,9 @@
 import { downloadResume } from "@/lib/api";
 
-/** Streams the signed-in user's resume from the backend. */
-export async function GET() {
-  const res = await downloadResume();
+/** Streams one of the signed-in user's resumes (?id=, else the default) from the backend. */
+export async function GET(req: Request) {
+  const id = Number(new URL(req.url).searchParams.get("id"));
+  const res = await downloadResume(Number.isInteger(id) && id > 0 ? id : undefined);
   if (!res.ok) {
     return new Response(res.status === 404 ? "No resume uploaded" : "Couldn't download the resume", {
       status: res.status === 401 ? 401 : res.status === 404 ? 404 : 502,

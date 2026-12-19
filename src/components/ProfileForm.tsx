@@ -2,10 +2,9 @@
 
 import { createContext, useActionState, useContext } from "react";
 
-import { removeResume, saveProfile, uploadResume } from "@/app/(app)/profile/actions";
-import type { ActionResult, Completion, Profile, Resume } from "@/lib/types";
+import { saveProfile } from "@/app/(app)/profile/actions";
+import type { ActionResult, Completion, Profile } from "@/lib/types";
 
-import { ActionButton } from "./ActionButton";
 import { Card, SectionTitle, buttonClass, inputClass } from "./ui";
 
 const label = "mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400";
@@ -79,8 +78,22 @@ function toFields(p: Profile): Record<string, string> {
     remote_preference: p.remote_preference,
     min_salary: p.min_salary?.toString() ?? "",
     salary_currency: p.salary_currency || "USD",
+    notice_period_days: p.notice_period_days?.toString() ?? "",
+    serving_notice: yn(p.serving_notice),
+    last_working_day: p.last_working_day ?? "",
+    current_ctc_lpa: lakhs(p.current_ctc),
+    expected_ctc_lpa: lakhs(p.expected_ctc),
   };
 }
+
+/** A yearly amount in lakhs, e.g. 1250000 → "12.5". */
+function lakhs(v: number | null | undefined) {
+  if (v == null) return "";
+  return String(Math.round((v / 100000) * 100) / 100);
+}
+
+/** India-only fields, kept as hidden inputs elsewhere so saving doesn't clear them. */
+const indiaFields = ["notice_period_days", "serving_notice", "last_working_day", "current_ctc_lpa", "expected_ctc_lpa"];
 
 function Field({
   name,
@@ -152,7 +165,18 @@ function Section({
   );
 }
 
-export function ProfileForm({ email, profile, completion }: { email: string; profile: Profile; completion: Completion }) {
+export function ProfileForm({
+  email,
+  profile,
+  completion,
+  india = false,
+}: {
+  email: string;
+  profile: Profile;
+  completion: Completion;
+  /** The user's market is India: ask notice period and CTC. */
+  india?: boolean;
+}) {
   const [state, action, pending] = useActionState(saveProfile, null);
   // After a failed save, show what was submitted; otherwise the saved profile.
   const f = state && !state.ok && state.fields ? state.fields : toFields(profile);
@@ -306,6 +330,38 @@ export function ProfileForm({ email, profile, completion }: { email: string; pro
           </div>
         </Section>
 
+        {india ? (
+          <Section
+            id="india"
+            title="Notice period and CTC"
+            description="Indian applications ask these. They're only filled in where a form asks for them, in lakhs when it asks for LPA."
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Select
+                name="notice_period_days"
+                label="Notice period"
+                f={f}
+                options={[
+                  ["", "Not set"],
+                  ["0", "Immediate joiner"],
+                  ["15", "15 days"],
+                  ["30", "30 days"],
+                  ["45", "45 days"],
+                  ["60", "60 days"],
+                  ["90", "90 days"],
+                ]}
+              />
+              <Select name="serving_notice" label="Serving notice now?" f={f} options={yesNoOptions} />
+              <Field name="last_working_day" label="Last working day (if serving notice)" type="date" f={f} />
+              <div />
+              <Field name="current_ctc_lpa" label="Current CTC (LPA)" inputMode="decimal" placeholder="12.5" f={f} />
+              <Field name="expected_ctc_lpa" label="Expected CTC (LPA)" inputMode="decimal" placeholder="18" f={f} />
+            </div>
+          </Section>
+        ) : (
+          indiaFields.map((k) => <input key={k} type="hidden" name={k} value={f[k] ?? ""} />)
+        )}
+
         <Section
           id="self_id"
           title="Voluntary self-identification"
@@ -368,57 +424,5 @@ export function ProfileForm({ email, profile, completion }: { email: string; pro
         </div>
       </form>
     </Needed.Provider>
-  );
-}
-
-function formatSize(bytes: number) {
-  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
-
-export function ResumeSection({ resume }: { resume: Resume | null }) {
-  const [state, action, pending] = useActionState(uploadResume, null);
-  return (
-    <Section id="resume" title="Resume" description="PDF or DOCX, up to 5 MB. Used when applying.">
-      {resume ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/70 p-3 text-sm dark:border-neutral-800 dark:bg-neutral-950/40">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-12 w-10 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white font-mono text-[10px] font-semibold text-red-700 uppercase shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-red-300">
-              {resume.file_name.split(".").pop()}
-            </span>
-            <div className="min-w-0">
-            <a href="/profile/resume" className="block truncate font-medium hover:underline">
-              {resume.file_name}
-            </a>
-            <p className="text-xs text-neutral-500">
-              {formatSize(resume.size)} · uploaded{" "}
-              {new Date(resume.uploaded_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-            </p>
-            </div>
-          </div>
-          <ActionButton action={removeResume} variant="danger" confirm="Remove your resume? Hunt HQ needs one to apply and tailor, so you’ll be asked to upload another." pendingText="Removing…">
-            Remove
-          </ActionButton>
-        </div>
-      ) : (
-        <p className="text-sm text-neutral-500">No resume uploaded yet.</p>
-      )}
-      <form
-        action={action}
-        className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-neutral-300 bg-white/50 p-4 dark:border-neutral-700 dark:bg-neutral-950/30"
-      >
-        <input
-          type="file"
-          name="file"
-          required
-          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          aria-label="Resume file"
-          className="min-w-0 flex-1 text-sm text-neutral-600 file:mr-3 file:h-9 file:cursor-pointer file:rounded-full file:border file:border-neutral-300 file:bg-white file:px-4 file:text-sm file:font-medium file:text-neutral-800 hover:file:border-neutral-400 dark:text-neutral-400 dark:file:border-neutral-700 dark:file:bg-neutral-900 dark:file:text-neutral-100"
-        />
-        <button type="submit" disabled={pending} className={buttonClass.primary}>
-          {pending ? "Uploading…" : resume ? "Replace" : "Upload"}
-        </button>
-        <Message state={state} />
-      </form>
-    </Section>
   );
 }

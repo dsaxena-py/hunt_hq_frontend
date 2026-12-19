@@ -1,4 +1,4 @@
-import { ChevronRight, FileText, Sparkles, Wand2 } from "lucide-react";
+import { BookMarked, ChevronRight, FileText, Sparkles, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
@@ -10,6 +10,7 @@ import { CountUp } from "@/components/CountUp";
 import { DoneIllustration, PlaneIllustration, PreparingIllustration } from "@/components/illustrations";
 import {
   Badge,
+  buttonClass,
   Card,
   EmptyState,
   ErrorBox,
@@ -38,6 +39,12 @@ export default function ApplyPage() {
             </>
           }
           illustration={<PlaneIllustration />}
+          actions={
+            <Link href="/answers" transitionTypes={["nav-forward"]} className={buttonClass.secondary}>
+              <BookMarked className="size-4" strokeWidth={1.8} aria-hidden />
+              Answer bank
+            </Link>
+          }
         >
           <p>
             Greenhouse, Lever and Ashby applications, filled in from your profile and resume, with a cover letter

@@ -42,6 +42,22 @@ export function formatDateTime(iso?: string): string {
   return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
+/** "on Dec 24". */
+export function formatDay(iso?: string | null): string {
+  if (!iso) return "";
+  return `on ${new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+}
+
+/**
+ * The notice period a posting asks for (India): "Immediate joiners" or
+ * "Notice up to 30 days". Null when the posting doesn't say.
+ */
+export function noticeLabel(days?: number | null): string | null {
+  if (days == null) return null;
+  if (days === 0) return "Immediate joiners";
+  return `Notice up to ${days} days`;
+}
+
 const atsNames: Record<string, string> = {
   greenhouse: "Greenhouse",
   lever: "Lever",
