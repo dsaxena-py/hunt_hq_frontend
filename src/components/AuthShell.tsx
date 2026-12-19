@@ -1,5 +1,7 @@
-import { FileCheck2, Send, Sunrise } from "lucide-react";
+import { ArrowLeft, FileCheck2, Send, Sunrise } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
+
+import { site } from "@/lib/site";
 
 import { DeskIllustration } from "./illustrations";
 
@@ -36,6 +38,13 @@ export function AuthShell({ title, subtitle, children }: { title: ReactNode; sub
         </div>
         <div className="flex flex-col justify-center p-7 sm:p-12">
           <div className="mx-auto w-full max-w-sm">
+            <a
+              href={site.homeUrl}
+              className="anim-fade group mb-6 inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+            >
+              <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
+              hunthq.tech
+            </a>
             <h1 className="anim-rise text-5xl text-neutral-900 dark:text-neutral-50">{title}</h1>
             <p className="anim-rise mt-2 text-sm text-neutral-500" style={{ "--i": 1 } as CSSProperties}>
               {subtitle}

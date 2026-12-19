@@ -3,7 +3,7 @@
 import { Send } from "lucide-react";
 import { useActionState, useState } from "react";
 
-import { requestTrialExtension } from "@/app/trial/actions";
+import { requestTrialExtension } from "@/app/(app)/trial/actions";
 
 import { buttonClass, textareaClass } from "./ui";
 

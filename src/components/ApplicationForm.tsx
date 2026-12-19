@@ -3,7 +3,7 @@
 import { Check, FileText, Paperclip, Send, Sparkles, UserRound } from "lucide-react";
 import { startTransition, useActionState, useState, type CSSProperties } from "react";
 
-import { saveApplication } from "@/app/apply/actions";
+import { saveApplication } from "@/app/(app)/apply/actions";
 import type { ActionResult, Answer, Application } from "@/lib/types";
 
 import { Badge, Card, SectionTitle, buttonClass, inputClass, textareaClass } from "./ui";

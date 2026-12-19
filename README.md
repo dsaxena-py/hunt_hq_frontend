@@ -4,6 +4,8 @@ Dashboard for Hunt HQ, built with Next.js 16 (App Router, Cache Components), Typ
 
 ## Pages
 
+- **Landing page** (`hunthq.tech`, route `/home`): the public site, with sign-in and sign-up buttons that go to `app.hunthq.tech`. The same Heroku app serves both hosts; `src/proxy.ts` picks by host (`src/lib/site.ts`).
+
 - **Sign up / Sign in** (`/signup`, `/signin`): email and password accounts. Each user sees only their own jobs and searches.
 - **Welcome** (`/welcome`): after sign-up, upload your resume (required), check what Claude read from it, then set up your first search. Until a resume is uploaded, every page sends you here.
 - **Profile** (`/profile`): contact details and address, personal details (date of birth, citizenship), links, experience and education, work authorization and start date, what you're looking for, voluntary self-identification (each with "Prefer not to say"), and your resume (PDF or DOCX, up to 5 MB). A meter shows how complete it is and links to what's missing: auto apply turns on at 100%.
@@ -46,7 +48,7 @@ All backend calls happen on the server (`src/lib/api.ts`, marked `server-only`),
 The app runs on Heroku with the Node.js buildpack, as its own app next to the backend's. Heroku installs dependencies, runs `npm run build`, and starts `npm start` (`Procfile`); `next start` listens on Heroku's `PORT`. Node is pinned to 22 in `package.json`.
 
 - Config Vars: `HUNT_API_URL=https://api.hunthq.tech`. Heroku sets `NODE_ENV=production`, which makes the session cookie `Secure` (HTTPS only).
-- Domain: `app.hunthq.tech` (a CNAME to the Heroku DNS target, with automatic certificates).
+- Domains: `app.hunthq.tech` (the app) plus `hunthq.tech` and `www.hunthq.tech` (the landing page), all on this Heroku app with automatic certificates.
 - The browser extension works on `https://app.hunthq.tech` and `http://localhost:3000` without extra setup.
 
 ## Scripts

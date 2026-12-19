@@ -2,7 +2,7 @@
 
 import { createContext, useActionState, useContext } from "react";
 
-import { removeResume, saveProfile, uploadResume } from "@/app/profile/actions";
+import { removeResume, saveProfile, uploadResume } from "@/app/(app)/profile/actions";
 import type { ActionResult, Completion, Profile, Resume } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";

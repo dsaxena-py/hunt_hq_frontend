@@ -4,7 +4,7 @@ import { Loader2, Send } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { approveAllReady } from "@/app/apply/actions";
+import { approveAllReady } from "@/app/(app)/apply/actions";
 import type { ResumeChoice } from "@/lib/types";
 import { useExtension } from "@/lib/use-extension";
 

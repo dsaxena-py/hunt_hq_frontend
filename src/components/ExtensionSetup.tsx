@@ -4,7 +4,7 @@ import { CheckCircle2, Loader2, Plug, RefreshCw, Unplug } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { createExtensionToken, disconnectExtension, extensionConnected } from "@/app/extension/actions";
+import { createExtensionToken, disconnectExtension, extensionConnected } from "@/app/(app)/extension/actions";
 import { useExtension } from "@/lib/use-extension";
 
 import { Badge, Card, SectionTitle, buttonClass } from "./ui";

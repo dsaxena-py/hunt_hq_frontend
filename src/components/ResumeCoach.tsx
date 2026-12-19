@@ -2,7 +2,7 @@ import { FileSearch, FileText, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { checkResume } from "@/app/actions";
-import { readResumeAgain } from "@/app/profile/actions";
+import { readResumeAgain } from "@/app/(app)/profile/actions";
 import { apiErrorMessage, getResumeReview } from "@/lib/api";
 
 import { ActionButton } from "./ActionButton";

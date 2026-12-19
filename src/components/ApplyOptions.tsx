@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { setJobStatus } from "@/app/actions";
-import { autoApplyJob } from "@/app/extension/actions";
+import { autoApplyJob } from "@/app/(app)/extension/actions";
 import { atsLabel } from "@/lib/format";
 import type { Application, AutoApplyOptions, Job, ResumeChoice } from "@/lib/types";
 import { useExtension } from "@/lib/use-extension";

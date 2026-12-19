@@ -2,7 +2,7 @@ import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { readResumeAgain } from "@/app/profile/actions";
+import { readResumeAgain } from "@/app/(app)/profile/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ProfileIllustration, SearchIllustration } from "@/components/illustrations";

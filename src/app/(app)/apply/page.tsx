@@ -2,7 +2,7 @@ import { ChevronRight, FileText, Sparkles, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 
-import { prepareApplications } from "@/app/apply/actions";
+import { prepareApplications } from "@/app/(app)/apply/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { ApproveAll } from "@/components/ApproveAll";
 import { AutoRefresh } from "@/components/AutoRefresh";

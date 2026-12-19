@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 import { useActionState, useState } from "react";
 
-import { decideTrialRequest } from "@/app/trial/actions";
+import { decideTrialRequest } from "@/app/(app)/trial/actions";
 import { buttonClass, inputClass, textareaClass } from "@/components/ui";
 
 /** Approve (with a number of days) or decline one extension request. */

@@ -522,6 +522,88 @@
   animation-timing-function: var(--ease-out-soft);
 }
 
+/* Landing page (hunthq.tech) */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+@keyframes bell-ring {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  64% {
+    rotate: 14deg;
+  }
+  70% {
+    rotate: -12deg;
+  }
+  76% {
+    rotate: 8deg;
+  }
+  82% {
+    rotate: -4deg;
+  }
+}
+.bell-ring {
+  transform-origin: 50% 10%;
+  animation: bell-ring 3s ease-in-out infinite;
+}
+/* A soft light that follows the pointer (set --mx / --my on pointermove). */
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--color-amber-200) 45%, transparent),
+    transparent 60%
+  );
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+@media (prefers-color-scheme: dark) {
+  .spotlight::before {
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--color-amber-700) 25%, transparent),
+      transparent 60%
+    );
+  }
+}
+/* A slowly turning gradient border. */
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes glow-turn {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+.glow-border {
+  background: conic-gradient(
+    from var(--glow-angle),
+    var(--color-amber-300),
+    var(--color-emerald-300),
+    var(--color-sky-300),
+    var(--color-amber-300)
+  );
+  animation: glow-turn 8s linear infinite;
+  box-shadow: 0 40px 80px -40px rgb(31 28 25 / 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

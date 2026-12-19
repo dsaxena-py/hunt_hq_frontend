@@ -2,7 +2,7 @@ import { ArrowUpRight, Briefcase, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition } from "react";
 
-import { discardApplication, prepareApplications } from "@/app/apply/actions";
+import { discardApplication, prepareApplications } from "@/app/(app)/apply/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { ApplicationForm } from "@/components/ApplicationForm";
 import { PreparingIllustration } from "@/components/illustrations";
