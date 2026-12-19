@@ -1,16 +1,14 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { ArrowRight, Check, EyeOff, Hand, Lock, ShieldCheck } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type ComponentType } from "react";
 
 import { LogoMark } from "@/components/illustrations";
 import { legal } from "@/lib/legal";
 import { site } from "@/lib/site";
 
-import { SectionHead } from "./HowItWorks";
-
-const ease = [0.2, 0.7, 0.2, 1] as const;
+import { ScrubWords, SectionHead, useScrubbed } from "./scroll";
 
 const promises = [
   { icon: Hand, title: "You approve every application", text: "Nothing goes to an employer until you say so, and it's sent from your own browser." },
@@ -20,28 +18,53 @@ const promises = [
 ];
 
 export function Promises() {
+  const ref = useRef<HTMLUListElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 35%"] });
+  const p = useScrubbed(scrollYProgress);
   return (
     <section className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6">
-      <SectionHead eyebrow="You stay in charge" title={<>Automation that <em>knows its place.</em></>} />
-      <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {promises.map(({ icon: Icon, title, text }, k) => (
-          <motion.li
-            key={title}
-            initial={{ opacity: 0, y: 30, rotate: k % 2 ? 1.5 : -1.5 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-            viewport={{ once: true, margin: "-10% 0px" }}
-            transition={{ duration: 0.7, ease, delay: k * 0.08 }}
-            className="lift rounded-[24px] border border-neutral-200/80 bg-white/70 p-5 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/60"
-          >
-            <span className="grid size-10 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <h3 className="mt-4 text-base font-medium text-neutral-900 dark:text-neutral-50">{title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{text}</p>
-          </motion.li>
+      <SectionHead eyebrow="You stay in charge" title="Automation that" accent="knows its place." />
+      <ul ref={ref} className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {promises.map((item, k) => (
+          <PromiseCard key={item.title} {...item} k={k} p={p} />
         ))}
       </ul>
     </section>
+  );
+}
+
+function PromiseCard({
+  icon: Icon,
+  title,
+  text,
+  k,
+  p,
+}: {
+  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  title: string;
+  text: string;
+  k: number;
+  p: MotionValue<number>;
+}) {
+  // Cards fly in from alternating sides, one after another.
+  const at = [k * 0.12, k * 0.12 + 0.55];
+  const side = k % 2 ? 1 : -1;
+  const x = useTransform(p, at, [side * 140, 0]);
+  const y = useTransform(p, at, [60, 0]);
+  const rotate = useTransform(p, at, [side * 8, 0]);
+  const opacity = useTransform(p, [at[0], at[0] + 0.3], [0, 1]);
+  const iconRotate = useTransform(p, at, [-90, 0]);
+  return (
+    <motion.li
+      style={{ x, y, rotate, opacity }}
+      className="rounded-[24px] border border-neutral-200/80 bg-white/70 p-5 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/60"
+    >
+      <motion.span style={{ rotate: iconRotate }} className="grid size-10 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
+        <Icon className="size-5" aria-hidden />
+      </motion.span>
+      <h3 className="mt-4 text-base font-medium text-neutral-900 dark:text-neutral-50">{title}</h3>
+      <p className="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{text}</p>
+    </motion.li>
   );
 }
 
@@ -55,64 +78,85 @@ const included = [
 ];
 
 export function Pricing() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 100%", "start 30%"] });
+  const p = useScrubbed(scrollYProgress);
+  const rotateX = useTransform(p, [0, 0.7], [28, 0]);
+  const scale = useTransform(p, [0, 0.7], [0.86, 1]);
+  const y = useTransform(p, [0, 0.7], [90, 0]);
+  const opacity = useTransform(p, [0, 0.35], [0, 1]);
+  const days = useTransform(p, [0.3, 0.75], [0, legal.trialDays]);
+  const dayText = useTransform(days, (v) => String(Math.round(v)));
+
   return (
     <section id="pricing" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-6">
       <SectionHead
         eyebrow="Pricing"
-        title={<>Try everything, <em>free for {legal.trialDays} days.</em></>}
+        title="Try everything,"
+        accent={`free for ${legal.trialDays} days.`}
         text="No card needed to start. Paid plans are on the way, and we'll tell you before anything changes."
       />
-      <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.97 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, margin: "-10% 0px" }}
-        transition={{ duration: 0.8, ease }}
-        className="glow-border relative mx-auto mt-14 max-w-3xl rounded-[32px] p-px"
-      >
-        <div className="relative grid gap-8 rounded-[31px] bg-white/95 p-8 sm:p-10 md:grid-cols-[1fr_1.2fr] dark:bg-neutral-900/95">
-          <div>
-            <p className="text-sm font-medium text-neutral-500">Free trial</p>
-            <p className="mt-2 font-display text-7xl leading-none text-neutral-900 dark:text-neutral-50">
-              {legal.trialDays}
-              <span className="ml-2 text-2xl text-neutral-500">days</span>
-            </p>
-            <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">Every feature included. Ask for more time from inside the app if you need it.</p>
-            <a
-              href={`${site.appUrl}/signup`}
-              className="press group mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-900 px-6 text-[15px] font-medium text-neutral-50 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
-            >
-              Start free
-              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
-            </a>
-          </div>
-          <ul className="space-y-3 self-center">
-            {included.map((t, k) => (
-              <motion.li
-                key={t}
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, ease, delay: 0.2 + k * 0.06 }}
-                className="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-200"
+      <div ref={ref} className="mt-14 [perspective:1400px]">
+        <motion.div style={{ rotateX, scale, y, opacity }} className="glow-border relative mx-auto max-w-3xl origin-bottom rounded-[32px] p-px">
+          <div className="relative grid grid-cols-1 gap-8 rounded-[31px] bg-white/95 p-8 sm:p-10 md:grid-cols-[1fr_1.2fr] dark:bg-neutral-900/95">
+            <div>
+              <p className="text-sm font-medium text-neutral-500">Free trial</p>
+              <p className="mt-2 font-display text-7xl leading-none text-neutral-900 tabular-nums dark:text-neutral-50">
+                <span className="sr-only">{legal.trialDays}</span>
+                <motion.span aria-hidden>{dayText}</motion.span>
+                <span className="ml-2 text-2xl text-neutral-500">days</span>
+              </p>
+              <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">Every feature included. Ask for more time from inside the app if you need it.</p>
+              <a
+                href={`${site.appUrl}/signup`}
+                className="press group mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-900 px-6 text-[15px] font-medium text-neutral-50 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
               >
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
-                  <Check className="size-3" strokeWidth={3} aria-hidden />
-                </span>
-                {t}
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-      </motion.div>
+                Start free
+                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+              </a>
+            </div>
+            <ul className="space-y-3 self-center">
+              {included.map((t, k) => (
+                <Included key={t} text={t} k={k} p={p} />
+              ))}
+            </ul>
+          </div>
+        </motion.div>
+      </div>
     </section>
+  );
+}
+
+function Included({ text, k, p }: { text: string; k: number; p: MotionValue<number> }) {
+  const at = [0.4 + k * 0.08, 0.6 + k * 0.08];
+  const x = useTransform(p, at, [30, 0]);
+  const opacity = useTransform(p, at, [0, 1]);
+  const tick = useTransform(p, [at[1] - 0.05, at[1]], [0, 1]);
+  return (
+    <motion.li style={{ x, opacity }} className="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-200">
+      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
+        <motion.span style={{ scale: tick }} className="grid place-items-center">
+          <Check className="size-3" strokeWidth={3} aria-hidden />
+        </motion.span>
+      </span>
+      {text}
+    </motion.li>
   );
 }
 
 export function FinalCta() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const sunY = useTransform(scrollYProgress, [0, 1], ["34%", "15%"]);
-  const glow = useTransform(scrollYProgress, [0, 1], [0.2, 1]);
+  const p = useScrubbed(scrollYProgress);
+  const sunY = useTransform(p, [0, 1], ["40%", "15%"]);
+  const glow = useTransform(p, [0, 1], [0.2, 1]);
+  const rays = useTransform(p, [0, 1], [0, 120]);
+  const hills = useTransform(p, [0, 1], [50, 0]);
+  const textO = useTransform(p, [0.6, 0.8], [0, 1]);
+  const textY = useTransform(p, [0.6, 0.8], [20, 0]);
+  const ctaO = useTransform(p, [0.72, 0.92], [0, 1]);
+  const ctaY = useTransform(p, [0.72, 0.92], [30, 0]);
+  const ctaS = useTransform(p, [0.72, 0.92], [0.9, 1]);
 
   return (
     <section ref={ref} className="relative mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6">
@@ -121,44 +165,27 @@ export function FinalCta() {
         <motion.div aria-hidden style={{ top: sunY, opacity: glow }} className="pointer-events-none absolute left-1/2 size-48 -translate-x-1/2 -translate-y-1/2">
           <div className="absolute inset-0 rounded-full bg-amber-200/70 blur-3xl dark:bg-amber-700/30" />
           <svg viewBox="-80 -80 160 160" className="relative size-full">
-            <g className="ill-spin">
+            <motion.g style={{ rotate: rays }}>
               {Array.from({ length: 20 }, (_, n) => (
                 <path key={n} d="M0 -52 V-64" stroke="var(--ill-clay-deep)" strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${n * 18})`} />
               ))}
-            </g>
+            </motion.g>
             <circle r="40" fill="var(--ill-clay)" stroke="var(--ill-ink)" strokeWidth="2" />
           </svg>
         </motion.div>
-        <svg aria-hidden viewBox="0 0 1200 200" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full">
+        <motion.svg aria-hidden style={{ y: hills }} viewBox="0 0 1200 200" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full">
           <path d="M0 140 Q260 60 560 120 T1200 100 V200 H0 Z" fill="var(--ill-sage)" />
           <path d="M300 170 Q620 110 900 150 T1300 140 V200 H300 Z" fill="var(--ill-sage-deep)" opacity="0.5" />
-        </svg>
+        </motion.svg>
         <div className="relative">
-          <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease }}
-            className="mx-auto max-w-3xl font-display text-[clamp(2.6rem,6vw,4.6rem)] leading-[1] text-neutral-900 dark:text-neutral-50"
-          >
-            Tomorrow at 8:45, <em className="text-neutral-500 dark:text-neutral-400">your board could be full.</em>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease, delay: 0.1 }}
-            className="mx-auto mt-5 max-w-xl text-base text-neutral-600 dark:text-neutral-300"
-          >
+          <h2 className="mx-auto max-w-3xl font-display text-[clamp(2.6rem,6vw,4.6rem)] leading-[1] text-neutral-900 dark:text-neutral-50">
+            <ScrubWords text="Tomorrow at 8:45," progress={p} from={0.3} to={0.5} />
+            <ScrubWords text="your board could be full." progress={p} from={0.45} to={0.7} className="text-neutral-500 italic dark:text-neutral-400" />
+          </h2>
+          <motion.p style={{ opacity: textO, y: textY }} className="mx-auto mt-5 max-w-xl text-base text-neutral-600 dark:text-neutral-300">
             Set up your searches tonight. Upload your resume, pick your roles, and let the morning do the rest.
           </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease, delay: 0.2 }}
-            className="mt-9 flex flex-wrap justify-center gap-3 pb-10"
-          >
+          <motion.div style={{ opacity: ctaO, y: ctaY, scale: ctaS }} className="mt-9 flex flex-wrap justify-center gap-3 pb-10">
             <a
               href={`${site.appUrl}/signup`}
               className="press group inline-flex h-12 items-center gap-2 rounded-full bg-neutral-900 px-7 text-[15px] font-medium text-neutral-50 shadow-[0_12px_30px_-12px_rgb(31_28_25/0.7)] hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"

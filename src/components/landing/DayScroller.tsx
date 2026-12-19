@@ -13,7 +13,7 @@ import {
   SearchIllustration,
 } from "@/components/illustrations";
 
-import { SectionHead } from "./HowItWorks";
+import { SectionHead } from "./scroll";
 
 type Moment = {
   time: string;
@@ -62,7 +62,7 @@ export function DayScroller() {
     return (
       <section id="day" className="scroll-mt-24 py-24">
         <div className="px-4 sm:px-6">
-          <SectionHead eyebrow="A day with Hunt HQ" title={<>Your hunt runs <em>while you live your day.</em></>} />
+          <SectionHead eyebrow="A day with Hunt HQ" title="Your hunt runs" accent="while you live your day." />
         </div>
         <ol className="mt-12 flex snap-x gap-5 overflow-x-auto px-4 pb-4 sm:px-6">
           {moments.map((m) => (
@@ -77,7 +77,7 @@ export function DayScroller() {
     <section id="day" ref={section} className="relative scroll-mt-0" style={{ height: `calc(100vh + ${distance}px)` }}>
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-16">
         <div className="px-4 sm:px-6">
-          <SectionHead size="sm" eyebrow="A day with Hunt HQ" title={<>Your hunt runs <em>while you live your day.</em></>} />
+          <SectionHead size="sm" eyebrow="A day with Hunt HQ" title="Your hunt runs" accent="while you live your day." />
           <div aria-hidden className="relative mx-auto mt-5 h-8 max-w-3xl">
             <div className="absolute inset-x-0 top-1/2 h-px bg-neutral-200 dark:bg-neutral-800" />
             <motion.div style={{ scaleX: smooth }} className="absolute inset-x-0 top-1/2 h-px origin-left bg-gradient-to-r from-amber-400 to-emerald-500" />

@@ -4,15 +4,19 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { ArrowRight, Bell, Check, MapPin, Send, ShieldCheck, Sparkles } from "lucide-react";
-import { useEffect, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { ArrowDown, ArrowRight, Bell, Check, MapPin, Send, ShieldCheck, Sparkles } from "lucide-react";
+import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
 
 import { site } from "@/lib/site";
+
+import { ease, useWide } from "./scroll";
 
 const words = ["lined up.", "tailored.", "filled in.", "ready to send."];
 
@@ -22,18 +26,61 @@ const jobs = [
   { title: "Data Analyst", company: "Harbor Health", place: "Austin", tone: "bg-amber-200 dark:bg-amber-800" },
 ];
 
-const ease = [0.2, 0.7, 0.2, 1] as const;
+/*
+ * The morning, as a function of scroll progress p (0..1):
+ *   0.00-0.06  board gathering (shimmer)
+ *   0.06-0.30  the three jobs arrive
+ *   0.22-0.40  the fit ring fills (tailored)
+ *   0.40-0.52  each job is marked Ready (filled in)
+ *   0.52-0.62  Approve all lights up (ready to send)
+ *   0.62-0.82  the cards fly out with the plane
+ *   0.80-1.00  "3 applications sent"
+ */
+const cardIn = (i: number) => [0.06 + i * 0.08, 0.14 + i * 0.08];
+const cardOut = (i: number) => [0.62 + i * 0.05, 0.74 + i * 0.05];
+const readyAt = (i: number) => [0.4 + i * 0.035, 0.46 + i * 0.035];
+
+function wordFor(p: number) {
+  if (p < 0.22) return 0;
+  if (p < 0.4) return 1;
+  if (p < 0.52) return 2;
+  return 3;
+}
+
+function phaseFor(p: number) {
+  if (p < 0.06) return 0; // gathering
+  if (p < 0.14) return 1;
+  if (p < 0.22) return 2;
+  if (p < 0.4) return 3; // all three in
+  if (p < 0.52) return 4; // ready
+  if (p < 0.62) return 5; // approve
+  if (p < 0.8) return 6; // sending
+  return 7; // sent
+}
 
 export function Hero() {
   const reduce = useReducedMotion();
-  const [word, setWord] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    const t = setInterval(() => setWord((w) => (w + 1) % words.length), 2400);
-    return () => clearInterval(t);
-  }, [reduce]);
+  const wide = useWide();
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
-  // Pointer parallax for the floating chips.
+  // Desktop: the hero pins and the whole section's scroll runs the board.
+  // Phones: the board runs while it crosses the screen.
+  const { scrollYProgress: pinned } = useScroll({ target: section, offset: ["start start", "end end"] });
+  const { scrollYProgress: passing } = useScroll({ target: stage, offset: ["start 85%", "end 15%"] });
+  const raw = wide ? pinned : passing;
+  const smooth = useSpring(raw, { stiffness: 140, damping: 30, mass: 0.35 });
+  const still = useMotionValue(0.56);
+  const p = reduce ? still : smooth;
+
+  const [word, setWord] = useState(() => wordFor(p.get()));
+  const [phase, setPhase] = useState(() => phaseFor(p.get()));
+  useMotionValueEvent(p, "change", (v) => {
+    setWord(wordFor(v));
+    setPhase(phaseFor(v));
+  });
+
+  // Pointer parallax for the floating chips, on top of the scroll parallax.
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 60, damping: 18 });
@@ -45,156 +92,163 @@ export function Hero() {
     my.set((e.clientY - r.top) / r.height - 0.5);
   };
 
+  const cueOpacity = useTransform(p, [0, 0.08], [1, 0]);
+
   return (
-    <section
-      id="top"
-      onPointerMove={onMove}
-      className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pt-32 pb-16 sm:px-6 md:pt-40 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-24"
-    >
-      <div className="relative z-10">
-        <motion.a
-          href={`${site.appUrl}/signup`}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease, delay: 0.2 }}
-          className="group inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/70 py-1 pr-3 pl-1 text-xs text-neutral-600 backdrop-blur hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-300"
-        >
-          <span className="relative inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
-            <span className="relative flex size-1.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-600" />
-            </span>
-            New
-          </span>
-          14 days free, no card needed
-          <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-        </motion.a>
-
-        <h1 className="mt-6 text-[clamp(3rem,7.4vw,5.6rem)] leading-[0.95] tracking-tight text-neutral-900 dark:text-neutral-50">
-          <motion.span
-            className="block"
-            initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.8, ease, delay: 0.3 }}
-          >
-            Wake up to jobs
-          </motion.span>
-          <motion.span
-            className="block text-neutral-500 italic dark:text-neutral-400"
-            initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.8, ease, delay: 0.45 }}
-          >
-            already
-          </motion.span>
-          {/* Its own line, so words of any length swap without moving the layout. */}
-          <motion.span
-            className="block h-[1.08em]"
-            initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.8, ease, delay: 0.6 }}
-          >
-            <span className="sr-only">lined up, tailored, filled in and ready to send.</span>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={words[word]}
-                aria-hidden
-                initial={{ y: "0.35em", opacity: 0, filter: "blur(10px)" }}
-                animate={{ y: "0em", opacity: 1, filter: "blur(0px)" }}
-                exit={{ y: "-0.3em", opacity: 0, filter: "blur(10px)" }}
-                transition={{ duration: 0.45, ease }}
-                className="inline-block bg-gradient-to-r from-amber-600 via-amber-500 to-emerald-600 bg-clip-text pr-2 pb-2 text-transparent italic dark:from-amber-300 dark:via-amber-400 dark:to-emerald-400"
-              >
-                {words[word]}
-              </motion.span>
-            </AnimatePresence>
-          </motion.span>
-        </h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease, delay: 0.6 }}
-          className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-300"
-        >
-          Hunt HQ gathers fresh roles every morning, tailors your resume to each one and prepares the application. You review
-          over coffee and approve them all in one tap.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease, delay: 0.75 }}
-          className="mt-8 flex flex-wrap items-center gap-3"
-        >
-          <a
-            href={`${site.appUrl}/signup`}
-            className="press group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-full bg-neutral-900 px-6 text-[15px] font-medium text-neutral-50 shadow-[0_12px_30px_-12px_rgb(31_28_25/0.7)] hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
-          >
-            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-            Start your free trial
-            <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
-          </a>
-          <a
-            href={`${site.appUrl}/signin`}
-            className="press inline-flex h-12 items-center rounded-full border border-neutral-300 bg-white/70 px-6 text-[15px] font-medium text-neutral-800 backdrop-blur hover:border-neutral-400 hover:bg-white dark:border-neutral-700 dark:bg-neutral-900/60 dark:text-neutral-100 dark:hover:bg-neutral-900"
-          >
-            Sign in
-          </a>
-        </motion.div>
-
-        <motion.ul
-          initial="hidden"
-          animate="show"
-          variants={{ show: { transition: { staggerChildren: 0.08, delayChildren: 0.95 } } }}
-          className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-500"
-        >
-          {[
-            { icon: ShieldCheck, text: "Nothing is sent without your OK" },
-            { icon: Sparkles, text: "Never invents experience" },
-          ].map(({ icon: Icon, text }) => (
-            <motion.li
-              key={text}
-              variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0 } }}
-              className="flex items-center gap-1.5"
+    <section id="top" ref={section} onPointerMove={onMove} className="relative lg:h-[300vh]">
+      <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-4 pt-32 pb-16 sm:px-6 md:pt-40 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-16 lg:pb-0">
+          <div className="relative z-10">
+            <motion.a
+              href={`${site.appUrl}/signup`}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease, delay: 0.2 }}
+              className="group inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/70 py-1 pr-3 pl-1 text-xs text-neutral-600 backdrop-blur hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-300"
             >
-              <Icon className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
-              {text}
-            </motion.li>
-          ))}
-        </motion.ul>
-      </div>
+              <span className="relative inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
+                <span className="relative flex size-1.5">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-emerald-600" />
+                </span>
+                New
+              </span>
+              14 days free, no card needed
+              <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </motion.a>
 
-      <HeroStage sx={sx} sy={sy} />
+            <h1 className="mt-6 text-[clamp(3rem,6.6vw,5.2rem)] leading-[0.95] tracking-tight text-neutral-900 dark:text-neutral-50">
+              <motion.span
+                className="block"
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.8, ease, delay: 0.3 }}
+              >
+                Wake up to jobs
+              </motion.span>
+              <motion.span
+                className="block text-neutral-500 italic dark:text-neutral-400"
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.8, ease, delay: 0.45 }}
+              >
+                already
+              </motion.span>
+              {/* Its own line, so words of any length swap without moving the layout. The word follows the board. */}
+              <motion.span
+                className="block h-[1.08em]"
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.8, ease, delay: 0.6 }}
+              >
+                <span className="sr-only">lined up, tailored, filled in and ready to send.</span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={words[word]}
+                    aria-hidden
+                    initial={{ y: "0.35em", opacity: 0, filter: "blur(10px)" }}
+                    animate={{ y: "0em", opacity: 1, filter: "blur(0px)" }}
+                    exit={{ y: "-0.3em", opacity: 0, filter: "blur(10px)" }}
+                    transition={{ duration: 0.3, ease }}
+                    className="inline-block bg-gradient-to-r from-amber-600 via-amber-500 to-emerald-600 bg-clip-text pr-2 pb-2 text-transparent italic dark:from-amber-300 dark:via-amber-400 dark:to-emerald-400"
+                  >
+                    {words[word]}
+                  </motion.span>
+                </AnimatePresence>
+              </motion.span>
+            </h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease, delay: 0.6 }}
+              className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-300"
+            >
+              Hunt HQ gathers fresh roles every morning, tailors your resume to each one and prepares the application. You
+              review over coffee and approve them all in one tap.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease, delay: 0.75 }}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
+              <a
+                href={`${site.appUrl}/signup`}
+                className="press group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-full bg-neutral-900 px-6 text-[15px] font-medium text-neutral-50 shadow-[0_12px_30px_-12px_rgb(31_28_25/0.7)] hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
+              >
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                Start your free trial
+                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+              </a>
+              <a
+                href={`${site.appUrl}/signin`}
+                className="press inline-flex h-12 items-center rounded-full border border-neutral-300 bg-white/70 px-6 text-[15px] font-medium text-neutral-800 backdrop-blur hover:border-neutral-400 hover:bg-white dark:border-neutral-700 dark:bg-neutral-900/60 dark:text-neutral-100 dark:hover:bg-neutral-900"
+              >
+                Sign in
+              </a>
+            </motion.div>
+
+            <motion.ul
+              initial="hidden"
+              animate="show"
+              variants={{ show: { transition: { staggerChildren: 0.08, delayChildren: 0.95 } } }}
+              className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-500"
+            >
+              {[
+                { icon: ShieldCheck, text: "Nothing is sent without your OK" },
+                { icon: Sparkles, text: "Never invents experience" },
+              ].map(({ icon: Icon, text }) => (
+                <motion.li
+                  key={text}
+                  variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0 } }}
+                  className="flex items-center gap-1.5"
+                >
+                  <Icon className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                  {text}
+                </motion.li>
+              ))}
+            </motion.ul>
+
+            {!reduce && (
+              <motion.div aria-hidden style={{ opacity: cueOpacity }} className="mt-10 hidden items-center gap-3 text-xs tracking-[0.18em] text-neutral-400 uppercase lg:flex">
+                <span className="grid size-8 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700">
+                  <ArrowDown className="size-3.5 animate-bounce" />
+                </span>
+                Scroll to run your morning
+              </motion.div>
+            )}
+          </div>
+
+          <HeroStage stageRef={stage} p={p} phase={phase} sx={sx} sy={sy} />
+        </div>
+      </div>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
 
-type Phase = number; // 0 gathering, 1-3 cards arrive, 4 ready, 5 sending, 6 sent
-
-function useLoop(reduce: boolean | null): Phase {
-  const [phase, setPhase] = useState<Phase>(reduce ? 4 : 0);
-  useEffect(() => {
-    if (reduce) return;
-    const durations = [1300, 700, 700, 1100, 1900, 1300, 2200];
-    let p = 0;
-    let t: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      p = (p + 1) % durations.length;
-      setPhase(p);
-      t = setTimeout(tick, durations[p]);
-    };
-    t = setTimeout(tick, durations[0]);
-    return () => clearTimeout(t);
-  }, [reduce]);
-  return phase;
-}
-
-function Depth({ sx, sy, d, className, children }: { sx: MotionValue<number>; sy: MotionValue<number>; d: number; className: string; children: ReactNode }) {
+function Depth({
+  sx,
+  sy,
+  p,
+  d,
+  lift = 0,
+  className,
+  children,
+}: {
+  sx: MotionValue<number>;
+  sy: MotionValue<number>;
+  p: MotionValue<number>;
+  d: number;
+  lift?: number;
+  className: string;
+  children: ReactNode;
+}) {
   const x = useTransform(sx, (v) => v * d);
-  const y = useTransform(sy, (v) => v * d);
+  const y = useTransform([sy, p], ([m, s]: number[]) => m * d - s * lift);
   return (
     <motion.div style={{ x, y }} className={`absolute ${className}`}>
       {children}
@@ -202,24 +256,43 @@ function Depth({ sx, sy, d, className, children }: { sx: MotionValue<number>; sy
   );
 }
 
-function HeroStage({ sx, sy }: { sx: MotionValue<number>; sy: MotionValue<number> }) {
-  const reduce = useReducedMotion();
-  const phase = useLoop(reduce);
-  const shown = phase === 0 ? 0 : Math.min(phase, 3);
-  const ready = phase >= 4;
-  const sending = phase >= 5;
-  const sent = phase === 6;
+function HeroStage({
+  stageRef,
+  p,
+  phase,
+  sx,
+  sy,
+}: {
+  stageRef: RefObject<HTMLDivElement | null>;
+  p: MotionValue<number>;
+  phase: number;
+  sx: MotionValue<number>;
+  sy: MotionValue<number>;
+}) {
+  const shimmer = useTransform(p, [0, 0.06], [1, 0]);
+  const sentO = useTransform(p, [0.8, 0.88], [0, 1]);
+  const sentS = useTransform(p, [0.8, 0.88], [0.9, 1]);
+  const planeX = useTransform(p, [0.62, 0.84], [0, 280]);
+  const planeY = useTransform(p, [0.62, 0.84], [0, -280]);
+  const planeO = useTransform(p, [0.62, 0.65, 0.8, 0.84], [0, 1, 1, 0]);
+  const planeR = useTransform(p, [0.62, 0.84], [-10, -26]);
+  const sunY = useTransform(p, [0, 1], [40, -30]);
+  const sunR = useTransform(p, [0, 1], [0, 90]);
+
+  const label = ["Gathering…", "1 new", "2 new", "3 new", "3 ready to send", "3 ready to send", "Sending…", "All sent"][phase];
+  const approve = phase === 5;
 
   return (
     <motion.div
+      ref={stageRef}
       initial={{ opacity: 0, scale: 0.94, y: 30 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 1, ease, delay: 0.35 }}
-      className="relative mx-auto aspect-[3/4] w-full max-w-[520px] sm:aspect-square"
+      className="relative mx-auto aspect-[3/4] w-full max-w-[520px] sm:aspect-square lg:max-w-[min(520px,74vh)]"
       aria-hidden
     >
-      {/* Sunrise backdrop */}
-      <Depth sx={sx} sy={sy} d={-14} className="inset-0">
+      {/* Sunrise backdrop: the sun climbs and turns as you scroll. */}
+      <Depth sx={sx} sy={sy} p={p} d={-14} className="inset-0">
         <svg viewBox="0 0 500 500" className="size-full [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_72%,transparent),linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]" fill="none" preserveAspectRatio="xMidYMid slice">
           <defs>
             <radialGradient id="hero-glow" cx="50%" cy="45%" r="55%">
@@ -228,14 +301,16 @@ function HeroStage({ sx, sy }: { sx: MotionValue<number>; sy: MotionValue<number
             </radialGradient>
           </defs>
           <circle cx="250" cy="220" r="240" fill="url(#hero-glow)" className="dark:opacity-20" />
-          <g transform="translate(392 96)">
-            <g className="ill-spin">
-              {Array.from({ length: 16 }, (_, n) => (
-                <path key={n} d="M0 -62 V-78" stroke="var(--ill-clay-deep)" strokeWidth="3" strokeLinecap="round" transform={`rotate(${n * 22.5})`} />
-              ))}
+          <motion.g style={{ y: sunY }}>
+            <g transform="translate(392 96)">
+              <motion.g style={{ rotate: sunR }}>
+                {Array.from({ length: 16 }, (_, n) => (
+                  <path key={n} d="M0 -62 V-78" stroke="var(--ill-clay-deep)" strokeWidth="3" strokeLinecap="round" transform={`rotate(${n * 22.5})`} />
+                ))}
+              </motion.g>
+              <circle r="46" fill="var(--ill-clay)" stroke="var(--ill-ink)" strokeWidth="2.5" />
             </g>
-            <circle r="46" fill="var(--ill-clay)" stroke="var(--ill-ink)" strokeWidth="2.5" />
-          </g>
+          </motion.g>
           <path d="M0 400 Q120 320 250 372 T500 350 V500 H0 Z" fill="var(--ill-sage)" opacity="0.9" />
           <path d="M120 430 Q260 360 400 410 T520 400 V500 H120 Z" fill="var(--ill-sage-deep)" opacity="0.45" />
           <g className="ill-drift" style={{ "--i": 0 } as CSSProperties}>
@@ -245,7 +320,7 @@ function HeroStage({ sx, sy }: { sx: MotionValue<number>; sy: MotionValue<number
       </Depth>
 
       {/* The app window */}
-      <Depth sx={sx} sy={sy} d={10} className="inset-x-[6%] top-[16%] sm:inset-x-[10%]">
+      <Depth sx={sx} sy={sy} p={p} d={10} className="inset-x-[6%] top-[16%] sm:inset-x-[10%]">
         <div className="overflow-hidden rounded-[26px] border border-neutral-200/90 bg-white/90 shadow-[0_40px_80px_-30px_rgb(31_28_25/0.45)] backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/90">
           <div className="flex items-center gap-1.5 border-b border-neutral-100 px-4 py-3 dark:border-neutral-800">
             <span className="size-2.5 rounded-full bg-red-300" />
@@ -257,138 +332,131 @@ function HeroStage({ sx, sy }: { sx: MotionValue<number>; sy: MotionValue<number
             </span>
           </div>
           <div className="relative min-h-[236px] space-y-2.5 p-4">
-            <AnimatePresence>
-              {phase === 0 && (
-                <motion.div key="gathering" exit={{ opacity: 0 }} className="space-y-2.5">
-                  {[0, 1, 2].map((n) => (
-                    <div key={n} className="shimmer h-[60px] rounded-2xl" />
-                  ))}
-                  <p className="pt-1 text-center text-xs text-neutral-400">Gathering this morning&apos;s jobs…</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <AnimatePresence>
-              {!sent &&
-                jobs.slice(0, shown).map((j, n) => (
-                  <motion.div
-                    key={j.title}
-                    layout
-                    initial={{ opacity: 0, y: -24, scale: 0.96 }}
-                    animate={sending ? { opacity: 0, x: 260, rotate: 6, transition: { duration: 0.6, ease, delay: n * 0.12 } } : { opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 22 }}
-                    className="flex items-center gap-3 rounded-2xl border border-neutral-100 bg-neutral-50/80 p-3 dark:border-neutral-800 dark:bg-neutral-800/60"
-                  >
-                    <span className={`grid size-9 shrink-0 place-items-center rounded-xl font-display text-lg text-neutral-800 dark:text-neutral-100 ${j.tone}`}>
-                      {j.company[0]}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">{j.title}</p>
-                      <p className="flex items-center gap-1 truncate text-xs text-neutral-500">
-                        {j.company}
-                        <MapPin className="size-3" />
-                        {j.place}
-                      </p>
-                    </div>
-                    <AnimatePresence>
-                      {ready && (
-                        <motion.span
-                          initial={{ opacity: 0, scale: 0.6 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ type: "spring", stiffness: 400, damping: 18, delay: n * 0.12 }}
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
-                        >
-                          <Check className="size-3" /> Ready
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                ))}
-            </AnimatePresence>
-            <AnimatePresence>
-              {sent && (
-                <motion.div
-                  key="sent"
-                  initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 220, damping: 18 }}
-                  className="grid min-h-[204px] place-items-center text-center"
-                >
-                  <div>
-                    <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
-                      <Check className="size-7" strokeWidth={2.4} />
-                    </span>
-                    <p className="mt-3 font-display text-2xl text-neutral-900 dark:text-neutral-50">3 applications sent</p>
-                    <p className="text-xs text-neutral-500">From your own browser, after you approved them.</p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <motion.div style={{ opacity: shimmer }} className="pointer-events-none absolute inset-4 space-y-2.5">
+              {[0, 1, 2].map((n) => (
+                <div key={n} className="shimmer h-[60px] rounded-2xl" />
+              ))}
+              <p className="pt-1 text-center text-xs text-neutral-400">Gathering this morning&apos;s jobs…</p>
+            </motion.div>
+            {jobs.map((j, n) => (
+              <JobCard key={j.title} job={j} n={n} p={p} />
+            ))}
+            <motion.div style={{ opacity: sentO, scale: sentS }} className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+              <div>
+                <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
+                  <Check className="size-7" strokeWidth={2.4} />
+                </span>
+                <p className="mt-3 font-display text-2xl text-neutral-900 dark:text-neutral-50">3 applications sent</p>
+                <p className="text-xs text-neutral-500">From your own browser, after you approved them.</p>
+              </div>
+            </motion.div>
           </div>
           <div className="flex items-center justify-between border-t border-neutral-100 px-4 py-3 dark:border-neutral-800">
-            <span className="text-xs text-neutral-400">{ready ? "3 ready to send" : shown ? `${shown} new` : "…"}</span>
+            <span className="text-xs text-neutral-400">{label}</span>
             <motion.span
-              animate={ready && !sending ? { scale: [1, 1.06, 1] } : { scale: sending && !sent ? 0.94 : 1 }}
-              transition={ready && !sending ? { duration: 1, repeat: Infinity } : { duration: 0.2 }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                ready && !sent ? "bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900" : "bg-neutral-100 text-neutral-400 dark:bg-neutral-800"
-              }`}
+              animate={{ scale: approve ? 1.08 : phase === 6 ? 0.94 : 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 18 }}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow] duration-300 ${
+                phase >= 4 && phase <= 6
+                  ? "bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900"
+                  : "bg-neutral-100 text-neutral-400 dark:bg-neutral-800"
+              } ${approve ? "shadow-[0_0_0_6px_rgb(217_164_91/0.3)]" : ""}`}
             >
-              <Send className="size-3.5" /> Approve all
+              {phase === 7 ? <Check className="size-3.5" /> : <Send className="size-3.5" />}
+              {phase === 7 ? "Approved" : "Approve all"}
             </motion.span>
           </div>
         </div>
       </Depth>
 
-      {/* Paper plane, when the applications go out */}
-      <AnimatePresence>
-        {sending && !sent && (
-          <motion.svg
-            key="plane"
-            viewBox="0 0 40 30"
-            className="absolute top-[58%] left-[40%] w-12"
-            initial={{ x: 0, y: 0, opacity: 0, rotate: -10 }}
-            animate={{ x: 260, y: -260, opacity: [0, 1, 1, 0], rotate: -24 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: [0.45, 0.05, 0.4, 1] }}
-          >
-            <path d="M2 15 L38 2 L24 28 L18 19 Z" fill="var(--ill-paper)" stroke="var(--ill-ink)" strokeWidth="1.8" strokeLinejoin="round" />
-            <path d="M18 19 L38 2" stroke="var(--ill-ink)" strokeWidth="1.8" />
-          </motion.svg>
-        )}
-      </AnimatePresence>
+      {/* Paper plane, flown by the scroll */}
+      <motion.svg viewBox="0 0 40 30" style={{ x: planeX, y: planeY, opacity: planeO, rotate: planeR }} className="absolute top-[58%] left-[40%] w-12">
+        <path d="M2 15 L38 2 L24 28 L18 19 Z" fill="var(--ill-paper)" stroke="var(--ill-ink)" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M18 19 L38 2" stroke="var(--ill-ink)" strokeWidth="1.8" />
+      </motion.svg>
 
-      {/* Floating chips */}
-      <Depth sx={sx} sy={sy} d={26} className="top-[6%] left-0 sm:left-[2%]">
-        <div className="ill-float rounded-2xl border border-neutral-200 bg-white/95 p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-900/95">
-          <FitRing />
+      {/* Floating chips, drifting at different depths */}
+      <Depth sx={sx} sy={sy} p={p} d={26} lift={60} className="top-[6%] left-0 sm:left-[2%]">
+        <div className="rounded-2xl border border-neutral-200 bg-white/95 p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-900/95">
+          <FitRing p={p} />
         </div>
       </Depth>
-      <Depth sx={sx} sy={sy} d={34} className="top-[44%] -right-1 sm:right-0">
-        <div className="ill-float rounded-full border border-emerald-200 bg-emerald-50/95 px-3 py-1.5 text-xs font-medium text-emerald-800 shadow-lg dark:border-emerald-800 dark:bg-emerald-950/95 dark:text-emerald-200" style={{ "--i": 1 } as CSSProperties}>
-          ✓ Sponsors visas
-        </div>
+      <Depth sx={sx} sy={sy} p={p} d={34} lift={0} className="right-0 bottom-0 sm:right-[4%] sm:bottom-[3%]">
+        <Chip p={p} at={[0.3, 0.38]} from={40}>
+          <div className="rounded-full border border-emerald-200 bg-emerald-50/95 px-3 py-1.5 text-xs font-medium text-emerald-800 shadow-lg dark:border-emerald-800 dark:bg-emerald-950/95 dark:text-emerald-200">
+            ✓ Sponsors visas
+          </div>
+        </Chip>
       </Depth>
-      <Depth sx={sx} sy={sy} d={20} className="bottom-[1%] left-[4%] sm:bottom-[6%]">
-        <div className="ill-float flex items-center gap-2.5 rounded-2xl border border-neutral-200 bg-white/95 py-2 pr-4 pl-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900/95" style={{ "--i": 2 } as CSSProperties}>
-          <span className="relative grid size-8 place-items-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
-            <Bell className="bell-ring size-4" />
-            <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-neutral-900" />
-          </span>
-          <span className="text-xs leading-tight">
-            <span className="block font-medium text-neutral-800 dark:text-neutral-100">New at Juniper Labs</span>
-            <span className="text-neutral-500">Senior Product Designer</span>
-          </span>
-        </div>
+      <Depth sx={sx} sy={sy} p={p} d={20} lift={30} className="bottom-[1%] left-[4%] sm:bottom-[6%]">
+        <Chip p={p} at={[0.86, 0.94]} from={-40}>
+          <div className="flex items-center gap-2.5 rounded-2xl border border-neutral-200 bg-white/95 py-2 pr-4 pl-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900/95">
+            <span className="relative grid size-8 place-items-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+              <Bell className="bell-ring size-4" />
+              <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-neutral-900" />
+            </span>
+            <span className="text-xs leading-tight">
+              <span className="block font-medium text-neutral-800 dark:text-neutral-100">New at Juniper Labs</span>
+              <span className="text-neutral-500">Senior Product Designer</span>
+            </span>
+          </div>
+        </Chip>
       </Depth>
     </motion.div>
   );
 }
 
-function FitRing() {
+function Chip({ p, at, from, children }: { p: MotionValue<number>; at: number[]; from: number; children: ReactNode }) {
+  const opacity = useTransform(p, at, [0, 1]);
+  const x = useTransform(p, at, [from, 0]);
+  const scale = useTransform(p, at, [0.85, 1]);
+  return <motion.div style={{ opacity, x, scale }}>{children}</motion.div>;
+}
+
+function JobCard({ job: j, n, p }: { job: (typeof jobs)[number]; n: number; p: MotionValue<number> }) {
+  const [a, b] = cardIn(n);
+  const [c, d] = cardOut(n);
+  const [r1, r2] = readyAt(n);
+  const opacity = useTransform(p, [a, b, c, d], [0, 1, 1, 0]);
+  const y = useTransform(p, [a, b], [-24, 0]);
+  const x = useTransform(p, [c, d], [0, 300]);
+  const rotate = useTransform(p, [c, d], [0, 8]);
+  const scale = useTransform(p, [a, b], [0.96, 1]);
+  const badgeO = useTransform(p, [r1, r2], [0, 1]);
+  const badgeS = useTransform(p, [r1, r2], [0.6, 1]);
+  return (
+    <motion.div
+      style={{ opacity, x, y, rotate, scale }}
+      className="flex items-center gap-3 rounded-2xl border border-neutral-100 bg-neutral-50/80 p-3 dark:border-neutral-800 dark:bg-neutral-800/60"
+    >
+      <span className={`grid size-9 shrink-0 place-items-center rounded-xl font-display text-lg text-neutral-800 dark:text-neutral-100 ${j.tone}`}>
+        {j.company[0]}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">{j.title}</p>
+        <p className="flex items-center gap-1 truncate text-xs text-neutral-500">
+          {j.company}
+          <MapPin className="size-3" />
+          {j.place}
+        </p>
+      </div>
+      <motion.span
+        style={{ opacity: badgeO, scale: badgeS }}
+        className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
+      >
+        <Check className="size-3" /> Ready
+      </motion.span>
+    </motion.div>
+  );
+}
+
+function FitRing({ p }: { p: MotionValue<number> }) {
   const r = 18;
   const c = 2 * Math.PI * r;
+  const fill = useTransform(p, [0.22, 0.4], [0, 0.86]);
+  const offset = useTransform(fill, (f) => c * (1 - f));
+  const [pct, setPct] = useState(() => Math.round(fill.get() * 100));
+  useMotionValueEvent(fill, "change", (f) => setPct(Math.round(f * 100)));
   return (
     <div className="flex items-center gap-2.5">
       <svg viewBox="0 0 44 44" className="size-11 -rotate-90">
@@ -402,13 +470,11 @@ function FitRing() {
           strokeLinecap="round"
           fill="none"
           strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - 0.86) }}
-          transition={{ duration: 1.6, ease, delay: 1.1 }}
+          style={{ strokeDashoffset: offset }}
         />
       </svg>
       <span className="text-xs leading-tight">
-        <span className="block font-display text-xl text-neutral-900 dark:text-neutral-50">86%</span>
+        <span className="block font-display text-xl text-neutral-900 tabular-nums dark:text-neutral-50">{pct}%</span>
         <span className="text-neutral-500">resume fit</span>
       </span>
     </div>
