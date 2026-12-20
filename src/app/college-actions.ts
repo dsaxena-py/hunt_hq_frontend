@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import * as api from "@/lib/api";
 import { emptyCollegeProfile } from "@/lib/college";
 import { setModeCookie, setOnboarded } from "@/lib/session";
-import type { ActionResult, CollegeProfile, Mode, ProgramInput } from "@/lib/types";
+import type { ActionResult, ChecklistItem, CollegeProfile, Mode, ProgramInput } from "@/lib/types";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 
@@ -121,4 +121,64 @@ export async function removeProgram(id: number): Promise<ActionResult> {
     return { ok: false, error: api.apiErrorMessage(err) };
   }
   redirect("/");
+}
+
+/**
+ * Adds a program from its page's link: the university is found by the
+ * link's domain. When it isn't in the directory, the student adds the
+ * university themselves with the link filled in.
+ */
+export async function addProgramFromLink(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const link = str(fd, "link").trim();
+  if (!link) return { ok: false, error: "Paste the program page's web address." };
+  let program;
+  try {
+    ({ program } = await api.addProgramFromLink(link));
+  } catch (err) {
+    if (err instanceof api.ApiError && err.code === "unknown_university") {
+      redirect(`/college/universities?link=${encodeURIComponent(link)}#own`);
+    }
+    return { ok: false, error: api.apiErrorMessage(err), fields: { link } };
+  }
+  redirect(`/college/programs/${program.id}?new=link`);
+}
+
+/** Starts reading the program's page; the page refreshes until it's done. */
+export async function readProgramPage(id: number): Promise<ActionResult> {
+  try {
+    await api.readProgramPage(id);
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Applies the details the student kept from the page and builds the checklist. */
+export async function confirmProgramDetails(id: number, _prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const body: { program?: string; level?: string; deadline?: string } = {};
+  for (const k of ["program", "level", "deadline"] as const) {
+    const v = str(fd, k);
+    if (v !== "" && v !== "keep") body[k] = v;
+  }
+  try {
+    await api.confirmProgramDetails(id, body);
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  refresh();
+  return { ok: true, message: "Confirmed. Your checklist is ready below." };
+}
+
+/** Saves the whole checklist (ticks, added and removed items). */
+export async function saveProgramChecklist(id: number, items: Pick<ChecklistItem, "key" | "label" | "done">[]): Promise<ActionResult> {
+  if (!Array.isArray(items)) return { ok: false, error: "Invalid request" };
+  const clean = items.slice(0, 40).map((i) => ({ key: String(i.key ?? ""), label: String(i.label ?? "").slice(0, 200), done: Boolean(i.done) }));
+  try {
+    await api.saveChecklist(id, clean);
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  refresh();
+  return { ok: true };
 }

@@ -1,13 +1,16 @@
-import { ExternalLink, Trash2 } from "lucide-react";
+import { AlertTriangle, ExternalLink, FileSearch, RotateCw, Trash2 } from "lucide-react";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
-import { removeProgram } from "@/app/college-actions";
+import { readProgramPage, removeProgram } from "@/app/college-actions";
 import { ActionButton } from "@/components/ActionButton";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { ProgramEditForm } from "@/components/college/ProgramForms";
-import { BackLink, Card, ErrorBox, PageTransition, Reveal, SkeletonList } from "@/components/ui";
-import { ApiError, apiErrorMessage, listPrograms } from "@/lib/api";
+import { Checklist, ConfirmDetailsForm } from "@/components/college/ProgramRead";
+import { Badge, BackLink, Card, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList } from "@/components/ui";
+import { ApiError, apiErrorMessage, getProgram } from "@/lib/api";
 import { collegeCountryName, deadlineLabel, levelLabel, statusLabel } from "@/lib/college";
-import type { CollegeProgram } from "@/lib/types";
+import type { ProgramDetails, ProgramView, Quoted, TestCheck } from "@/lib/types";
 
 export const metadata = { title: "Program · Hunt HQ" };
 
@@ -27,16 +30,18 @@ export default function ProgramPage({ params, searchParams }: PageProps<"/colleg
 async function Program({ params, searchParams }: Pick<PageProps<"/college/programs/[id]">, "params" | "searchParams">) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const fresh = (await searchParams).new === "1";
-  let program: CollegeProgram | undefined;
+  const fresh = (await searchParams).new;
+  let view: ProgramView | undefined;
+  let error = "";
   try {
-    program = (await listPrograms()).programs.find((p) => p.id === id);
+    view = await getProgram(id);
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) notFound();
-    return <ErrorBox title="Couldn't load this program" message={apiErrorMessage(err)} />;
+    error = apiErrorMessage(err);
   }
-  if (!program) notFound();
-  const p = program;
+  if (!view) return <ErrorBox title="Couldn't load this program" message={error} />;
+  const p = view.program;
+  const checklist = p.checklist ?? [];
 
   return (
     <div className="space-y-6">
@@ -51,7 +56,7 @@ async function Program({ params, searchParams }: Pick<PageProps<"/college/progra
         </p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {p.link && (
-            <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">
+            <a href={p.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap underline underline-offset-4">
               Program page
               <ExternalLink className="size-3.5" aria-hidden />
             </a>
@@ -67,13 +72,29 @@ async function Program({ params, searchParams }: Pick<PageProps<"/college/progra
 
       {fresh && (
         <p role="status" className="anim-rise rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">
-          Added to your shortlist. Name the program and add its deadline from the university&apos;s website.
+          {fresh === "link"
+            ? "Added to your shortlist. Have the page read below, or fill in the program yourself."
+            : "Added to your shortlist. Name the program and add its deadline from the university's website."}
         </p>
       )}
 
-      <Card className="p-5 sm:p-6">
-        <ProgramEditForm program={p} />
-      </Card>
+      <PageRead view={view} />
+
+      <section className="space-y-3">
+        <SectionTitle hint={p.confirmed_at ? "Built from the details you confirmed. Add your own steps too." : "Confirm the page's details to fill this in, or add your own steps."}>
+          Application checklist
+        </SectionTitle>
+        <Card className="p-5 sm:p-6">
+          <Checklist programId={p.id} items={checklist} />
+        </Card>
+      </section>
+
+      <section className="space-y-3">
+        <SectionTitle>Your details</SectionTitle>
+        <Card className="p-5 sm:p-6">
+          <ProgramEditForm program={p} />
+        </Card>
+      </section>
 
       <div className="flex justify-end">
         <ActionButton action={removeProgram.bind(null, p.id)} variant="danger" pendingText="Removing…" confirm={`Remove ${p.university} from your shortlist?`}>
@@ -84,3 +105,208 @@ async function Program({ params, searchParams }: Pick<PageProps<"/college/progra
     </div>
   );
 }
+
+/** Reading the program page: start, wait, show what it says and confirm. */
+function PageRead({ view }: { view: ProgramView }) {
+  const p = view.program;
+  const read = readProgramPage.bind(null, p.id);
+  const head = (
+    <SectionTitle hint="Claude reads only the page you linked and quotes it. Nothing changes until you confirm, and the university's site has the final word.">
+      What the program page says
+    </SectionTitle>
+  );
+
+  if (!p.link) {
+    return (
+      <section className="space-y-3">
+        {head}
+        <Card className="p-5 text-sm text-neutral-600 sm:p-6 dark:text-neutral-400">
+          Add the program page&apos;s link in your details below, then have it read for deadlines, fees, tests and documents.
+        </Card>
+      </section>
+    );
+  }
+  if (p.read_status === "reading") {
+    return (
+      <section className="space-y-3">
+        {head}
+        <Card className="flex items-center gap-3 p-5 text-sm sm:p-6">
+          <AutoRefresh active intervalMs={2500} maxMs={150_000} />
+          <span className="size-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" aria-hidden />
+          <span role="status">Reading the program page… this takes up to a minute.</span>
+        </Card>
+      </section>
+    );
+  }
+  const button = (label: string) =>
+    view.can_read ? (
+      <ActionButton action={read} pendingText="Starting…" variant={p.read_status === "ready" ? "ghost" : "primary"}>
+        {p.read_status ? <RotateCw className="size-4" aria-hidden /> : <FileSearch className="size-4" aria-hidden />}
+        {label}
+      </ActionButton>
+    ) : (
+      <p className="text-sm text-neutral-500">Reading program pages isn&apos;t available right now.</p>
+    );
+
+  if (p.read_status !== "ready") {
+    return (
+      <section className="space-y-3">
+        {head}
+        <Card className="space-y-4 p-5 sm:p-6">
+          {p.read_status === "failed" ? (
+            <p role="alert" className="flex items-start gap-2 text-sm text-red-700 dark:text-red-400">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {p.read_error || "We couldn't read that page."}
+            </p>
+          ) : (
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              Claude reads the page at your link and pulls out the deadlines, fees, tests and documents it states, each with the page&apos;s
+              own words, so you can check them. Anything the page doesn&apos;t say stays blank.
+            </p>
+          )}
+          {button(p.read_status === "failed" ? "Try again" : "Read the program page")}
+        </Card>
+      </section>
+    );
+  }
+
+  const d = p.details;
+  const stale = p.read_link && p.read_link !== p.link;
+  return (
+    <section className="space-y-3">
+      {head}
+      <Card className="space-y-6 p-5 sm:p-6">
+        {stale && (
+          <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            These details are from an earlier link ({p.read_link}). Read the page again to update them.
+          </p>
+        )}
+        <Details details={d} checks={view.checks ?? []} />
+        {empty(d) ? (
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            The page didn&apos;t state any deadlines, fees or requirements we could quote. Try the program&apos;s admissions or
+            &ldquo;how to apply&rdquo; page instead.
+          </p>
+        ) : (
+          <div className="border-t border-neutral-200/80 pt-5 dark:border-neutral-800">
+            {p.confirmed_at && (
+              <p className="mb-3 text-sm text-neutral-500">
+                You confirmed these on {new Date(p.confirmed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
+              </p>
+            )}
+            <ConfirmDetailsForm program={p} />
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500">
+          <span>
+            {p.read_at && <>Read {new Date(p.read_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}. </>}
+            Pages change: check the dates on the university&apos;s site before you apply.
+          </span>
+          {button("Read again")}
+        </div>
+      </Card>
+    </section>
+  );
+}
+
+function empty(d: ProgramDetails) {
+  const q = [d.program, d.duration, d.language, d.tuition, d.application_fee, d.min_grade].some((x) => x?.value);
+  return !q && !d.deadlines?.length && !d.tests?.length && !d.documents?.length;
+}
+
+function Quote({ children }: { children: ReactNode }) {
+  return <blockquote className="mt-1 border-l-2 border-neutral-300 pl-3 text-xs leading-relaxed text-neutral-500 italic dark:border-neutral-700">“{children}”</blockquote>;
+}
+
+function Fact({ name, q }: { name: string; q?: Quoted }) {
+  if (!q?.value) return null;
+  return (
+    <div>
+      <dt className="text-xs font-medium tracking-wide text-neutral-500 uppercase">{name}</dt>
+      <dd className="mt-0.5 text-sm">
+        {q.value}
+        {q.quote && q.quote !== q.value && <Quote>{q.quote}</Quote>}
+      </dd>
+    </div>
+  );
+}
+
+const RESULT: Record<TestCheck["result"], { text: string; tone: "green" | "amber" | "blue" | "neutral" }> = {
+  met: { text: "You meet it", tone: "green" },
+  below: { text: "Below the minimum", tone: "amber" },
+  planned: { text: "Booked, no score yet", tone: "blue" },
+  missing: { text: "Not in your profile", tone: "neutral" },
+  unknown: { text: "Compare yourself", tone: "neutral" },
+};
+
+function Details({ details: d, checks }: { details: ProgramDetails; checks: TestCheck[] }) {
+  const check = (test: string) => checks.find((c) => c.test === test);
+  return (
+    <div className="space-y-6">
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <Fact name="Program" q={d.program} />
+        <Fact name="Duration" q={d.duration} />
+        <Fact name="Language" q={d.language} />
+        <Fact name="Tuition" q={d.tuition} />
+        <Fact name="Application fee" q={d.application_fee} />
+        <Fact name="Minimum grade" q={d.min_grade} />
+      </dl>
+      {!!d.deadlines?.length && (
+        <div>
+          <h3 className="text-sm font-medium">Deadlines</h3>
+          <ul className="mt-2 space-y-3">
+            {d.deadlines.map((x, i) => (
+              <li key={i} className="text-sm">
+                <span className="font-medium">{x.date ? deadlineLabel(x.date) : x.text}</span>
+                {x.label && <span className="text-neutral-500"> · {x.label}</span>}
+                <Quote>{x.quote}</Quote>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {!!d.tests?.length && (
+        <div>
+          <h3 className="text-sm font-medium">Tests</h3>
+          <ul className="mt-2 space-y-3">
+            {d.tests.map((x, i) => {
+              const c = x.test === "Other" ? undefined : check(x.test);
+              const r = c ? RESULT[c.result] : null;
+              return (
+                <li key={i} className="text-sm">
+                  <span className="font-medium">{x.test === "Other" ? x.name : x.test}</span>
+                  {x.min_score && <span> · minimum {x.min_score}</span>}
+                  {r && (
+                    <span className="ml-2 inline-flex">
+                      <Badge tone={r.tone}>
+                        {r.text}
+                        {c?.yours && c.result !== "missing" && <> ({c.yours})</>}
+                      </Badge>
+                    </span>
+                  )}
+                  <Quote>{x.quote}</Quote>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      {!!d.documents?.length && (
+        <div>
+          <h3 className="text-sm font-medium">Documents</h3>
+          <ul className="mt-2 space-y-3">
+            {d.documents.map((x, i) => (
+              <li key={i} className="text-sm">
+                <span className="font-medium">{x.label}</span>
+                {x.count > 1 && <span className="text-neutral-500"> · {x.count}</span>}
+                <Quote>{x.quote}</Quote>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+

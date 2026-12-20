@@ -43,14 +43,16 @@ const sections: LegalSection[] = [
           <li>
             <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
             password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply. How
-            much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews, offer plans and resume uploads).
+            much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews, offer plans, resume uploads and program pages read).
             Whether you use Jobs or College hunt.
           </li>
           <li>
             <Term>College hunt:</Term> if you use it, the level, fields and countries you want to study in, when you want to
             start, your yearly budget, your current or latest studies (school or university, field, grade, graduation year), years
             of work experience and test scores (with dates, or marked as planned), and your shortlist: the universities and
-            programs you add, their links, deadlines and statuses, and your notes.
+            programs you add, their links, deadlines and statuses, and your notes; for programs whose page you have read, what
+            the page says (deadlines, fees, tests and documents, with quotes from the page), what you confirmed, and your
+            application checklist.
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
@@ -171,7 +173,14 @@ const sections: LegalSection[] = [
             that company&apos;s public job list (nothing about you is sent), and we keep which postings were listed and when;
           </li>
           <li>to show anonymous reply rates per company, and to write offer negotiation plans when you ask;</li>
-          <li>to keep your College hunt shortlist, with each program&apos;s deadline and status, and to show your next deadlines;</li>
+          <li>
+            to keep your College hunt shortlist, with each program&apos;s deadline and status, to show your next deadlines and
+            your checklist, and to email you before deadlines you track (you can turn this off);
+          </li>
+          <li>
+            to read a program&apos;s public web page when you ask: our server downloads the page at the link you gave (only
+            public pages; nothing about you is sent to the university&apos;s site beyond a normal page request from our server);
+          </li>
           <li>to keep your account secure, prevent abuse, and fix problems;</li>
           <li>to tell you about important changes to {product}, your trial or your subscription.</li>
         </List>
@@ -226,6 +235,11 @@ const sections: LegalSection[] = [
           </li>
         </List>
         <p>
+          When you have a College hunt program&apos;s page read, we send Anthropic only the text of that page, its address and the
+          university&apos;s name, never anything about you. The details it finds are checked against the page and shown with the
+          page&apos;s own words; nothing is added to your shortlist until you confirm it.
+        </p>
+        <p>
           We don&apos;t send your date of birth, home address, citizenship or self-identification answers. Anthropic processes this data to
           return a result to us. Under its commercial terms, Anthropic does not use data sent through its API to train its models.
         </p>
@@ -254,8 +268,9 @@ const sections: LegalSection[] = [
             Anthropic (AI processing, see above), Stripe (payments: it receives your email address and the card details you
             enter on its checkout page), Supabase (database hosting), DigitalOcean (storage for uploaded resume files), our application and website hosting providers, our email provider, which delivers
             emails to your address (a welcome email when you sign up, password reset links, the daily email of new matches, and
-            an email five days after you apply that asks whether the employer replied; you can turn off the last two on the
-            Searches page or with the unsubscribe link in each one), and
+            an email five days after you apply that asks whether the employer replied, and in College hunt, reminders 14, 7 and
+            2 days before a deadline you track; you can turn off the last three on the Searches page or your profile, or with
+            the unsubscribe link in each one), and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.
           </li>

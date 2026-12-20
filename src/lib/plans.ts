@@ -115,6 +115,7 @@ export const COLLEGE_TIER_BLURBS: Record<Tier, string> = {
  */
 export const COLLEGE_LIMIT_ROWS: LimitRow<keyof CollegeLimits>[] = [
   { key: "programs", label: "Programs on your shortlist", unit: (_, n) => `${n}` },
+  { key: "page_reads", label: "Program pages read", unit: (t, n) => per(t, n, "a month") },
 ];
 
 /** What a product's plans cost and include. */

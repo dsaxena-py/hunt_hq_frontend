@@ -231,6 +231,8 @@ export interface Preferences {
   digest_email: boolean;
   /** The "did they reply?" email, 5 days after applying. */
   checkin_email: boolean;
+  /** College hunt: deadline reminders 14, 7 and 2 days before. */
+  deadline_email: boolean;
   hide_staffing: boolean;
   hidden_companies: HiddenCompany[];
 }
@@ -929,7 +931,7 @@ export interface ReplyInfo {
 }
 
 /** Which email an unsubscribe link turns off. */
-export type EmailList = "digest" | "checkin";
+export type EmailList = "digest" | "checkin" | "deadlines";
 
 export type OPTKind = "opt" | "stem";
 
@@ -1057,6 +1059,81 @@ export interface CollegeProgram {
   status: ProgramStatus;
   status_at: string | null;
   notes: string;
+  /** Reading the program page: "", reading, ready or failed. */
+  read_status: ReadStatus;
+  read_error: string;
+  read_at: string | null;
+  /** The link that was read (the program's link may have changed since). */
+  read_link: string;
+  details: ProgramDetails;
+  confirmed_at: string | null;
+  checklist: ChecklistItem[] | null;
+}
+
+export type ReadStatus = "" | "reading" | "ready" | "failed";
+
+/** A value the program page states, with the page's own words. */
+export interface Quoted {
+  value: string;
+  quote: string;
+}
+
+export interface PageDeadline {
+  label: string;
+  /** YYYY-MM-DD only when the page gives day, month and year. */
+  date: string;
+  text: string;
+  quote: string;
+}
+
+export interface PageTest {
+  test: string;
+  name: string;
+  min_score: string;
+  quote: string;
+}
+
+export interface PageDocument {
+  kind: string;
+  label: string;
+  count: number;
+  quote: string;
+}
+
+/** What the program page says, every fact with a quote checked against the page. */
+export interface ProgramDetails {
+  program?: Quoted;
+  level?: string;
+  duration?: Quoted;
+  language?: Quoted;
+  tuition?: Quoted;
+  application_fee?: Quoted;
+  min_grade?: Quoted;
+  deadlines?: PageDeadline[] | null;
+  tests?: PageTest[] | null;
+  documents?: PageDocument[] | null;
+}
+
+export interface ChecklistItem {
+  key: string;
+  label: string;
+  done: boolean;
+  /** standard, page (from the confirmed details) or you. */
+  source: "standard" | "page" | "you";
+}
+
+/** The student's score against a page's minimum. */
+export interface TestCheck {
+  test: string;
+  required: string;
+  yours: string;
+  result: "met" | "below" | "planned" | "missing" | "unknown";
+}
+
+export interface ProgramView {
+  program: CollegeProgram;
+  checks: TestCheck[] | null;
+  can_read: boolean;
 }
 
 export interface ProgramInput {

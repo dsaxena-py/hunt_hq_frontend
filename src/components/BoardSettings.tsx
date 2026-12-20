@@ -9,7 +9,7 @@ import type { ActionResult, Preferences } from "@/lib/types";
 import { Card, buttonClass, iconButtonClass, inputClass } from "./ui";
 
 /** An on/off switch that saves straight away. */
-function Toggle({
+export function Toggle({
   id,
   on,
   onChange,

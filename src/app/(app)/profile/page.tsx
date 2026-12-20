@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { Suspense } from "react";
 
+import { CollegeEmails } from "@/components/college/CollegeEmails";
 import { CollegeProfileForm } from "@/components/college/CollegeProfileForm";
 import { CampusIllustration, ProfileIllustration } from "@/components/illustrations";
 import { ModeSwitchCard } from "@/components/ModeSwitchCard";
@@ -10,7 +11,7 @@ import { ProfileCompletion } from "@/components/ProfileCompletion";
 import { ProfileForm } from "@/components/ProfileForm";
 import { ResumeList } from "@/components/ResumeList";
 import { ErrorBox, PageHero, PageTransition, Reveal, SkeletonList } from "@/components/ui";
-import { apiErrorMessage, getCollegeProfile, getProfile } from "@/lib/api";
+import { apiErrorMessage, getCollegeProfile, getPreferences, getProfile } from "@/lib/api";
 import { getModeCookie } from "@/lib/session";
 import { EXTENSION, profileMeter } from "@/lib/features";
 
@@ -45,9 +46,9 @@ function CollegeProfilePage() {
 }
 
 async function CollegeProfileView() {
-  let data, college;
+  let data, college, prefs;
   try {
-    [data, college] = await Promise.all([getProfile(), getCollegeProfile()]);
+    [data, college, prefs] = await Promise.all([getProfile(), getCollegeProfile(), getPreferences()]);
   } catch (err) {
     return <ErrorBox title="Couldn't load your profile" message={apiErrorMessage(err)} />;
   }
@@ -55,6 +56,7 @@ async function CollegeProfileView() {
     <div className="space-y-5">
       <AvatarPicker name={data.profile.first_name || data.email} at={data.avatar_at ?? 0} />
       <CollegeProfileForm initial={college.profile} />
+      <CollegeEmails prefs={prefs} />
       <ModeSwitchCard mode="college" />
       <DeleteAccount />
     </div>

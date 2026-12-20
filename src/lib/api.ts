@@ -38,6 +38,8 @@ import type {
   Mode,
   PlanID,
   ProgramInput,
+  ProgramView,
+  ChecklistItem,
   University,
   Region,
   Resume,
@@ -213,6 +215,14 @@ export const addProgram = (body: ProgramInput & { university_id?: number; univer
 export const updateProgram = (id: number, body: ProgramInput) =>
   request<{ program: CollegeProgram }>(`/college/programs/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 export const deleteProgram = (id: number) => request<void>(`/college/programs/${id}`, { method: "DELETE" });
+export const getProgram = (id: number) => request<ProgramView>(`/college/programs/${id}`);
+export const addProgramFromLink = (link: string) =>
+  request<{ program: CollegeProgram }>("/college/programs/from-link", { method: "POST", body: JSON.stringify({ link }) });
+export const readProgramPage = (id: number) => request<{ program: CollegeProgram }>(`/college/programs/${id}/read`, { method: "POST" });
+export const confirmProgramDetails = (id: number, body: { program?: string; level?: string; deadline?: string }) =>
+  request<{ program: CollegeProgram }>(`/college/programs/${id}/confirm`, { method: "POST", body: JSON.stringify(body) });
+export const saveChecklist = (id: number, items: Partial<ChecklistItem>[]) =>
+  request<{ program: CollegeProgram }>(`/college/programs/${id}/checklist`, { method: "PUT", body: JSON.stringify({ items }) });
 
 // Plans and billing (Stripe). The backend makes the Stripe pages; the browser only follows their links.
 export const getBilling = () => request<BillingState>("/billing");
@@ -335,7 +345,7 @@ export const answerMockInterview = (id: number, body: { index: number; answer?: 
 export const deleteMockInterview = (id: number) => request<void>(`/mock-interviews/${id}`, { method: "DELETE" });
 
 export const getPreferences = () => request<Preferences>("/preferences");
-export const updatePreferences = (body: { digest_email?: boolean; checkin_email?: boolean; hide_staffing?: boolean }) =>
+export const updatePreferences = (body: { digest_email?: boolean; checkin_email?: boolean; deadline_email?: boolean; hide_staffing?: boolean }) =>
   request<Preferences>("/preferences", { method: "PATCH", body: JSON.stringify(body) });
 export const hideCompany = (body: { name?: string; job_id?: number }) =>
   request<HiddenCompany>("/hidden-companies", { method: "POST", body: JSON.stringify(body) });

@@ -65,10 +65,10 @@ function ProgramFields({ v, idPrefix }: { v: Record<string, string>; idPrefix: s
 }
 
 /** Adds a university that isn't in the directory. */
-export function OwnProgramForm({ countries, level }: { countries: string[]; level: string }) {
+export function OwnProgramForm({ countries, level, link = "" }: { countries: string[]; level: string; link?: string }) {
   const [state, action, pending] = useActionState(addOwnProgram, null);
   const f = fieldsOf(state);
-  const v: Record<string, string> = { level, country: countries[0] ?? "", ...f };
+  const v: Record<string, string> = { level, link, country: countries[0] ?? "", ...f };
   return (
     <form action={action} key={JSON.stringify(f)} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">

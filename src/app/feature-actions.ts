@@ -167,11 +167,11 @@ export async function unhideCompany(id: number): Promise<ActionResult> {
   return { ok: true };
 }
 
-export type PreferenceKey = "digest_email" | "checkin_email" | "hide_staffing";
+export type PreferenceKey = "digest_email" | "checkin_email" | "deadline_email" | "hide_staffing";
 
 /** Turns an email or hiding staffing agencies on or off. */
 export async function setPreference(key: PreferenceKey, on: boolean): Promise<ActionResult> {
-  if (key !== "digest_email" && key !== "checkin_email" && key !== "hide_staffing") {
+  if (key !== "digest_email" && key !== "checkin_email" && key !== "deadline_email" && key !== "hide_staffing") {
     return { ok: false, error: "Invalid request" };
   }
   try {
@@ -185,9 +185,10 @@ export async function setPreference(key: PreferenceKey, on: boolean): Promise<Ac
 
 /** Unsubscribes from an email with the link's token (no session needed). */
 export async function unsubscribe(token: string, list: EmailList = "digest"): Promise<ActionResult> {
-  const name = list === "checkin" ? "the “did they reply?” emails" : "the daily email";
-  if (typeof token !== "string" || token.length < 32 || token.length > 128 || (list !== "digest" && list !== "checkin")) {
-    return { ok: false, error: `This unsubscribe link isn't valid. Turn off ${name} on the Searches page instead.` };
+  const name = list === "checkin" ? "the “did they reply?” emails" : list === "deadlines" ? "deadline reminders" : "the daily email";
+  if (typeof token !== "string" || token.length < 32 || token.length > 128 || (list !== "digest" && list !== "checkin" && list !== "deadlines")) {
+    const where = list === "deadlines" ? "your profile" : "the Searches page";
+    return { ok: false, error: `This unsubscribe link isn't valid. Turn off ${name} on ${where} instead.` };
   }
   try {
     await api.unsubscribeEmail(token, list);

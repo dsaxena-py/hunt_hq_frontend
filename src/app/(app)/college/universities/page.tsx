@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { shortlistUniversity } from "@/app/college-actions";
 import { ActionButton } from "@/components/ActionButton";
 import { OwnProgramForm } from "@/components/college/ProgramForms";
+import { LinkProgramForm } from "@/components/college/ProgramRead";
 import { CampusIllustration } from "@/components/illustrations";
 import { Card, EmptyState, ErrorBox, PageHero, PageTransition, Reveal, SectionTitle, SkeletonList, buttonClass, inputClass } from "@/components/ui";
 import { apiErrorMessage, getCollegeProfile, listPrograms, searchUniversities } from "@/lib/api";
@@ -47,6 +48,7 @@ async function Universities({ searchParams }: { searchParams: PageProps<"/colleg
   // The first visit searches the student's first country; "any" means all six.
   const country = countryParam === "ANY" ? "" : COLLEGE_COUNTRIES.some((c) => c.code === countryParam) ? countryParam : (mine[0] ?? "");
   const searched = q !== "" || country !== "";
+  const link = first(sp.link).trim().slice(0, 500);
 
   let results;
   let error = "";
@@ -61,6 +63,14 @@ async function Universities({ searchParams }: { searchParams: PageProps<"/colleg
 
   return (
     <div className="space-y-8">
+      <Card className="space-y-3 p-5 sm:p-6">
+        <div>
+          <h2 className="font-display text-2xl">Have the program&apos;s page?</h2>
+          <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">Paste its link to add it straight to your shortlist.</p>
+        </div>
+        <LinkProgramForm />
+      </Card>
+
       <form role="search" className="flex flex-wrap items-end gap-2" action="/college/universities">
         <div className="min-w-56 flex-1">
           <label htmlFor="q" className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
@@ -134,8 +144,13 @@ async function Universities({ searchParams }: { searchParams: PageProps<"/colleg
         <SectionTitle hint="Our list comes from a public directory and can miss some, especially newer or specialist schools.">
           Add a university yourself
         </SectionTitle>
+        {link && (
+          <p role="status" className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+            We couldn&apos;t tell which university that link belongs to. Search for it above, or add it here: the link is filled in.
+          </p>
+        )}
         <Card className="p-5 sm:p-6">
-          <OwnProgramForm countries={mine} level={profile.target_level} />
+          <OwnProgramForm countries={mine} level={profile.target_level} link={link} />
         </Card>
       </section>
     </div>
