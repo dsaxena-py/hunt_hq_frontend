@@ -120,7 +120,7 @@ async function Universities({ searchParams }: { searchParams: PageProps<"/colleg
             />
           </div>
           <p className="mt-1.5 text-xs text-neutral-500">
-            {profile.target_fields.length ? "Your profile's fields are ticked to start. " : ""}Universities with known courses in these fields come first.
+            {profile.target_fields.length ? "Your profile's fields are ticked to start. " : ""}Universities with known courses or degrees in these fields come first.
           </p>
         </fieldset>
       </form>
@@ -134,7 +134,7 @@ async function Universities({ searchParams }: { searchParams: PageProps<"/colleg
       ) : (
         <section className="space-y-3">
           <SectionTitle
-            hint={`Open a university to see its courses, read from its own website.${q ? "" : " In alphabetical order; search by name or city to narrow it down."}`}
+            hint={`Open a university to see its courses: from the Australian Government's CRICOS register in Australia, read from its own website elsewhere.${q ? "" : " In alphabetical order; search by name or city to narrow it down."}`}
           >
             {q ? `Results for “${q}”` : `Universities in ${where}`}
           </SectionTitle>
@@ -155,6 +155,8 @@ async function Universities({ searchParams }: { searchParams: PageProps<"/colleg
                     <div className="mt-auto flex items-center justify-between gap-2 pt-4">
                       {u.field_courses > 0 ? (
                         <Badge tone="green">{plural(u.field_courses, "course")} in your fields</Badge>
+                      ) : u.field_degrees > 0 ? (
+                        <Badge tone="green">Degrees in your fields</Badge>
                       ) : u.courses > 0 ? (
                         <Badge>{plural(u.courses, "course")}</Badge>
                       ) : (

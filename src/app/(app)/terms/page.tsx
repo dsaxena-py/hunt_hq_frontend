@@ -69,7 +69,10 @@ const sections: LegalSection[] = [
           pages change: what it finds is a starting point for you to check, not a statement from the university. The same goes
           for university course lists and course details: they are read from each university&apos;s own website by an AI model
           and shared by everyone using {product}, they can be incomplete, out of date or wrong (for example a course the
-          university no longer offers), and a value the page doesn&apos;t state is shown as not published, never estimated. Deadline
+          university no longer offers), and a value the page doesn&apos;t state is shown as not published, never estimated.
+          Australian course lists and fees come from CRICOS, the Australian Government&apos;s register of courses for overseas
+          students, and US admission, enrollment, cost and degree figures from the US Department of Education&apos;s College
+          Scorecard; we show them as published (credited where they appear), and they can be a few years old. Deadline
           reminders follow the dates you saved and may arrive late or not at all, so don&apos;t rely on them alone. Essay
           reviews and drafts are suggestions: drafts use only the facts you give, but you are responsible for what you submit,
           for checking it is true and your own, and for following each university&apos;s rules on AI help.{" "}

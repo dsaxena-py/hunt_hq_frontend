@@ -1047,12 +1047,66 @@ export interface University {
   courses_error?: string;
   courses_at?: string | null;
   courses_pages?: string[];
+  /** "cricos" when the course list comes from that register (never read from the site). */
+  courses_from?: string;
+  official?: UniversityOfficial;
+}
+
+/**
+ * What government datasets say about a university: College Scorecard (US,
+ * undergraduate figures, US dollars a year) or CRICOS (Australia). Missing
+ * values weren't published.
+ */
+export interface UniversityOfficial {
+  source?: "scorecard" | "cricos";
+  as_of?: string;
+  admission_rate?: number;
+  sat_average?: number;
+  sat_reading_mid?: number;
+  sat_math_mid?: number;
+  act_mid?: number;
+  undergraduates?: number;
+  graduates?: number;
+  tuition_in_state?: number;
+  tuition_out_of_state?: number;
+  cost_of_attendance?: number;
+  international_capacity?: number;
+}
+
+/** A course's figures from the CRICOS register (whole-course money, AUD). */
+export interface CourseOfficial {
+  source?: "cricos";
+  code?: string;
+  level_name?: string;
+  field?: string;
+  duration_weeks?: number;
+  language?: string;
+  currency?: string;
+  tuition?: number;
+  other_fees?: number;
+  total_cost?: number;
+  as_of?: string;
+}
+
+/** A field of study a US university awards degrees in (College Scorecard). */
+export interface DegreeField {
+  id: number;
+  cip: string;
+  level: string;
+  title: string;
+  /** Degrees awarded in the latest reported year. */
+  awards: number | null;
+  /** Medians: earnings a year after completing, federal loan debt. */
+  earnings_median: number | null;
+  debt_median: number | null;
 }
 
 /** A search result: how many courses are known, and how many match the field filter. */
 export interface UniversityHit extends University {
   courses: number;
   field_courses: number;
+  /** US: Scorecard fields of study matching the field filter. */
+  field_degrees: number;
 }
 
 /** A course in a university's list. */
@@ -1065,6 +1119,8 @@ export interface CourseRow {
   link: string;
   /** The student's program for this course, when it's on the shortlist. */
   program_id: number | null;
+  source: string;
+  official?: CourseOfficial;
 }
 
 export interface UniversityView {
@@ -1074,6 +1130,9 @@ export interface UniversityView {
   /** Why a read didn't start (daily cap, not available). */
   note: string;
   can_read: boolean;
+  /** US: fields of study from College Scorecard, filtered like the courses. */
+  degrees: DegreeField[];
+  degrees_total: number;
 }
 
 export interface Course {
@@ -1089,6 +1148,7 @@ export interface Course {
   detail_error: string;
   detail_at: string | null;
   detail_link: string;
+  official: CourseOfficial;
 }
 
 /** What a course's page states; averages hold admitted students' averages in min_score. */
@@ -1102,7 +1162,7 @@ export interface CourseDetails extends ProgramDetails {
 export interface CourseView {
   course: Course;
   details: CourseDetails;
-  university: { id: number; name: string; country: string; website: string };
+  university: { id: number; name: string; country: string; website: string; official: UniversityOfficial };
   program_id: number | null;
   note: string;
   can_read: boolean;

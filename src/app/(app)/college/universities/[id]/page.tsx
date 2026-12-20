@@ -9,7 +9,8 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { Badge, BackLink, Card, EmptyState, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList, buttonClass, inputClass } from "@/components/ui";
 import { ApiError, apiErrorMessage, getCollegeProfile, getUniversity } from "@/lib/api";
 import { TARGET_LEVELS, collegeCountryName, levelLabel } from "@/lib/college";
-import type { CourseRow, UniversityView } from "@/lib/types";
+import { CricosCredit, OfficialFacts, ScorecardCredit, courseFigures, wholeNumber } from "@/components/college/OfficialData";
+import type { CourseRow, DegreeField, UniversityView } from "@/lib/types";
 
 export const metadata = { title: "University · Hunt HQ" };
 
@@ -74,6 +75,8 @@ async function UniversityDetails({ params, searchParams }: Pick<PageProps<"/coll
         )}
       </header>
 
+      {u.official?.source && <OfficialFacts o={u.official} />}
+
       {view.note && (
         <p role="status" className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
           {view.note}
@@ -83,9 +86,11 @@ async function UniversityDetails({ params, searchParams }: Pick<PageProps<"/coll
       <section className="space-y-3">
         <SectionTitle
           hint={
-            status === "ready"
-              ? "Read from the university's own website. We may miss some courses: check its site, and add one yourself below if it isn't here."
-              : undefined
+            u.courses_from === "cricos"
+              ? "From CRICOS, the Australian Government's register of courses open to overseas students. Fees are for the whole course, in Australian dollars."
+              : status === "ready"
+                ? "Read from the university's own website. We may miss some courses: check its site, and add one yourself below if it isn't here."
+                : undefined
           }
         >
           Courses
@@ -176,6 +181,7 @@ async function UniversityDetails({ params, searchParams }: Pick<PageProps<"/coll
                 </div>
               ))
             )}
+            {u.courses_from === "cricos" && <CricosCredit />}
             {status === "ready" && !!u.courses_pages?.length && (
               <p className="text-xs text-neutral-500">
                 Listed on{" "}
@@ -193,6 +199,8 @@ async function UniversityDetails({ params, searchParams }: Pick<PageProps<"/coll
           </>
         )}
       </section>
+
+      {view.degrees_total > 0 && <Degrees id={u.id} degrees={view.degrees} total={view.degrees_total} filtered={filtered} />}
 
       <section className="space-y-3">
         <SectionTitle hint="Add the university and type the program's name yourself.">Course not listed?</SectionTitle>
@@ -217,9 +225,9 @@ function CourseItem({ c }: { c: CourseRow }) {
       >
         <span className="min-w-0">
           <span className="line-clamp-2 text-sm font-medium">{c.name}</span>
-          {(c.subject || c.program_id) && (
+          {(c.subject || c.program_id || c.official) && (
             <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-              {c.subject}
+              {c.official ? courseFigures(c.official) || c.subject : c.subject}
               {c.program_id && <Badge tone="green">On your shortlist</Badge>}
             </span>
           )}
@@ -227,5 +235,62 @@ function CourseItem({ c }: { c: CourseRow }) {
         <ArrowRight className="size-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </Link>
     </li>
+  );
+}
+
+const DEGREE_LEVELS = ["bachelor", "master", "phd"];
+
+/** US: the fields of study a university awards degrees in, from College Scorecard. */
+function Degrees({ id, degrees, total, filtered }: { id: number; degrees: DegreeField[]; total: number; filtered: boolean }) {
+  const groups = DEGREE_LEVELS.map((l) => ({ level: l, rows: degrees.filter((d) => d.level === l) })).filter((g) => g.rows.length > 0);
+  return (
+    <section className="space-y-3">
+      <SectionTitle hint="Fields this university awarded degrees in, as it reports them to the US Department of Education. These are fields, not program names: its own programs may be named differently.">
+        Degrees by field
+      </SectionTitle>
+      <p className="text-sm text-neutral-500">
+        {filtered ? `${degrees.length} of ${total} fields` : `${total} fields`}
+        {filtered && (
+          <>
+            {" · "}
+            <Link href={`/college/universities/${id}`} className="underline underline-offset-4">
+              Show all
+            </Link>
+          </>
+        )}
+      </p>
+      {degrees.length === 0 ? (
+        <EmptyState title="No fields match">Try other words, or show all.</EmptyState>
+      ) : (
+        groups.map((g) => (
+          <Card key={g.level} className="overflow-x-auto p-0">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <caption className="px-5 pt-4 pb-2 text-left text-sm font-medium text-neutral-700 dark:text-neutral-300">{levelLabel(g.level)} degrees</caption>
+              <thead className="text-xs text-neutral-500">
+                <tr className="border-b border-neutral-200 dark:border-neutral-800">
+                  <th scope="col" className="px-5 py-2 font-medium">Field</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Awarded a year</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Median earnings, 1 year on</th>
+                  <th scope="col" className="px-5 py-2 text-right font-medium">Median federal loan debt</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.rows.map((d) => (
+                  <tr key={d.id} className="border-b border-neutral-100 last:border-0 dark:border-neutral-800/60">
+                    <th scope="row" className="px-5 py-2 font-normal">{d.title}</th>
+                    <td className="px-3 py-2 text-right tabular-nums">{d.awards ?? "—"}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{d.earnings_median != null ? `$${wholeNumber(d.earnings_median)}` : "—"}</td>
+                    <td className="px-5 py-2 text-right tabular-nums">{d.debt_median != null ? `$${wholeNumber(d.debt_median)}` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        ))
+      )}
+      <p className="text-xs text-neutral-500">
+        &ldquo;—&rdquo; means College Scorecard doesn&apos;t publish it, often to protect small groups&apos; privacy. <ScorecardCredit />
+      </p>
+    </section>
   );
 }

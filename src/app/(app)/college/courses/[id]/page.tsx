@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { addCourse, readCoursePage } from "@/app/college-catalog-actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { CourseOfficialFacts, OfficialFacts } from "@/components/college/OfficialData";
 import { Fact, Quote } from "@/components/college/PageFacts";
 import { Badge, BackLink, Card, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList, buttonClass } from "@/components/ui";
 import { ApiError, apiErrorMessage, getCourse } from "@/lib/api";
@@ -89,7 +90,21 @@ async function CourseDetailsView({ params }: Pick<PageProps<"/college/courses/[i
         </p>
       )}
 
-      {!c.link ? (
+      {c.official?.source && <CourseOfficialFacts o={c.official} />}
+
+      {!c.link && c.source === "cricos" ? (
+        <Card className="p-5 text-sm text-neutral-600 sm:p-6 dark:text-neutral-400">
+          The register doesn&apos;t link to course pages, so entry requirements and deadlines aren&apos;t here yet. Find the course on{" "}
+          {u.website ? (
+            <a href={u.website} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              {host(u.website)}
+            </a>
+          ) : (
+            "the university's site"
+          )}
+          , then add it to your shortlist and have its page read there.
+        </Card>
+      ) : !c.link ? (
         <Card className="p-5 text-sm text-neutral-600 sm:p-6 dark:text-neutral-400">
           The university&apos;s list doesn&apos;t link to a page for this course, so we can&apos;t read its details.{" "}
           {c.listed_on && (
@@ -139,6 +154,8 @@ async function CourseDetailsView({ params }: Pick<PageProps<"/college/courses/[i
           university&apos;s site before you apply: details change.
         </p>
       )}
+
+      {u.official?.source === "scorecard" && <OfficialFacts o={u.official} title={`About ${u.name}`} />}
     </div>
   );
 }
