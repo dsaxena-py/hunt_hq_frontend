@@ -1,5 +1,6 @@
 import { LegalPage, List, Term, type LegalSection } from "@/components/LegalPage";
 import { legal } from "@/lib/legal";
+import { EXTENSION } from "@/lib/features";
 
 export const metadata = { title: "Privacy Policy · Hunt HQ" };
 
@@ -12,7 +13,11 @@ const sections: LegalSection[] = [
     body: (
       <List>
         <li>We collect what you give us (your account, profile and resume) and what we need to find jobs and prepare applications for you.</li>
-        <li>Applications go to an employer only when you approve them, and they are sent from your own browser.</li>
+        <li>
+          {EXTENSION
+            ? "Applications go to an employer only when you approve them, and they are sent from your own browser."
+            : "Hunt HQ never sends applications to employers: you submit every one yourself."}
+        </li>
         <li>Claude, an AI model made by Anthropic, reads your resume and job postings to suggest changes and draft answers. It never receives your date of birth, home address or self-identification answers.</li>
         <li>We don&apos;t sell your data, and we don&apos;t use it for advertising.</li>
         <li>You can see and change your details at any time, and delete your account yourself from your Profile page.</li>
@@ -104,6 +109,7 @@ const sections: LegalSection[] = [
             <Term>Applications:</Term> the answers, cover letters and resume choices prepared for each application, and whether it
             was sent.
           </li>
+          {EXTENSION && (
           <li>
             <Term>Browser extension:</Term> a connection key for the extension and when it last checked in. See{" "}
             <a href="#extension" className="underline underline-offset-4">
@@ -111,10 +117,11 @@ const sections: LegalSection[] = [
             </a>
             .
           </li>
+          )}
           <li>
             <Term>Technical data:</Term> sign-in cookies (see{" "}
             <a href="#cookies" className="underline underline-offset-4">
-              section 9
+              section {EXTENSION ? 9 : 8}
             </a>
             ), and your IP address, which we hold in memory for 15 minutes to limit repeated sign-in attempts. We also look up
             which country your IP address is in, using a database on our own servers (no outside service sees your address), and
@@ -144,7 +151,7 @@ const sections: LegalSection[] = [
         <List>
           <li>to find jobs that match your searches every few hours, and to check the job boards of companies you watch;</li>
           <li>to read your resume and compare it with job postings, and to build tailored resumes from the changes you pick;</li>
-          <li>to prepare application answers and cover letters, and to fill in application forms when you approve them;</li>
+          <li>to prepare application answers and cover letters{EXTENSION ? ", and to fill in application forms when you approve them" : ""};</li>
           <li>to write interview prep and run mock interviews for jobs you ask about, and to show your weekly report;</li>
           <li>to count your OPT unemployment days and show H-1B pay and cap-exempt hints from public data and job postings;</li>
           <li>
@@ -174,7 +181,7 @@ const sections: LegalSection[] = [
         <List>
           <li>Self-identification is optional. You can choose &ldquo;Prefer not to say&rdquo; for each question, or change your answer at any time.</li>
           <li>
-            These details are used only to answer the same questions on application forms you approve, exactly as you saved them.
+            These details are used only to answer the same questions {EXTENSION ? "on application forms you approve" : "in applications prepared for you"}, exactly as you saved them.
             We never guess them, and the AI model never answers them or sees them.
           </li>
           <li>Employers usually ask self-identification questions on a voluntary form that they keep separate from your application.</li>
@@ -223,9 +230,11 @@ const sections: LegalSection[] = [
       <>
         <List>
           <li>
-            <Term>Employers you apply to.</Term> When you approve an application, it is sent to the employer through their hiring
-            system (such as Greenhouse, Lever or Ashby), from your own browser. What they do with it is covered by their own
-            privacy policy.
+            <Term>Employers you apply to.</Term>{" "}
+            {EXTENSION
+              ? "When you approve an application, it is sent to the employer through their hiring system (such as Greenhouse, Lever or Ashby), from your own browser."
+              : "You submit applications to employers yourself, on their hiring system; Hunt HQ doesn't send them."}{" "}
+            What they do with it is covered by their own privacy policy.
           </li>
           <li>
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
@@ -317,7 +326,7 @@ const sections: LegalSection[] = [
           by email instead, we do it within 30 days. Copies in our database backups are overwritten on a rolling schedule after
           that.
         </li>
-        <li>Sign-ins expire after 30 days without use, and the extension&apos;s key after 180 days. Password reset links work once, for an hour.</li>
+        <li>Sign-ins expire after 30 days without use, {EXTENSION ? " and the extension's key after 180 days" : ""}. Password reset links work once, for an hour.</li>
       </List>
     ),
   },
@@ -326,7 +335,7 @@ const sections: LegalSection[] = [
     title: "Security",
     body: (
       <p>
-        Data travels over encrypted connections (HTTPS). Passwords are stored as secure hashes, and sign-in and extension keys are
+        Data travels over encrypted connections (HTTPS). Passwords are stored as secure hashes, and sign-in{EXTENSION ? " and extension" : ""} keys are
         stored only as hashes. Each account can see only its own data. No system is perfectly secure, so please use a strong
         password that you don&apos;t use anywhere else, and tell us at {contactEmail} if you think your account has been misused.
       </p>
@@ -339,7 +348,7 @@ const sections: LegalSection[] = [
       <>
         <List>
           <li>See and correct your details on your Profile page at any time.</li>
-          <li>Remove your resumes and saved answers, discard prepared applications, and disconnect the extension yourself.</li>
+          <li>Remove your resumes and saved answers, discard prepared applications{EXTENSION ? ", and disconnect the extension" : ""} yourself.</li>
           <li>Delete your account and all its data yourself, at the bottom of your Profile page.</li>
           <li>Ask us for a copy of your data by writing to {contactEmail}.</li>
           <li>Withdraw your self-identification answers at any time by choosing &ldquo;Prefer not to say&rdquo;.</li>
@@ -404,7 +413,7 @@ export default function PrivacyPage() {
           page explains what we collect, why, who sees it, and the choices you have.
         </p>
       }
-      sections={sections}
+      sections={EXTENSION ? sections : sections.filter((s) => s.id !== "extension")}
       other={{ href: "/terms", label: "Terms of Service" }}
     />
   );

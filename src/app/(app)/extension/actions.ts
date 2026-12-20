@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import * as api from "@/lib/api";
 import type { ActionResult, ResumeChoice } from "@/lib/types";
+import { EXTENSION } from "@/lib/features";
 
 /**
  * Creates a token for the browser extension. The page hands it to the
@@ -37,6 +38,7 @@ const choices: ResumeChoice[] = ["uploaded", "tailored"];
 
 /** Queues one job for the extension, with the chosen resume. */
 export async function autoApplyJob(jobId: number, resume: ResumeChoice): Promise<ActionResult> {
+  if (!EXTENSION) return { ok: false, error: "Auto apply is off for now." };
   if (!Number.isInteger(jobId) || jobId <= 0 || !choices.includes(resume)) return { ok: false, error: "Invalid request" };
   let app;
   try {

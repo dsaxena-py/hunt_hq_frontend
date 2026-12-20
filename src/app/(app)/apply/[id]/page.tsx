@@ -18,12 +18,13 @@ import {
 } from "@/components/ui";
 import { ApiError, apiErrorMessage, getApplication } from "@/lib/api";
 import { atsLabel, formatDateTime } from "@/lib/format";
+import { EXTENSION } from "@/lib/features";
 
 const statusLabel: Record<string, { text: string; tone: "neutral" | "green" | "blue" | "amber" | "ink" }> = {
   preparing: { text: "Preparing", tone: "neutral" },
   needs_review: { text: "Needs your answers", tone: "amber" },
-  ready: { text: "Ready to approve", tone: "green" },
-  approved: { text: "Queued for the extension", tone: "ink" },
+  ready: { text: EXTENSION ? "Ready to approve" : "Ready to use", tone: "green" },
+  approved: { text: EXTENSION ? "Queued for the extension" : "Approved earlier", tone: "ink" },
   submitting: { text: "Sending…", tone: "blue" },
   submitted: { text: "Submitted", tone: "ink" },
   needs_you: { text: "Needs you", tone: "amber" },

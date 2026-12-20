@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform, type Motio
 import { BarChart3, Bell, Check, FileText, Globe2, MessagesSquare, Puzzle, Wand2 } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType, type PointerEvent } from "react";
 
+import { EXTENSION } from "@/lib/features";
+
 import { SectionHead, ease, frame, useScrubbed, useStep, useWide } from "./scroll";
 
 type Feature = {
@@ -32,12 +34,19 @@ const features: Feature[] = [
     text: "Their job boards are checked every 20 minutes. When a matching role opens, you hear first.",
     Demo: WatchDemo,
   },
-  {
-    icon: Puzzle,
-    title: "Forms filled in your own browser",
-    text: "The extension fills Greenhouse, Lever and Ashby forms from your profile and prepared answers. Consent boxes and self-identification stay yours.",
-    Demo: FormDemo,
-  },
+  EXTENSION
+    ? {
+        icon: Puzzle,
+        title: "Forms filled in your own browser",
+        text: "The extension fills Greenhouse, Lever and Ashby forms from your profile and prepared answers. Consent boxes and self-identification stay yours.",
+        Demo: FormDemo,
+      }
+    : {
+        icon: FileText,
+        title: "Answers drafted for every form",
+        text: "For Greenhouse, Lever and Ashby jobs, answers come from your profile and answer bank, with a cover letter from Claude. You review them and submit; self-identification stays yours.",
+        Demo: FormDemo,
+      },
   {
     icon: MessagesSquare,
     title: "Interview prep, from your own story",

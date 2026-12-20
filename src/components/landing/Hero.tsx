@@ -17,8 +17,9 @@ import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode
 import { site } from "@/lib/site";
 
 import { ease, frame, useWide } from "./scroll";
+import { EXTENSION } from "@/lib/features";
 
-const words = ["lined up.", "tailored.", "filled in.", "ready to send."];
+const words = EXTENSION ? ["lined up.", "tailored.", "filled in.", "ready to send."] : ["lined up.", "tailored.", "drafted.", "ready to apply."];
 
 const jobs = [
   { title: "Product Designer", company: "Juniper Labs", place: "Remote", tone: "bg-emerald-200 dark:bg-emerald-800" },
@@ -62,9 +63,9 @@ function phaseFor(p: number) {
 const milestones = [
   { label: "Gathered", at: 0 },
   { label: "Tailored", at: 0.2 },
-  { label: "Filled in", at: 0.38 },
-  { label: "Approved", at: 0.5 },
-  { label: "Sent", at: 0.8 },
+  { label: EXTENSION ? "Filled in" : "Drafted", at: 0.38 },
+  { label: EXTENSION ? "Approved" : "Reviewed", at: 0.5 },
+  { label: EXTENSION ? "Sent" : "Applied", at: 0.8 },
 ];
 
 export function Hero() {
@@ -150,7 +151,7 @@ export function Hero() {
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 transition={{ duration: 0.8, ease, delay: 0.6 }}
               >
-                <span className="sr-only">lined up, tailored, filled in and ready to send.</span>
+                <span className="sr-only">{EXTENSION ? "lined up, tailored, filled in and ready to send." : "lined up, tailored, drafted and ready to apply."}</span>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={words[word]}
@@ -173,8 +174,9 @@ export function Hero() {
               transition={{ duration: 0.7, ease, delay: 0.6 }}
               className="mt-6 max-w-xl text-lg xl:text-xl leading-relaxed text-neutral-600 dark:text-neutral-300"
             >
-              Hunt HQ gathers fresh roles every 4 hours, tailors your resume to each one and prepares the application. You
-              review over coffee and approve them all in one tap.
+              {EXTENSION
+                ? "Hunt HQ gathers fresh roles every 4 hours, tailors your resume to each one and prepares the application. You review over coffee and approve them all in one tap."
+                : "Hunt HQ gathers fresh roles every 4 hours, tailors your resume to each one and drafts the answers and cover letter. You review over coffee and apply in minutes."}
             </motion.p>
 
             <motion.div
@@ -313,7 +315,11 @@ function HeroStage({
   const sunY = useTransform(p, [0, 1], [40, -30]);
   const sunR = useTransform(p, [0, 1], [0, 90]);
 
-  const label = ["Gathering…", "1 new", "2 new", "3 new", "3 ready to send", "3 ready to send", "Sending…", "All sent"][phase];
+  const label = (
+    EXTENSION
+      ? ["Gathering…", "1 new", "2 new", "3 new", "3 ready to send", "3 ready to send", "Sending…", "All sent"]
+      : ["Gathering…", "1 new", "2 new", "3 new", "3 drafted", "3 drafted", "Applying…", "All applied"]
+  )[phase];
   const approve = phase === 5;
 
   return (
@@ -380,8 +386,12 @@ function HeroStage({
                 <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
                   <Check className="size-7" strokeWidth={2.4} />
                 </span>
-                <p className="mt-3 font-display text-2xl text-neutral-900 dark:text-neutral-50">3 applications sent</p>
-                <p className="text-xs text-neutral-500">From your own browser, after you approved them.</p>
+                <p className="mt-3 font-display text-2xl text-neutral-900 dark:text-neutral-50">
+                  {EXTENSION ? "3 applications sent" : "Applied to 3 jobs"}
+                </p>
+                <p className="text-xs text-neutral-500">
+                  {EXTENSION ? "From your own browser, after you approved them." : "With the answers already drafted for you."}
+                </p>
               </div>
             </motion.div>
           </div>
@@ -397,7 +407,7 @@ function HeroStage({
               } ${approve ? "shadow-[0_0_0_6px_rgb(217_164_91/0.3)]" : ""}`}
             >
               {phase === 7 ? <Check className="size-3.5" /> : <Send className="size-3.5" />}
-              {phase === 7 ? "Approved" : "Approve all"}
+              {EXTENSION ? (phase === 7 ? "Approved" : "Approve all") : phase === 7 ? "Done" : "Review all"}
             </motion.span>
           </div>
         </div>

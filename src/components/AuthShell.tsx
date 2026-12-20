@@ -4,11 +4,14 @@ import type { CSSProperties, ReactNode } from "react";
 import { site } from "@/lib/site";
 
 import { DeskIllustration } from "./illustrations";
+import { EXTENSION } from "@/lib/features";
 
 const points = [
   { icon: Sunrise, title: "Fresh every 4 hours", text: "LinkedIn, Indeed, Glassdoor, Naukri and Workday, gathered while you sleep." },
   { icon: FileCheck2, title: "Applications prepared", text: "Forms filled from your profile, cover letters drafted." },
-  { icon: Send, title: "One tap to apply", text: "Review on your phone, approve them all at once." },
+  EXTENSION
+    ? { icon: Send, title: "One tap to apply", text: "Review on your phone, approve them all at once." }
+    : { icon: Send, title: "Apply in minutes", text: "Answers ready to copy into each form, so you only review." },
 ];
 
 /** Split layout for the sign-in and sign-up pages: illustration panel beside the form, centered in the window. */

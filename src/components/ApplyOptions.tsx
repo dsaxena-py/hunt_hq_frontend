@@ -8,6 +8,7 @@ import { setJobStatus } from "@/app/actions";
 import { autoApplyJob } from "@/app/(app)/extension/actions";
 import { atsLabel } from "@/lib/format";
 import type { Application, AutoApplyOptions, Job, ResumeChoice } from "@/lib/types";
+import { EXTENSION } from "@/lib/features";
 import { useExtension } from "@/lib/use-extension";
 
 import { ActionButton } from "./ActionButton";
@@ -123,14 +124,14 @@ export function ApplyOptions({ job, options }: { job: Job; options: AutoApplyOpt
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className={EXTENSION ? "grid gap-4 md:grid-cols-2" : "grid gap-4"}>
       <Card className="anim-rise flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-neutral-100 dark:bg-neutral-800">
             <MousePointerClick className="size-5" strokeWidth={1.7} aria-hidden />
           </span>
           <div>
-            <h2 className="font-display text-2xl leading-none">Manual apply</h2>
+            <h2 className="font-display text-2xl leading-none">{EXTENSION ? "Manual apply" : "Apply"}</h2>
             <p className="mt-1 text-xs text-neutral-500">Fill in the form yourself on {atsLabel(job.apply_ats) || "the site"}.</p>
           </div>
         </div>
@@ -138,6 +139,7 @@ export function ApplyOptions({ job, options }: { job: Job; options: AutoApplyOpt
           <li>1. Open the posting and apply there.</li>
           <li>2. Come back and mark it applied, so it moves off your list.</li>
         </ol>
+        {!EXTENSION && app && !done && <PreparedAnswers app={app} />}
         <div className="mt-auto flex flex-wrap gap-2">
           {job.apply_link && (
             <a href={job.apply_link} target="_blank" rel="noopener noreferrer" className={buttonClass.secondary}>
@@ -156,6 +158,7 @@ export function ApplyOptions({ job, options }: { job: Job; options: AutoApplyOpt
         </div>
       </Card>
 
+      {EXTENSION && (
       <Card className="anim-rise relative flex flex-col gap-4 overflow-hidden">
         <div className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-emerald-200/40 blur-2xl dark:bg-emerald-900/30" />
         <div className="relative flex items-center gap-3">
@@ -292,6 +295,29 @@ export function ApplyOptions({ job, options }: { job: Job; options: AutoApplyOpt
           </p>
         )}
       </Card>
+      )}
+    </div>
+  );
+}
+
+/** Without the extension: point at the answers and cover letter prepared for this job, to copy into the form. */
+function PreparedAnswers({ app }: { app: Application }) {
+  if (app.status === "failed") return null;
+  if (app.status === "preparing")
+    return (
+      <p className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+        <Loader2 className="size-4 animate-spin" aria-hidden /> Preparing answers and a cover letter for this form…
+      </p>
+    );
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-emerald-50/70 p-3 text-sm dark:bg-emerald-950/30">
+      <Wand2 className="size-4 text-emerald-700 dark:text-emerald-300" strokeWidth={1.8} aria-hidden />
+      <span className="text-neutral-700 dark:text-neutral-300">
+        {app.status === "needs_review" ? "Answers are drafted; a few questions need you." : "Answers and a cover letter are ready to copy into the form."}
+      </span>
+      <Link href={`/apply/${app.id}`} className="font-medium underline underline-offset-2">
+        See prepared answers
+      </Link>
     </div>
   );
 }

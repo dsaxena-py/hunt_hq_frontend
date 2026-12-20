@@ -8,6 +8,7 @@ import { saveToAnswerBank } from "@/app/feature-actions";
 import type { ActionResult, Answer, Application } from "@/lib/types";
 
 import { Badge, Card, SectionTitle, buttonClass, inputClass, textareaClass } from "./ui";
+import { EXTENSION } from "@/lib/features";
 
 const sourceLabel: Record<Answer["source"], string> = {
   profile: "From profile",
@@ -269,6 +270,7 @@ export function ApplicationForm({ app }: { app: Application }) {
       {editable && (
         <div className="fixed inset-x-0 bottom-4 z-10 px-4">
           <div className="anim-rise mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-[26px] border border-neutral-200/80 bg-white/85 p-2 shadow-[0_18px_40px_-18px_rgb(31_28_25/0.45)] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/85" style={{ "--i": 5 } as CSSProperties}>
+            {EXTENSION && (
             <button type="submit" name="intent" value="approve" disabled={pending} className={buttonClass.primary}>
               {pending ? (
                 <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
@@ -277,7 +279,8 @@ export function ApplicationForm({ app }: { app: Application }) {
               )}
               {pending ? "Saving…" : app.status === "approved" ? "Save and re-queue" : "Save and approve"}
             </button>
-            <button type="submit" disabled={pending} className={buttonClass.ghost}>
+            )}
+            <button type="submit" disabled={pending} className={EXTENSION ? buttonClass.ghost : buttonClass.primary}>
               Save
             </button>
             {state && (

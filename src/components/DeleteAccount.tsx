@@ -7,6 +7,7 @@ import { deleteAccount } from "@/app/auth-actions";
 
 import { PasswordInput } from "./PasswordInput";
 import { Card, SectionTitle, buttonClass, inputClass } from "./ui";
+import { EXTENSION } from "@/lib/features";
 
 const label = "mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300";
 
@@ -19,7 +20,7 @@ export function DeleteAccount({ startOpen = false }: { startOpen?: boolean }) {
       <SectionTitle hint="This can't be undone.">Delete account</SectionTitle>
       <p className="max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
         Deletes your account and everything in it right away: your profile, resume, saved jobs and searches, prepared
-        applications, interview prep, watchlist and alerts. The browser extension is disconnected. Applications you already
+        applications, interview prep, watchlist and alerts.{EXTENSION ? " The browser extension is disconnected." : ""} Applications you already
         sent stay with those employers.
       </p>
       {!open ? (

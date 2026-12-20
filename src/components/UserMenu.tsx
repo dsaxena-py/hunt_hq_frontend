@@ -10,6 +10,7 @@ import { AlertsBell } from "./AlertsBell";
 import { NavLinks } from "./NavLinks";
 import { PlanChip } from "./PlanChip";
 import { buttonClass, iconButtonClass } from "./ui";
+import { EXTENSION } from "@/lib/features";
 
 /** Header navigation for the signed-in user. Reads the session, so render inside <Suspense>. */
 export async function UserMenu() {
@@ -98,6 +99,7 @@ export async function UserMenu() {
             <MessageCircleQuestion className="size-4" strokeWidth={1.8} aria-hidden />
             <span className="sr-only">Will they reply?</span>
           </Link>
+          {EXTENSION && (
           <Link
             href="/extension"
             transitionTypes={["nav-tab"]}
@@ -107,6 +109,7 @@ export async function UserMenu() {
             <Puzzle className="size-4" strokeWidth={1.8} aria-hidden />
             <span className="sr-only">Browser extension</span>
           </Link>
+          )}
         </div>
         <Link
           href="/profile"

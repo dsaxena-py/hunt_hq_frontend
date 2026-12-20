@@ -24,6 +24,7 @@ import {
 import { apiErrorMessage, getExtensionStatus, getProfile, listApplications } from "@/lib/api";
 import { atsLabel } from "@/lib/format";
 import type { Application, ApplicationStatus } from "@/lib/types";
+import { AUTO_LABEL, EXTENSION } from "@/lib/features";
 
 export const metadata = { title: "Apply · Hunt HQ" };
 
@@ -35,7 +36,8 @@ export default function ApplyPage() {
           eyebrow="Apply to all"
           title={
             <>
-              Ready when you are, <em className="text-neutral-500">one tap away.</em>
+              Ready when you are,{" "}
+              <em className="text-neutral-500">{EXTENSION ? "one tap away." : "answers drafted."}</em>
             </>
           }
           illustration={<PlaneIllustration />}
@@ -48,7 +50,10 @@ export default function ApplyPage() {
         >
           <p>
             Greenhouse, Lever and Ashby applications, filled in from your profile and resume, with a cover letter
-            drafted by Claude. Review what needs you, then the browser extension sends the rest.
+            drafted by Claude.{" "}
+            {EXTENSION
+              ? "Review what needs you, then the browser extension sends the rest."
+              : "Review them, then open each form and copy the answers in."}
           </p>
         </PageHero>
         <Reveal fallback={<SkeletonList rows={3} />}>
@@ -66,14 +71,16 @@ const sections: { status: ApplicationStatus; title: string; hint?: string }[] = 
     hint: "The extension stopped on these. Finish them in the tab it opened, or open the job to try again.",
   },
   { status: "needs_review", title: "Needs your answers", hint: "Some required questions need you." },
-  { status: "ready", title: "Ready to approve" },
+  { status: "ready", title: EXTENSION ? "Ready to approve" : "Ready to use" },
   { status: "preparing", title: "Preparing" },
   { status: "submitting", title: "Sending now", hint: "The extension is filling these in." },
-  {
-    status: "approved",
-    title: "Queued for the extension",
-    hint: "The extension opens them one at a time while your browser is open.",
-  },
+  EXTENSION
+    ? {
+        status: "approved",
+        title: "Queued for the extension",
+        hint: "The extension opens them one at a time while your browser is open.",
+      }
+    : { status: "approved", title: "Approved earlier", hint: "Auto apply is off for now, so these won't be sent. Open each and apply on the site." },
   { status: "failed", title: "Couldn't prepare" },
   { status: "submitted", title: "Submitted" },
 ];
@@ -81,7 +88,11 @@ const sections: { status: ApplicationStatus; title: string; hint?: string }[] = 
 async function Applications() {
   let data, profile, extension;
   try {
-    [data, profile, extension] = await Promise.all([listApplications(), getProfile(), getExtensionStatus()]);
+    [data, profile, extension] = await Promise.all([
+      listApplications(),
+      getProfile(),
+      EXTENSION ? getExtensionStatus() : Promise.resolve({ connected: false, last_used_at: null }),
+    ]);
   } catch (err) {
     return <ErrorBox title="Couldn't load applications" message={apiErrorMessage(err)} />;
   }
@@ -112,9 +123,9 @@ async function Applications() {
                     Preparing applications…
                   </>
                 ) : can_prepare > 0 ? (
-                  `${can_prepare} more auto-apply job${can_prepare === 1 ? "" : "s"} waiting to be prepared.`
+                  `${can_prepare} more Greenhouse, Lever or Ashby job${can_prepare === 1 ? "" : "s"} waiting to be prepared.`
                 ) : (
-                  "New auto-apply jobs are prepared after each check for new jobs."
+                  "New Greenhouse, Lever and Ashby jobs are prepared after each check for new jobs."
                 )}
               </p>
             </div>
@@ -126,7 +137,7 @@ async function Applications() {
                 Prepare {can_prepare}
               </ActionButton>
             )}
-            {ready > 0 && (
+            {EXTENSION && ready > 0 && (
               <ApproveAll
                 ready={ready}
                 profilePercent={profile.completion.percent}
@@ -149,7 +160,7 @@ async function Applications() {
 
       {applications.length === 0 ? (
         <EmptyState title="No applications yet">
-          Jobs marked <Badge tone="green">Auto apply</Badge> on the{" "}
+          Jobs marked <Badge tone="green">{AUTO_LABEL}</Badge> on the{" "}
           <Link href="/" transitionTypes={["nav-tab"]} className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 dark:text-neutral-100">
             Jobs
           </Link>{" "}
@@ -190,7 +201,7 @@ const statusTone: Record<ApplicationStatus, { tone: "neutral" | "green" | "blue"
   preparing: { tone: "neutral", label: "Preparing" },
   needs_review: { tone: "amber", label: "Needs you" },
   ready: { tone: "green", label: "Ready" },
-  approved: { tone: "ink", label: "Queued for extension" },
+  approved: { tone: "ink", label: EXTENSION ? "Queued for extension" : "Approved earlier" },
   submitting: { tone: "blue", label: "Sending…" },
   submitted: { tone: "ink", label: "Submitted" },
   needs_you: { tone: "amber", label: "Finish on site" },

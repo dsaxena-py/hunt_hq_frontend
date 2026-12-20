@@ -2,8 +2,9 @@ import { CheckCircle2, Puzzle } from "lucide-react";
 import Link from "next/link";
 
 import type { Completion } from "@/lib/types";
+import { EXTENSION } from "@/lib/features";
 
-/** How complete the profile is for auto apply, with links to what's missing. */
+/** How complete the profile is for applications, with links to what's missing. */
 export function ProfileCompletion({ completion, compact }: { completion: Completion; compact?: boolean }) {
   const { percent, missing } = completion;
   const done = missing.length === 0;
@@ -24,10 +25,16 @@ export function ProfileCompletion({ completion, compact }: { completion: Complet
           )}
           <div>
             <p className="font-medium text-neutral-900 dark:text-neutral-50">
-              {done ? "Profile complete: auto apply is on" : `Profile ${percent}% complete`}
+              {done ? (EXTENSION ? "Profile complete: auto apply is on" : "Profile complete") : `Profile ${percent}% complete`}
             </p>
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
-              {done && compact ? (
+              {!EXTENSION ? (
+                done ? (
+                  "Prepared applications can fill in every detail from it."
+                ) : (
+                  "Fill in the details below so prepared applications don't leave gaps."
+                )
+              ) : done && compact ? (
                 "Every detail auto apply needs is filled in."
               ) : done ? (
                 <>

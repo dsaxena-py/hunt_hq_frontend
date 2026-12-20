@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import * as api from "@/lib/api";
 import type { ActionResult, ResumeChoice } from "@/lib/types";
+import { EXTENSION } from "@/lib/features";
 
 function fail(err: unknown): ActionResult {
   return { ok: false, error: api.apiErrorMessage(err) };
@@ -31,6 +32,7 @@ export async function prepareApplications(jobIds?: number[]): Promise<ActionResu
  * With "tailored", jobs that have a tailored resume use it.
  */
 export async function approveAllReady(resume: ResumeChoice = "uploaded"): Promise<ActionResult> {
+  if (!EXTENSION) return { ok: false, error: "Auto apply is off for now." };
   if (resume !== "uploaded" && resume !== "tailored") return { ok: false, error: "Invalid request" };
   let res;
   try {
@@ -84,7 +86,7 @@ export async function saveApplication(id: number, _prev: ActionResult | null, fd
     }
     return fail(err);
   }
-  if (fd.get("intent") === "approve") {
+  if (fd.get("intent") === "approve" && EXTENSION) {
     if (app.status !== "ready") {
       refresh();
       return { ok: false, error: "Saved, but some required answers are still missing." };
@@ -98,5 +100,5 @@ export async function saveApplication(id: number, _prev: ActionResult | null, fd
     redirect("/apply");
   }
   refresh();
-  return { ok: true, message: app.status === "ready" ? "Saved. Ready to approve." : "Saved." };
+  return { ok: true, message: app.status === "ready" ? (EXTENSION ? "Saved. Ready to approve." : "Saved. Ready to use.") : "Saved." };
 }

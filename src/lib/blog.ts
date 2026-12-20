@@ -4,6 +4,8 @@
  * general advice must not cite numbers or studies we can't back up.
  */
 
+import { EXTENSION } from "./features";
+
 export type Art = "morning" | "desk" | "search" | "profile" | "extension" | "plane" | "preparing" | "done" | "empty";
 
 export type Block =
@@ -31,7 +33,7 @@ export type Tag = (typeof tags)[number];
 
 export const author = "The Hunt HQ team";
 
-export const posts: Post[] = [
+const allPosts: Post[] = [
   {
     slug: "how-your-morning-board-is-built",
     title: "How your morning board is built",
@@ -66,7 +68,9 @@ export const posts: Post[] = [
         items: [
           { title: "Skim the board", text: "Each card shows the role, company, place and where to apply. Skip anything that isn't right." },
           { title: "Check your fit", text: "One click compares your resume with the posting and tells you which asked-for skills your resume doesn't show yet." },
-          { title: "Prepare and approve", text: "For the roles you want, Hunt HQ prepares the application with a cover letter. You review it and approve." },
+          EXTENSION
+            ? { title: "Prepare and approve", text: "For the roles you want, Hunt HQ prepares the application with a cover letter. You review it and approve." }
+            : { title: "Review and apply", text: "For the roles you want, Hunt HQ drafts the answers with a cover letter. You review them and apply on the company's site." },
         ],
       },
       {
@@ -112,7 +116,9 @@ export const posts: Post[] = [
       { type: "h2", id: "versions", text: "Keep track of what works" },
       {
         type: "p",
-        text: "Each tailored resume downloads as its own PDF, and the extension attaches the version made for that job. Your weekly report has a \"Which resume works\" section that groups the applications the extension sent by the resume attached, so over time you can see which versions earn replies.",
+        text: EXTENSION
+          ? "Each tailored resume downloads as its own PDF, and the extension attaches the version made for that job. Your weekly report has a \"Which resume works\" section that groups the applications the extension sent by the resume attached, so over time you can see which versions earn replies."
+          : "Each tailored resume downloads as its own PDF, so you can attach the version made for that job when you apply.",
       },
       {
         type: "tip",
@@ -423,7 +429,7 @@ export const posts: Post[] = [
           "New jobs and applications per day, so you can see your rhythm.",
           "What's working: where your jobs come from, ranked by interviews, then replies.",
           "Your funnel, from applications to replies, interviews and offers.",
-          "Which resume works, for applications the extension sent.",
+          ...(EXTENSION ? ["Which resume works, for applications the extension sent."] : []),
           "Waiting to hear back: applications from 10 or more days ago with no reply recorded.",
         ],
       },
@@ -449,6 +455,10 @@ export const posts: Post[] = [
     ],
   },
 ];
+
+/** Posts about the browser extension are hidden while it's off (src/lib/features.ts). */
+const extensionPosts = new Set(["auto-apply-the-careful-way"]);
+export const posts = allPosts.filter((p) => EXTENSION || !extensionPosts.has(p.slug));
 
 export const postBySlug = (slug: string) => posts.find((p) => p.slug === slug);
 

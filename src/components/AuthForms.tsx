@@ -10,6 +10,7 @@ import type { ActionResult } from "@/lib/types";
 
 import { PasswordInput } from "./PasswordInput";
 import { buttonClass, inputClass } from "./ui";
+import { EXTENSION } from "@/lib/features";
 
 const label = "mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300";
 const textLink =
@@ -223,7 +224,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           aria-describedby="password-hint"
         />
         <p id="password-hint" className="mt-1 text-xs text-neutral-500">
-          At least 8 characters. Saving it signs you out everywhere else, the browser extension included.
+          At least 8 characters. Saving it signs you out everywhere else{EXTENSION ? ", the browser extension included" : ""}.
         </p>
       </div>
       <div>

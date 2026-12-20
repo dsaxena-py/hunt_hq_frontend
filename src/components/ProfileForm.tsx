@@ -6,6 +6,7 @@ import { saveProfile } from "@/app/(app)/profile/actions";
 import type { ActionResult, Completion, Profile } from "@/lib/types";
 
 import { Card, SectionTitle, buttonClass, inputClass } from "./ui";
+import { EXTENSION } from "@/lib/features";
 
 const label = "mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400";
 
@@ -33,7 +34,7 @@ function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNo
       {needed && (
         <span className="ml-1.5 inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
           <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
-          needed for auto apply
+          {EXTENSION ? "needed for auto apply" : "missing"}
         </span>
       )}
     </label>

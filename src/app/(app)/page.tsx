@@ -19,6 +19,7 @@ import {
 } from "@/components/ui";
 import { apiErrorMessage, getOPT, getProfile, listJobs } from "@/lib/api";
 import { formatPlainDate } from "@/lib/format";
+import { AUTO_LABEL } from "@/lib/features";
 
 const PAGE_SIZE = 30;
 
@@ -32,7 +33,7 @@ const statusTabs = [
 
 const routeTabs = [
   { value: "", label: "All jobs" },
-  { value: "auto", label: "Auto apply" },
+  { value: "auto", label: AUTO_LABEL },
   { value: "manual", label: "Apply yourself" },
 ];
 
@@ -133,7 +134,7 @@ async function Stats() {
   }
   const stats = [
     { label: "New", value: fresh.total },
-    { label: "Auto apply", value: auto.total },
+    { label: AUTO_LABEL, value: auto.total },
     { label: "Applied", value: applied.total },
   ];
   return (

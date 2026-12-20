@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState, type ComponentType, type Ref, type S
 import { MorningIllustration, PlaneIllustration, ProfileIllustration } from "@/components/illustrations";
 
 import { SectionHead, frame, useScrubbed, useWide } from "./scroll";
+import { EXTENSION } from "@/lib/features";
 
 const sources = [
   "LinkedIn",
@@ -110,9 +111,17 @@ const steps: Step[] = [
   },
   {
     n: "03",
-    title: "Approve, and it applies",
-    text: "Applications are prepared from your profile with a cover letter. Approve them all at once and the extension fills in the forms in your own browser.",
-    points: ["Greenhouse, Lever and Ashby", "Tailored resume attached", "Nothing goes out without your OK"],
+    ...(EXTENSION
+      ? {
+          title: "Approve, and it applies",
+          text: "Applications are prepared from your profile with a cover letter. Approve them all at once and the extension fills in the forms in your own browser.",
+          points: ["Greenhouse, Lever and Ashby", "Tailored resume attached", "Nothing goes out without your OK"],
+        }
+      : {
+          title: "Review, then apply",
+          text: "Answers are drafted from your profile with a cover letter. Review them, then open the form and apply in minutes.",
+          points: ["Greenhouse, Lever and Ashby", "Your answer bank reused", "You send every application"],
+        }),
     Art: PlaneIllustration,
   },
 ];

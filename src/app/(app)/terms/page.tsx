@@ -1,5 +1,6 @@
 import { LegalPage, List, Term, type LegalSection } from "@/components/LegalPage";
 import { legal } from "@/lib/legal";
+import { EXTENSION } from "@/lib/features";
 
 export const metadata = { title: "Terms of Service · Hunt HQ" };
 
@@ -13,7 +14,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           These terms are an agreement between you and {operator} (&ldquo;we&rdquo;, &ldquo;us&rdquo;), which runs {product}.
-          By creating an account or using {product}, including its browser extension, you agree to these terms and to our{" "}
+          By creating an account or using {product}{EXTENSION ? ", including its browser extension," : ""} you agree to these terms and to our{" "}
           <a href="/privacy" className="underline underline-offset-4">
             Privacy Policy
           </a>
@@ -43,10 +44,17 @@ const sections: LegalSection[] = [
             often employers reply (from what users record), and drafts an offer negotiation plan from the offer details you
             enter;
           </li>
-          <li>
-            with the browser extension, fills in and sends applications you approve on supported hiring systems (currently
-            Greenhouse, Lever and Ashby). Other jobs are applied to by you, on the employer&apos;s site.
-          </li>
+          {EXTENSION ? (
+            <li>
+              with the browser extension, fills in and sends applications you approve on supported hiring systems (currently
+              Greenhouse, Lever and Ashby). Other jobs are applied to by you, on the employer&apos;s site.
+            </li>
+          ) : (
+            <li>
+              prepares answers and cover letters for applications on supported hiring systems (currently Greenhouse, Lever and
+              Ashby) for you to review. You submit every application yourself, on the employer&apos;s site.
+            </li>
+          )}
         </List>
         <p>
           We may change, add or remove features over time. If a change takes away something important you pay for, we will tell
@@ -64,7 +72,7 @@ const sections: LegalSection[] = [
         <li>An account is for one person, applying for jobs for themselves. Don&apos;t share it or use it to apply on someone else&apos;s behalf.</li>
         <li>Give accurate information and keep it up to date. Employers rely on what is sent in your name.</li>
         <li>
-          Keep your password and the browser extension&apos;s connection safe. You are responsible for what happens in your
+          Keep your password{EXTENSION ? " and the browser extension's connection" : ""} safe. You are responsible for what happens in your
           account; tell us at {contactEmail} if you think someone else has used it.
         </li>
       </List>
@@ -143,15 +151,30 @@ const sections: LegalSection[] = [
     body: (
       <>
         <List>
-          <li>
-            <Term>You decide what is sent.</Term> An application is sent only after you approve it, by choosing Auto apply on a
-            job or approving ready applications. You are the applicant, and you are responsible for each application sent from
-            your account.
-          </li>
-          <li>
-            <Term>Review before approving.</Term> Read the answers, cover letter and resume before you approve. The extension
-            shows a countdown before it submits a form, and you can stop it to check the form yourself.
-          </li>
+          {EXTENSION ? (
+            <>
+              <li>
+                <Term>You decide what is sent.</Term> An application is sent only after you approve it, by choosing Auto apply on
+                a job or approving ready applications. You are the applicant, and you are responsible for each application sent
+                from your account.
+              </li>
+              <li>
+                <Term>Review before approving.</Term> Read the answers, cover letter and resume before you approve. The extension
+                shows a countdown before it submits a form, and you can stop it to check the form yourself.
+              </li>
+            </>
+          ) : (
+            <>
+              <li>
+                <Term>You send every application.</Term> {product} prepares drafts; it doesn&apos;t send anything to employers.
+                You are the applicant, and you are responsible for what you submit.
+              </li>
+              <li>
+                <Term>Review before you submit.</Term> Read the answers, cover letter and resume before you copy them into a
+                form.
+              </li>
+            </>
+          )}
           <li>
             <Term>Some questions are yours to answer.</Term> {product} doesn&apos;t accept consent or legal statements for you,
             doesn&apos;t solve CAPTCHAs, and answers voluntary self-identification questions only with what you saved in your
@@ -208,8 +231,8 @@ const sections: LegalSection[] = [
         <p>
           You keep ownership of everything you add to {product}, such as your resume, profile and answers (&ldquo;your
           content&rdquo;). You give us permission to store, process and send your content only as needed to provide {product}{" "}
-          to you, including sending it to the AI provider and service providers described in our Privacy Policy, and to employers
-          when you approve an application.
+          to you, including sending it to the AI provider and service providers described in our Privacy Policy
+          {EXTENSION ? ", and to employers when you approve an application" : ""}.
         </p>
         <p>You confirm you have the right to use your content this way, and that it is accurate.</p>
       </>
@@ -373,7 +396,7 @@ export default function TermsPage() {
           each responsible for when applications are sent in your name.
         </p>
       }
-      sections={sections}
+      sections={EXTENSION ? sections : sections.filter((s) => s.id !== "extension")}
       other={{ href: "/privacy", label: "Privacy Policy" }}
     />
   );

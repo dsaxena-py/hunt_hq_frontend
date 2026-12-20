@@ -13,6 +13,7 @@ import { MatchBadge } from "./Match";
 import { NoticeBadge } from "./Notice";
 import { CapExemptBadge, VisaBadge } from "./Visa";
 import { Badge, Card, Monogram, buttonClass } from "./ui";
+import { AUTO_LABEL } from "@/lib/features";
 
 export function JobCard({
   job,
@@ -59,7 +60,7 @@ export function JobCard({
               <MatchBadge job={job} />
               {job.apply_route === "auto" ? (
                 <Badge tone="green" icon={<Sparkles className="size-3" strokeWidth={2} aria-hidden />}>
-                  Auto apply · {atsLabel(job.apply_ats)}
+                  {AUTO_LABEL} · {atsLabel(job.apply_ats)}
                 </Badge>
               ) : (
                 <Badge>Apply yourself · {atsLabel(job.apply_ats)}</Badge>

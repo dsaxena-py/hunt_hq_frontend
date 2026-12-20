@@ -8,6 +8,7 @@ import { Badge, Card, EmptyState, ErrorBox, Monogram, PageTransition, Reveal, Se
 import { apiErrorMessage, getReport } from "@/lib/api";
 import { formatPosted } from "@/lib/format";
 import type { Report, ReportStats } from "@/lib/types";
+import { EXTENSION } from "@/lib/features";
 
 export const metadata = { title: "Weekly report · Hunt HQ" };
 
@@ -284,7 +285,7 @@ function Funnel({ r }: { r: Report }) {
 }
 
 function ResumeCompare({ r }: { r: Report }) {
-  if (r.resume.length === 0) return null;
+  if (!EXTENSION || r.resume.length === 0) return null;
   const name = { uploaded: "Your uploaded resume", tailored: "Tailored resumes" };
   return (
     <section className="space-y-3">

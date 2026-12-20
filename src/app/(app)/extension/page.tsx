@@ -3,10 +3,13 @@ import { ExtensionSetup } from "@/components/ExtensionSetup";
 import { ProfileCompletion } from "@/components/ProfileCompletion";
 import { ErrorBox, PageHero, PageTransition, Reveal, SkeletonList } from "@/components/ui";
 import { apiErrorMessage, getExtensionStatus, getProfile } from "@/lib/api";
+import { EXTENSION } from "@/lib/features";
+import { notFound } from "next/navigation";
 
 export const metadata = { title: "Extension · Hunt HQ" };
 
 export default function ExtensionPage() {
+  if (!EXTENSION) notFound();
   return (
     <PageTransition>
       <div className="space-y-6">

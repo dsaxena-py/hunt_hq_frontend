@@ -16,6 +16,7 @@ import { BackLink, Badge, Card, ErrorBox, Monogram, PageTransition, Reveal, Skel
 import { ApiError, apiErrorMessage, getAutoApplyOptions, getFollowUp, getJob, getProfile } from "@/lib/api";
 import type { Job } from "@/lib/types";
 import { atsLabel, formatDay, formatPosted, formatSalary, formatWorkSite } from "@/lib/format";
+import { AUTO_LABEL } from "@/lib/features";
 
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
   return (
@@ -94,7 +95,7 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
             <div className="mt-4 flex flex-wrap gap-1.5">
               {job.apply_route === "auto" ? (
                 <Badge tone="green" icon={<Sparkles className="size-3" strokeWidth={2} aria-hidden />}>
-                  Auto apply · {atsLabel(job.apply_ats)}
+                  {AUTO_LABEL} · {atsLabel(job.apply_ats)}
                 </Badge>
               ) : (
                 <Badge>Apply yourself · {atsLabel(job.apply_ats)}</Badge>
