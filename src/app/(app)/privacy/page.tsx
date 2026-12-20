@@ -12,7 +12,7 @@ const sections: LegalSection[] = [
     title: "The short version",
     body: (
       <List>
-        <li>We collect what you give us (your account, profile and resume) and what we need to find jobs and prepare applications for you.</li>
+        <li>We collect what you give us (your account, profile and resume, or your College hunt profile and shortlist) and what we need to find jobs and prepare applications for you.</li>
         <li>
           {EXTENSION
             ? "Applications go to an employer only when you approve them, and they are sent from your own browser."
@@ -44,6 +44,13 @@ const sections: LegalSection[] = [
             <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
             password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply. How
             much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews, offer plans and resume uploads).
+            Whether you use Jobs or College hunt.
+          </li>
+          <li>
+            <Term>College hunt:</Term> if you use it, the level, fields and countries you want to study in, when you want to
+            start, your yearly budget, your current or latest studies (school or university, field, grade, graduation year), years
+            of work experience and test scores (with dates, or marked as planned), and your shortlist: the universities and
+            programs you add, their links, deadlines and statuses, and your notes.
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
@@ -164,6 +171,7 @@ const sections: LegalSection[] = [
             that company&apos;s public job list (nothing about you is sent), and we keep which postings were listed and when;
           </li>
           <li>to show anonymous reply rates per company, and to write offer negotiation plans when you ask;</li>
+          <li>to keep your College hunt shortlist, with each program&apos;s deadline and status, and to show your next deadlines;</li>
           <li>to keep your account secure, prevent abuse, and fix problems;</li>
           <li>to tell you about important changes to {product}, your trial or your subscription.</li>
         </List>
@@ -301,7 +309,7 @@ const sections: LegalSection[] = [
     title: "Cookies",
     body: (
       <>
-        <p>We use two cookies, both needed for {product} to work:</p>
+        <p>We use three cookies, all needed for {product} to work:</p>
         <List>
           <li>
             <Term>hunt_session</Term> keeps you signed in. Scripts on the page can&apos;t read it, and the sign-in it holds expires
@@ -309,6 +317,9 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>hunt_onboarded</Term> remembers that you finished setting up, so you aren&apos;t sent back to the welcome page.
+          </li>
+          <li>
+            <Term>hunt_mode</Term> remembers that you use College hunt, so the right dashboard opens.
           </li>
         </List>
         <p>We don&apos;t use analytics, advertising or tracking cookies.</p>

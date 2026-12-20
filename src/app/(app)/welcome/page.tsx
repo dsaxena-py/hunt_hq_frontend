@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { readResumeAgain } from "@/app/(app)/profile/actions";
+import { switchMode } from "@/app/college-actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ProfileIllustration, SearchIllustration } from "@/components/illustrations";
@@ -96,6 +97,12 @@ async function Welcome() {
         </div>
         <div className="anim-rise" style={{ "--i": 2 } as CSSProperties}>
           <ResumeDrop action={uploadFirstResume} />
+        </div>
+        <div className="flex flex-col items-center gap-1 text-center text-xs text-neutral-500">
+          <span>Applying to universities instead?</span>
+          <ActionButton action={switchMode.bind(null, "college")} variant="ghost" pendingText="Switching…">
+            Switch to College hunt
+          </ActionButton>
         </div>
         <p className="text-center text-xs text-neutral-500">
           Changed your mind?{" "}

@@ -1,11 +1,13 @@
 "use client";
 
-import { BarChart3, Briefcase, Compass, KanbanSquare, Send } from "lucide-react";
+import { BarChart3, Briefcase, Compass, GraduationCap, KanbanSquare, Landmark, Send } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const links = [
+import type { Mode } from "@/lib/types";
+
+const jobLinks = [
   { href: "/", label: "Jobs", icon: Briefcase, match: (p: string) => p === "/" || p.startsWith("/jobs") },
   { href: "/apply", label: "Apply", icon: Send, match: (p: string) => p.startsWith("/apply") },
   { href: "/pipeline", label: "Pipeline", icon: KanbanSquare, match: (p: string) => p.startsWith("/pipeline") },
@@ -13,9 +15,15 @@ const links = [
   { href: "/report", label: "Report", icon: BarChart3, match: (p: string) => p.startsWith("/report") },
 ];
 
-/** Top-level sections, with a pill that slides to the current one. */
-export function NavLinks() {
+const collegeLinks = [
+  { href: "/", label: "Shortlist", icon: GraduationCap, match: (p: string) => p === "/" || p.startsWith("/college/programs") },
+  { href: "/college/universities", label: "Universities", icon: Landmark, match: (p: string) => p.startsWith("/college/universities") },
+];
+
+/** Top-level sections of the user's mode, with a pill that slides to the current one. */
+export function NavLinks({ mode = "jobs" }: { mode?: Mode }) {
   const path = usePathname();
+  const links = mode === "college" ? collegeLinks : jobLinks;
   return (
     <LayoutGroup>
       <div className="flex items-center gap-0.5 rounded-full border border-neutral-200/80 bg-white/70 p-1 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/70">

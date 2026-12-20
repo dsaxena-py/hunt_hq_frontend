@@ -3,7 +3,7 @@
  * prices); the backend enforces them and the billing page reads live numbers from
  * GET /billing. The landing page and Terms use this file, so keep all three in step.
  */
-import type { PaidTier, PlanLimits, Region, Tier } from "./types";
+import type { CollegeLimits, Mode, PaidTier, PlanID, PlanLimits, Region, Tier } from "./types";
 
 export const TIER_LIMITS: Record<Tier, PlanLimits> = {
   free: { searches: 1, watchlist: 1, applications: 0, resume_checks: 3, interview_preps: 1, resume_reads: 3, mock_interviews: 1, offer_plans: 1 },
@@ -58,8 +58,8 @@ export function savings(region: Region, plan: PaidTier) {
   return Math.round((1 - p[3] / (p[1] * 3)) * 100);
 }
 
-export interface LimitRow {
-  key: keyof PlanLimits;
+export interface LimitRow<K extends string = keyof PlanLimits> {
+  key: K;
   label: string;
   /** How the number is counted, per tier. */
   unit: (tier: Tier, n: number) => string;
@@ -81,3 +81,53 @@ export const LIMIT_ROWS: LimitRow[] = [
   { key: "watchlist", label: "Watchlist companies", unit: (_, n) => `${n}` },
   { key: "resume_reads", label: "Resume uploads read", unit: (t, n) => per(t, n, "a month") },
 ];
+
+/*
+ * College hunt: separate plans (college_starter, college_pro) with their own
+ * limits. They mirror the backend's plans.CollegeLimits and the College rows
+ * of billing.Offers. Students outside India pay the US prices.
+ */
+
+export const COLLEGE_TIER_LIMITS: Record<Tier, CollegeLimits> = {
+  free: { programs: 5, page_reads: 2, essay_reviews: 1 },
+  trial: { programs: 15, page_reads: 10, essay_reviews: 5 },
+  starter: { programs: 15, page_reads: 30, essay_reviews: 20 },
+  pro: { programs: 40, page_reads: 100, essay_reviews: 60 },
+};
+
+/** College prices in the currency's main unit. Placeholders equal to Jobs for now. */
+export const COLLEGE_PRICES: Record<Region, Record<PaidTier, Record<1 | 3, number>>> = {
+  us: { starter: { 1: 19, 3: 49 }, pro: { 1: 39, 3: 99 } },
+  in: { starter: { 1: 799, 3: 1999 }, pro: { 1: 1499, 3: 3999 } },
+};
+
+export const COLLEGE_TIER_BLURBS: Record<Tier, string> = {
+  free: "Keep a short list of programs and their deadlines.",
+  trial: "Everything in Starter for 14 days.",
+  starter: "For a focused application season: a solid shortlist.",
+  pro: "For applying widely, across several countries.",
+};
+
+/**
+ * The College limits the app shows. Page reads and essay reviews are counted
+ * by the backend already but arrive with later College features: add their
+ * rows when those features ship.
+ */
+export const COLLEGE_LIMIT_ROWS: LimitRow<keyof CollegeLimits>[] = [
+  { key: "programs", label: "Programs on your shortlist", unit: (_, n) => `${n}` },
+];
+
+/** What a product's plans cost and include. */
+export function productPlans(product: Mode) {
+  return product === "college"
+    ? { prices: COLLEGE_PRICES, blurbs: COLLEGE_TIER_BLURBS, rows: COLLEGE_LIMIT_ROWS as LimitRow<string>[] }
+    : { prices: PRICES, blurbs: TIER_BLURBS, rows: LIMIT_ROWS as LimitRow<string>[] };
+}
+
+/** The backend's name for a paid plan of a product. */
+export const planID = (product: Mode, tier: PaidTier): PlanID => (product === "college" ? `college_${tier}` : tier);
+
+/** "Starter", "College Pro", ... for a stored plan name. */
+export function planIDName(id: PlanID) {
+  return id.startsWith("college_") ? `College ${TIER_NAMES[id.slice(8) as PaidTier]}` : TIER_NAMES[id as PaidTier];
+}

@@ -4,16 +4,18 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import * as api from "@/lib/api";
-import type { ActionResult, PaidTier, Region } from "@/lib/types";
+import type { ActionResult, PlanID, Region } from "@/lib/types";
 
-const valid = (region: Region, plan: PaidTier, months: number) =>
-  (region === "us" || region === "in") && (plan === "starter" || plan === "pro") && (months === 1 || months === 3);
+const PLAN_IDS: PlanID[] = ["starter", "pro", "college_starter", "college_pro"];
+
+const valid = (region: Region, plan: PlanID, months: number) =>
+  (region === "us" || region === "in") && PLAN_IDS.includes(plan) && (months === 1 || months === 3);
 
 /**
  * Opens Stripe Checkout for a plan. The backend sets the price (for the
  * user's own market) and checks the promo code; this only picks the plan.
  */
-export async function checkout(region: Region, plan: PaidTier, months: number, promo?: string): Promise<ActionResult> {
+export async function checkout(region: Region, plan: PlanID, months: number, promo?: string): Promise<ActionResult> {
   if (!valid(region, plan, months)) return { ok: false, error: "Choose a plan" };
   let url: string;
   try {
@@ -36,7 +38,7 @@ export async function manageBilling(): Promise<ActionResult> {
 }
 
 /** Moves a US subscription to another plan or period. */
-export async function switchPlan(plan: PaidTier, months: number): Promise<ActionResult> {
+export async function switchPlan(plan: PlanID, months: number): Promise<ActionResult> {
   if (!valid("us", plan, months)) return { ok: false, error: "Choose a plan" };
   try {
     await api.changePlan({ plan, months });

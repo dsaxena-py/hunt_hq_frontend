@@ -5,8 +5,8 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { checkPromoCode, checkout, switchPlan } from "@/app/(app)/billing/actions";
-import { LIMIT_ROWS, PRICES, REGION_NAMES, REGION_TERMS, TIER_BLURBS, TIER_NAMES, formatPrice, periodLabel, savings } from "@/lib/plans";
-import type { PaidTier, Plan, PlanLimits, Region, Tier } from "@/lib/types";
+import { REGION_NAMES, REGION_TERMS, TIER_NAMES, formatPrice, periodLabel, planID, productPlans } from "@/lib/plans";
+import type { Mode, PaidTier, Plan, Region, Tier } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
 import { buttonClass, inputClass } from "./ui";
@@ -61,27 +61,35 @@ function Segmented<T extends string | number>({
  * subscription start with free days.
  */
 export function PlanPicker({
+  product = "jobs",
   plan,
   tiers,
   market,
   enabled,
+  blocked,
   initialPromo = "",
 }: {
+  /** Jobs or College plans. */
+  product?: Mode;
   plan: Plan;
-  tiers: Record<Tier, PlanLimits>;
+  tiers: Record<Tier, Record<string, number>>;
   /** The user's market, from the backend. */
   market: Region;
   enabled: boolean;
+  /** Why plans can't be bought now (another product's paid plan is running). */
+  blocked?: string;
   /** A code from the link (?promo=), checked when the page opens. */
   initialPromo?: string;
 }) {
+  const { prices: PRICES, blurbs: TIER_BLURBS, rows: LIMIT_ROWS } = productPlans(product);
+  const savings = (r: Region, t: PaidTier) => Math.round((1 - PRICES[r][t][3] / (PRICES[r][t][1] * 3)) * 100);
   const subscribed = plan.paid && plan.renews;
   const hasPass = plan.paid && !plan.renews;
   // A subscription is managed on US prices and a pass on India's, whatever the market now.
   const region: Region = subscribed ? "us" : hasPass ? "in" : market;
   const [months, setMonths] = useState<Months>(plan.paid && plan.months === 3 ? 3 : 1);
   const [promo, setPromo] = useState<{ code: string; trialDays: number } | null>(null);
-  const canPromo = enabled && region === "us" && !plan.paid;
+  const canPromo = enabled && !blocked && region === "us" && !plan.paid;
   const order: Tier[] = ["free", "starter", "pro"];
 
   function cta(tier: Tier) {
@@ -93,12 +101,16 @@ export function PlanPicker({
     if (!enabled) {
       return <p className="text-sm text-neutral-500">Payments open soon.</p>;
     }
+    if (blocked) {
+      return <p className="text-sm text-neutral-500">{blocked}</p>;
+    }
+    const id = planID(product, t);
     if (subscribed) {
       if (plan.tier === t && plan.months === months) return <Current />;
       return (
         <ActionButton
           variant={t === "pro" ? "primary" : "secondary"}
-          action={() => switchPlan(t, months)}
+          action={() => switchPlan(id, months)}
           pendingText="Changing…"
           confirm={`Switch to ${name}, ${formatPrice(PRICES.us[t][months], "us")} ${periodLabel(months, "us")}? The difference is charged or credited now.`}
         >
@@ -115,7 +127,7 @@ export function PlanPicker({
     return (
       <ActionButton
         variant={t === "pro" ? "primary" : "secondary"}
-        action={() => checkout(region, t, months, canPromo ? promo?.code : undefined)}
+        action={() => checkout(region, id, months, canPromo ? promo?.code : undefined)}
         pendingText="Opening checkout…"
       >
         {label}

@@ -82,11 +82,41 @@ export function SignInForm() {
   );
 }
 
+const MODES = [
+  { value: "jobs", title: "A job", hint: "Fresh openings every 4 hours, prepared answers, interview prep." },
+  { value: "college", title: "A university place", hint: "Shortlist programs in the US, UK, Canada, Australia, Germany or India." },
+] as const;
+
+/** "What are you hunting?": Jobs or College hunt. ?mode=college picks College. */
+function ModeChoice({ initial }: { initial: string }) {
+  return (
+    <fieldset>
+      <legend className={label}>What are you hunting for?</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {MODES.map((m) => (
+          <label
+            key={m.value}
+            className="press relative flex cursor-pointer flex-col gap-0.5 rounded-2xl border border-neutral-200 bg-white/70 px-3.5 py-3 text-sm transition-colors has-[:checked]:border-neutral-900 has-[:checked]:ring-1 has-[:checked]:ring-neutral-900 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900/60 dark:has-[:checked]:border-neutral-100 dark:has-[:checked]:ring-neutral-100"
+          >
+            <input type="radio" name="mode" value={m.value} defaultChecked={initial === m.value} required className="sr-only" />
+            <span className="font-medium text-neutral-900 dark:text-neutral-100">{m.title}</span>
+            <span className="text-xs leading-snug text-neutral-500">{m.hint}</span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-neutral-500">You can switch later in your profile.</p>
+    </fieldset>
+  );
+}
+
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUp, null);
+  const params = useSearchParams();
   const f = fieldsOf(state);
+  const mode = f.mode || (params.get("mode") === "college" ? "college" : "jobs");
   return (
     <form action={action} className="space-y-4">
+      <ModeChoice key={mode} initial={mode} />
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="first_name" className={label}>

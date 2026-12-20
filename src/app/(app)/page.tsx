@@ -2,6 +2,7 @@ import { Search, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 
+import { CollegeDashboard } from "@/components/college/CollegeDashboard";
 import { CountUp } from "@/components/CountUp";
 import { MorningIllustration } from "@/components/illustrations";
 import { AutoRefresh } from "@/components/AutoRefresh";
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui";
 import { apiErrorMessage, getOPT, getProfile, listJobs } from "@/lib/api";
 import { formatPlainDate } from "@/lib/format";
+import { getModeCookie } from "@/lib/session";
 import { AUTO_LABEL } from "@/lib/features";
 
 const PAGE_SIZE = 30;
@@ -55,7 +57,30 @@ function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
 }
 
-export default function JobsPage({ searchParams }: PageProps<"/">) {
+/** Home: the jobs board, or the College dashboard in College mode. */
+export default function HomePage({ searchParams }: PageProps<"/">) {
+  return (
+    <Suspense fallback={<SkeletonList rows={3} />}>
+      <Home searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Home({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  if ((await getModeCookie()) === "college") {
+    const welcome = first((await searchParams).welcome) === "1";
+    return (
+      <PageTransition>
+        <Reveal fallback={<SkeletonList rows={3} />}>
+          <CollegeDashboard welcome={welcome} />
+        </Reveal>
+      </PageTransition>
+    );
+  }
+  return <JobsPage searchParams={searchParams} />;
+}
+
+function JobsPage({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   return (
     <PageTransition>
       <div className="space-y-8">

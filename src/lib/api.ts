@@ -33,7 +33,12 @@ import type {
   Profile,
   ProfileResponse,
   BillingState,
-  PaidTier,
+  CollegeProfile,
+  CollegeProgram,
+  Mode,
+  PlanID,
+  ProgramInput,
+  University,
   Region,
   Resume,
   ResumeReviewResponse,
@@ -152,9 +157,11 @@ export interface Session {
   expires_at: string;
   user: User;
   has_resume: boolean;
+  /** Has what the user's mode asks for first (a resume, or a College profile). */
+  onboarded?: boolean;
 }
 
-export const signUp = (body: { email: string; password: string; first_name: string; last_name: string }) =>
+export const signUp = (body: { email: string; password: string; first_name: string; last_name: string; mode: Mode }) =>
   request<Session>("/auth/signup", { method: "POST", body: JSON.stringify(body), auth: false });
 export const signIn = (body: { email: string; password: string }) =>
   request<Session>("/auth/signin", { method: "POST", body: JSON.stringify(body), auth: false });
@@ -188,19 +195,34 @@ export async function fetchAvatar(): Promise<Response | null> {
   }).catch(() => null);
   return res?.ok ? res : null;
 }
-export const getMe = () => request<{ user: User; has_resume: boolean }>("/auth/me");
+export const getMe = () => request<{ user: User; has_resume: boolean; onboarded?: boolean }>("/auth/me");
 
 export const getProfile = () => request<ProfileResponse>("/profile");
+
+// College hunt.
+export const setMode = (mode: Mode) =>
+  request<{ mode: Mode; onboarded: boolean }>("/account/mode", { method: "PATCH", body: JSON.stringify({ mode }) });
+export const getCollegeProfile = () => request<{ profile: CollegeProfile; ready: boolean }>("/college/profile");
+export const saveCollegeProfile = (body: CollegeProfile) =>
+  request<{ profile: CollegeProfile; ready: boolean }>("/college/profile", { method: "PUT", body: JSON.stringify(body) });
+export const searchUniversities = (q: string, country = "") =>
+  request<{ universities: University[] }>(`/universities?${new URLSearchParams({ q, country })}`);
+export const listPrograms = () => request<{ programs: CollegeProgram[] }>("/college/programs");
+export const addProgram = (body: ProgramInput & { university_id?: number; university?: string; country?: string }) =>
+  request<{ program: CollegeProgram }>("/college/programs", { method: "POST", body: JSON.stringify(body) });
+export const updateProgram = (id: number, body: ProgramInput) =>
+  request<{ program: CollegeProgram }>(`/college/programs/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteProgram = (id: number) => request<void>(`/college/programs/${id}`, { method: "DELETE" });
 
 // Plans and billing (Stripe). The backend makes the Stripe pages; the browser only follows their links.
 export const getBilling = () => request<BillingState>("/billing");
 /** What a promo code gives; throws an ApiError (404) with the reason when it can't be used. */
 export const checkPromo = (code: string) =>
   request<{ code: string; trial_days: number }>(`/billing/promo?code=${encodeURIComponent(code)}`);
-export const startCheckout = (body: { region: Region; plan: PaidTier; months: number; promo?: string }) =>
+export const startCheckout = (body: { region: Region; plan: PlanID; months: number; promo?: string }) =>
   request<{ url: string }>("/billing/checkout", { method: "POST", body: JSON.stringify(body) });
 export const openBillingPortal = () => request<{ url: string }>("/billing/portal", { method: "POST" });
-export const changePlan = (body: { plan: PaidTier; months: number }) =>
+export const changePlan = (body: { plan: PlanID; months: number }) =>
   request<void>("/billing/change", { method: "POST", body: JSON.stringify(body) });
 export const updateProfile = (body: Profile) =>
   request<ProfileResponse>("/profile", { method: "PUT", body: JSON.stringify(body) });

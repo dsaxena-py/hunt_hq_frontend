@@ -28,7 +28,10 @@ const sections: LegalSection[] = [
     title: "What Hunt HQ does",
     body: (
       <>
-        <p>{product} is a tool for your own job search. It:</p>
+        <p>
+          {product} is a tool for your own job search or university applications. When you create an account you choose Jobs or
+          College hunt, and you can switch in your profile. For jobs, it:
+        </p>
         <List>
           <li>finds job listings that match the searches you set up, and watches the job boards of companies you choose;</li>
           <li>uses AI to compare your resume with a job and suggest changes, and builds a tailored resume from the ones you pick;</li>
@@ -57,6 +60,13 @@ const sections: LegalSection[] = [
           )}
         </List>
         <p>
+          College hunt helps you shortlist university programs in the United States, the United Kingdom, Canada, Australia,
+          Germany and India, and keep their deadlines, statuses and notes in one place. Its university list comes from a public
+          directory and can be incomplete or out of date, and program details you add are only as current as their source:
+          always check requirements, fees and deadlines with the university. {product} doesn&apos;t apply to universities for you
+          and can&apos;t promise an admission.
+        </p>
+        <p>
           We may change, add or remove features over time. If a change takes away something important you pay for, we will tell
           you in advance.
         </p>
@@ -69,7 +79,7 @@ const sections: LegalSection[] = [
     body: (
       <List>
         <li>You must be at least {minimumAge} years old and legally able to enter into this agreement.</li>
-        <li>An account is for one person, applying for jobs for themselves. Don&apos;t share it or use it to apply on someone else&apos;s behalf.</li>
+        <li>An account is for one person, applying for jobs or to universities for themselves. Don&apos;t share it or use it to apply on someone else&apos;s behalf.</li>
         <li>Give accurate information and keep it up to date. Employers rely on what is sent in your name.</li>
         <li>
           Keep your password{EXTENSION ? " and the browser extension's connection" : ""} safe. You are responsible for what happens in your
@@ -87,18 +97,26 @@ const sections: LegalSection[] = [
           <li>
             <Term>Free trial.</Term> New accounts get a {trialDays}-day free trial, starting when you create your account. It
             includes Starter&apos;s features, with up to 10 prepared applications and 5 resume checks in total. You don&apos;t need to
-            give payment details to start it. One free trial per person.
+            give payment details to start it. One free trial per person; it covers Jobs and College hunt, and in College hunt it
+            includes College Starter&apos;s limits.
           </li>
           <li>
             <Term>After the trial</Term> you move to the Free plan unless you choose a paid one. The Free plan keeps one saved
             search and one watched company going, with a few resume checks, an interview prep, a mock interview and an offer negotiation plan each month. It doesn&apos;t prepare
-            or send applications. Nothing you saved is deleted.
+            or send applications. In College hunt, the Free plan keeps up to 5 programs on your shortlist. Nothing you saved is
+            deleted.
           </li>
           <li>
             <Term>Plans and limits.</Term> Paid plans (Starter and Pro) differ in how many searches, watched companies, prepared
             applications, resume checks, interview preps, mock interviews and offer negotiation plans they allow; the Plans page shows the current limits and prices before
             you pay. Monthly allowances count over the last 30 days. When you reach a limit, that feature waits until it frees up
             or you upgrade.
+          </li>
+          <li>
+            <Term>College plans.</Term> College hunt has its own paid plans (College Starter and College Pro), which differ in how
+            many programs your shortlist can hold. They can be bought from any country: in India as one-time passes in rupees,
+            everywhere else as subscriptions in US dollars, on the same terms as the plans below. An account holds one paid plan
+            at a time, Jobs or College: to change product, let the current plan end or cancel it first.
           </li>
           <li>
             <Term>More time.</Term> In the last 3 days of your trial or after it ends, you can ask us for more time from inside{" "}
@@ -123,7 +141,7 @@ const sections: LegalSection[] = [
             <Term>Where {product} is open.</Term> {product} searches for jobs and sells plans in the United States and India. We
             show the prices and jobs for the country on your profile or, if that isn&apos;t one of them, the country your connection
             comes from. Elsewhere you can still create an account and ask us to open in your country, but searches and plans
-            aren&apos;t available yet.
+            aren&apos;t available yet. College hunt and its plans are open in every country.
           </li>
           <li>
             <Term>India plans</Term> are one-time passes paid in rupees for 1 or 3 months. They don&apos;t renew: buy another pass

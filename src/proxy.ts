@@ -2,14 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { site } from "@/lib/site";
 
-// Must match SESSION_COOKIE and ONBOARDED_COOKIE in src/lib/session.ts (that module is server-only).
+// Must match SESSION_COOKIE, ONBOARDED_COOKIE and MODE_COOKIE in src/lib/session.ts (that module is server-only).
 const SESSION_COOKIE = "hunt_session";
 const ONBOARDED_COOKIE = "hunt_onboarded";
+const MODE_COOKIE = "hunt_mode";
 // Reachable signed out (and before onboarding).
 // /region: the visitor's market, for the landing page's pricing.
 const PUBLIC_PATHS = ["/signin", "/signup", "/forgot-password", "/reset-password", "/unsubscribe", "/unsubscribe/one-click", "/reply", "/privacy", "/terms", "/region", site.landingPath];
 // Reachable before a resume is uploaded.
-const ONBOARDING_PATHS = ["/welcome", "/profile/resume", "/delete-account"];
+const ONBOARDING_PATHS = ["/welcome", "/college/welcome", "/profile/resume", "/delete-account"];
 
 const isBlog = (path: string) => path === site.blogPath || path.startsWith(site.blogPath + "/");
 
@@ -53,7 +54,8 @@ export function proxy(request: NextRequest) {
       return NextResponse.next();
     }
     const url = request.nextUrl.clone();
-    url.pathname = "/welcome";
+    // College students start with their College profile, job seekers with a resume.
+    url.pathname = request.cookies.get(MODE_COOKIE)?.value === "college" ? "/college/welcome" : "/welcome";
     url.search = "";
     return NextResponse.redirect(url);
   }

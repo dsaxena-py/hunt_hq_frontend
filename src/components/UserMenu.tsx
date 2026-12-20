@@ -3,11 +3,12 @@ import Link from "next/link";
 
 import { signOut } from "@/app/auth-actions";
 import { getProfile, listAlerts } from "@/lib/api";
-import { getSessionToken } from "@/lib/session";
-import type { Alert, Plan, Trial } from "@/lib/types";
+import { getModeCookie, getSessionToken } from "@/lib/session";
+import type { Alert, Mode, Plan, Trial } from "@/lib/types";
 
 import { AlertsBell } from "./AlertsBell";
 import { Avatar } from "./Avatar";
+import { ModeSync } from "./ModeSync";
 import { NavLinks } from "./NavLinks";
 import { PlanChip } from "./PlanChip";
 import { buttonClass, iconButtonClass } from "./ui";
@@ -31,14 +32,18 @@ export async function UserMenu() {
   let avatarAt = 0;
   let alerts: Alert[] = [];
   let unread = 0;
+  // The cookie picks the menu; the account's mode wins when they differ (ModeSync).
+  const mode: Mode = await getModeCookie();
+  let accountMode: Mode = mode;
   try {
-    const [{ email, profile, trial: t, plan: p, is_admin, avatar_at }, a] = await Promise.all([
+    const [{ email, profile, trial: t, plan: p, college_plan, is_admin, avatar_at, mode: m }, a] = await Promise.all([
       getProfile(),
-      listAlerts().catch(() => ({ alerts: [], unread: 0 })),
+      mode === "jobs" ? listAlerts().catch(() => ({ alerts: [], unread: 0 })) : { alerts: [], unread: 0 },
     ]);
     name = profile.first_name || email;
     trial = t;
-    plan = p;
+    plan = mode === "college" ? college_plan : p;
+    accountMode = m ?? "jobs";
     admin = is_admin;
     avatarAt = avatar_at ?? 0;
     ({ alerts, unread } = a);
@@ -47,12 +52,13 @@ export async function UserMenu() {
   }
   return (
     <>
+      {accountMode !== mode && <ModeSync mode={accountMode} />}
       <nav aria-label="Main" className="mx-auto">
-        <NavLinks />
+        <NavLinks mode={mode} />
       </nav>
       <div className="flex items-center gap-1">
         {plan && <PlanChip plan={plan} trial={trial} />}
-        <AlertsBell alerts={alerts} unread={unread} />
+        {mode === "jobs" && <AlertsBell alerts={alerts} unread={unread} />}
         <Link
           href="/billing"
           transitionTypes={["nav-tab"]}
@@ -75,6 +81,8 @@ export async function UserMenu() {
               <span className="sr-only">Admin</span>
             </Link>
           )}
+          {mode === "jobs" && (
+          <>
           <Link
             href="/answers"
             transitionTypes={["nav-tab"]}
@@ -102,7 +110,9 @@ export async function UserMenu() {
             <MessageCircleQuestion className="size-4" strokeWidth={1.8} aria-hidden />
             <span className="sr-only">Will they reply?</span>
           </Link>
-          {EXTENSION && (
+          </>
+          )}
+          {EXTENSION && mode === "jobs" && (
           <Link
             href="/extension"
             transitionTypes={["nav-tab"]}

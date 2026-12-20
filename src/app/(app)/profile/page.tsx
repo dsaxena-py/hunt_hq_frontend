@@ -1,18 +1,67 @@
 import { Sparkles } from "lucide-react";
+import { Suspense } from "react";
 
-import { ProfileIllustration } from "@/components/illustrations";
+import { CollegeProfileForm } from "@/components/college/CollegeProfileForm";
+import { CampusIllustration, ProfileIllustration } from "@/components/illustrations";
+import { ModeSwitchCard } from "@/components/ModeSwitchCard";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { ProfileCompletion } from "@/components/ProfileCompletion";
 import { ProfileForm } from "@/components/ProfileForm";
 import { ResumeList } from "@/components/ResumeList";
 import { ErrorBox, PageHero, PageTransition, Reveal, SkeletonList } from "@/components/ui";
-import { apiErrorMessage, getProfile } from "@/lib/api";
+import { apiErrorMessage, getCollegeProfile, getProfile } from "@/lib/api";
+import { getModeCookie } from "@/lib/session";
 import { EXTENSION, profileMeter } from "@/lib/features";
 
 export const metadata = { title: "Profile · Hunt HQ" };
 
 export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
+  return (
+    <Suspense fallback={<SkeletonList rows={3} />}>
+      <ByMode searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ByMode({ searchParams }: { searchParams: PageProps<"/profile">["searchParams"] }) {
+  if ((await getModeCookie()) === "college") return <CollegeProfilePage />;
+  return <JobsProfilePage searchParams={searchParams} />;
+}
+
+function CollegeProfilePage() {
+  return (
+    <PageTransition>
+      <div className="space-y-6">
+        <PageHero eyebrow="Your profile" title={<>What you want <em>to study.</em></>} illustration={<CampusIllustration />}>
+          Your goals, studies so far and test scores, so each program can be checked against what you have.
+        </PageHero>
+        <Reveal fallback={<SkeletonList rows={3} />}>
+          <CollegeProfileView />
+        </Reveal>
+      </div>
+    </PageTransition>
+  );
+}
+
+async function CollegeProfileView() {
+  let data, college;
+  try {
+    [data, college] = await Promise.all([getProfile(), getCollegeProfile()]);
+  } catch (err) {
+    return <ErrorBox title="Couldn't load your profile" message={apiErrorMessage(err)} />;
+  }
+  return (
+    <div className="space-y-5">
+      <AvatarPicker name={data.profile.first_name || data.email} at={data.avatar_at ?? 0} />
+      <CollegeProfileForm initial={college.profile} />
+      <ModeSwitchCard mode="college" />
+      <DeleteAccount />
+    </div>
+  );
+}
+
+function JobsProfilePage({ searchParams }: { searchParams: PageProps<"/profile">["searchParams"] }) {
   return (
     <PageTransition>
       <div className="space-y-6">
@@ -54,6 +103,7 @@ async function ProfileView({ searchParams }: { searchParams: PageProps<"/profile
       <AvatarPicker name={data.profile.first_name || data.email} at={data.avatar_at ?? 0} />
       <ResumeList resumes={data.resumes ?? []} max={5} />
       <ProfileForm email={data.email} profile={data.profile} completion={profileMeter(data.completion)} india={data.region.region === "in"} />
+      <ModeSwitchCard mode="jobs" />
       <DeleteAccount />
     </div>
   );

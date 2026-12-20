@@ -2,6 +2,8 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
+import type { Mode } from "./types";
+
 /** httpOnly cookie holding the backend session token. */
 export const SESSION_COOKIE = "hunt_session";
 
@@ -45,6 +47,33 @@ export async function setOnboarded(done: boolean) {
     return;
   }
   jar.set(ONBOARDED_COOKIE, "1", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+}
+
+/**
+ * The user's mode ("college"; absent for Jobs), so the proxy and the pages
+ * know which dashboard and onboarding to show without asking the backend.
+ * The backend's users.mode is the truth: `ModeSync` fixes a stale cookie.
+ */
+export const MODE_COOKIE = "hunt_mode";
+
+export async function getModeCookie(): Promise<Mode> {
+  return (await cookies()).get(MODE_COOKIE)?.value === "college" ? "college" : "jobs";
+}
+
+/** Only callable from Server Actions and Route Handlers. */
+export async function setModeCookie(mode: Mode | undefined) {
+  const jar = await cookies();
+  if (mode !== "college") {
+    jar.delete(MODE_COOKIE);
+    return;
+  }
+  jar.set(MODE_COOKIE, "college", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

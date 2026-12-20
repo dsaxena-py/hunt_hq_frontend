@@ -395,7 +395,12 @@ export interface User {
   id: number;
   email: string;
   created_at: string;
+  /** What the user is hunting: a job or a university place. */
+  mode?: Mode;
 }
+
+/** Jobs or College hunt (users.mode in the backend). */
+export type Mode = "jobs" | "college";
 
 export type WorkAuthorization = "" | "citizen" | "permanent" | "visa" | "student" | "needs_permit";
 export type RemotePreference = "" | "any" | "remote" | "hybrid" | "onsite";
@@ -533,6 +538,9 @@ export interface ProfileResponse {
   region: RegionInfo;
   /** When the profile picture last changed (Unix ms), 0 without one. */
   avatar_at: number;
+  mode: Mode;
+  /** The College plan; `plan` is the Jobs plan. */
+  college_plan: Plan;
 }
 
 export type Tier = "free" | "trial" | "starter" | "pro";
@@ -591,10 +599,22 @@ export interface PlanLimits {
   offer_plans: number;
 }
 
+/** College hunt's limits (plans.CollegeLimits in the backend). */
+export interface CollegeLimits {
+  programs: number;
+  page_reads: number;
+  essay_reviews: number;
+}
+
 /** plans.Plan in the backend. */
 export interface Plan {
   tier: Tier;
+  /** "jobs" or "college". */
+  product?: Mode;
+  /** Jobs limits (all 0 on a College plan). */
   limits: PlanLimits;
+  /** College limits, on a College plan. */
+  college?: CollegeLimits;
   /** When a paid plan or the trial ends; for a renewing subscription, the next renewal. */
   until: string | null;
   months?: number;
@@ -610,9 +630,12 @@ export interface Plan {
 
 export type PlanUsage = PlanLimits;
 
+/** A paid plan as the backend names it. */
+export type PlanID = PaidTier | `college_${PaidTier}`;
+
 export interface BillingOffer {
   region: Region;
-  plan: PaidTier;
+  plan: PlanID;
   months: number;
   /** Cents or paise. */
   amount: number;
@@ -623,7 +646,8 @@ export interface BillingOffer {
 export interface Payment {
   id: number;
   created_at: string;
-  plan: PaidTier;
+  /** "starter", "pro", "college_starter" or "college_pro". */
+  plan: PlanID;
   months: number;
   renews: boolean;
   amount: number;
@@ -636,9 +660,15 @@ export interface Payment {
 export interface BillingState {
   /** Payments are set up on the backend. */
   enabled: boolean;
+  /** Follows the user's mode: Jobs or College plans. */
+  product: Mode;
   plan: Plan;
+  /** Jobs usage (zero in College mode). */
   usage: PlanUsage;
-  tiers: Record<Tier, PlanLimits>;
+  /** Jobs tiers (absent in College mode). */
+  tiers?: Record<Tier, PlanLimits>;
+  college_usage?: CollegeLimits;
+  college_tiers?: Record<Tier, CollegeLimits>;
   /** Prices of the user's market only (none where Hunt HQ isn't open). */
   offers: BillingOffer[];
   /** The user's market: "us", "in", or "" (not open yet). */
@@ -963,4 +993,77 @@ export interface MockInterview {
   turns: MockTurn[];
   /** Average of the graded answers (1-5), once done. */
   score: number;
+}
+
+// College hunt (internal/models/college.go in the backend).
+
+export type StudyLevel = "bachelor" | "master" | "phd";
+export type ProgramStatus = "researching" | "applying" | "submitted" | "admitted" | "waitlisted" | "rejected" | "accepted";
+
+export interface TestScore {
+  test: string;
+  score: string;
+  /** YYYY-MM-DD or "". */
+  date: string;
+  /** Not taken yet. */
+  planned: boolean;
+}
+
+/** GET/PUT /college/profile */
+export interface CollegeProfile {
+  updated_at?: string;
+  current_level: string;
+  institution: string;
+  field: string;
+  grade: string;
+  grade_scale: string;
+  graduation_year: number | null;
+  work_years: number | null;
+  tests: TestScore[];
+  target_level: StudyLevel | "";
+  target_fields: string[];
+  /** ISO codes: US, GB, CA, AU, DE, IN. */
+  target_countries: string[];
+  intake_term: string;
+  intake_year: number | null;
+  /** Yearly budget for tuition and living. */
+  budget: number | null;
+  budget_currency: string;
+}
+
+/** An entry of the built-in university directory. */
+export interface University {
+  id: number;
+  name: string;
+  country: string;
+  state: string;
+  website: string;
+}
+
+/** A program on the student's shortlist. */
+export interface CollegeProgram {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  university_id: number | null;
+  university: string;
+  country: string;
+  website: string;
+  program: string;
+  level: StudyLevel | "";
+  link: string;
+  /** YYYY-MM-DD or "". */
+  deadline: string;
+  status: ProgramStatus;
+  status_at: string | null;
+  notes: string;
+}
+
+export interface ProgramInput {
+  program?: string;
+  level?: string;
+  link?: string;
+  deadline?: string;
+  status?: string;
+  notes?: string;
 }

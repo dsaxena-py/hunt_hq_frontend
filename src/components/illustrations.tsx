@@ -436,3 +436,41 @@ export function LogoMark({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/** A university building with a mortarboard and letters: College hunt. */
+export function CampusIllustration(props: Props) {
+  return (
+    <Svg viewBox="0 0 360 240" {...props}>
+      <ellipse cx="180" cy="140" rx="160" ry="90" fill={sand} opacity="0.55" />
+      <g transform="translate(70 62)">
+        <g className="ill-float" style={i(0)}>
+          <path d="M0 52 L95 8 L190 52 Z" fill={sage} {...line} />
+          <rect x="0" y="52" width="190" height="14" fill={paper} {...line} />
+          {[18, 56, 94, 132, 170].map((x) => (
+            <rect key={x} x={x - 6} y="66" width="12" height="62" fill={paper} {...line} strokeWidth={1.8} />
+          ))}
+          <rect x="-8" y="128" width="206" height="14" rx="3" fill={stone} {...line} />
+          <circle cx="95" cy="34" r="8" fill={paper} {...line} strokeWidth={1.6} />
+          <path className="ill-draw" style={len(20, 1)} d="M95 29v5l4 3" {...line} strokeWidth={1.6} />
+        </g>
+      </g>
+      <g transform="translate(250 30) rotate(-12)">
+        <g className="ill-bob" style={i(1)}>
+          <path d="M0 18 L38 4 L76 18 L38 32 Z" fill={ink} stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M18 25v14c0 6 40 6 40 0V25" fill={clay} {...line} />
+          <path d="M66 21v22" {...line} />
+          <circle cx="66" cy="46" r="4" fill={clayDeep} {...line} strokeWidth={1.6} />
+        </g>
+      </g>
+      <g transform="translate(24 150) rotate(-8)">
+        <g className="ill-float" style={i(2)}>
+          <rect width="78" height="52" rx="6" fill={paper} {...line} />
+          <path d="M0 6 L39 30 L78 6" {...line} />
+          <circle cx="62" cy="40" r="7" fill={clay} {...line} strokeWidth={1.4} />
+        </g>
+      </g>
+      <Sparkle x={52} y={52} k={0} />
+      <Sparkle x={330} y={120} s={0.75} k={1} fill={sageDeep} />
+    </Svg>
+  );
+}

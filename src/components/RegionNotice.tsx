@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { getRegionRequest } from "@/lib/api";
 import { countryName } from "@/lib/format";
-import { getSessionToken } from "@/lib/session";
+import { getModeCookie, getSessionToken } from "@/lib/session";
 import type { RegionRequestState } from "@/lib/types";
 
 import { RegionRequestForm } from "./RegionRequestForm";
@@ -11,9 +11,11 @@ import { RegionRequestForm } from "./RegionRequestForm";
 /**
  * Shown at the top of every page to users in a country Hunt HQ isn't open in
  * yet (the backend decides, from the profile's country or the IP address).
+ * Jobs only: College hunt works from anywhere.
  */
 export async function RegionNotice() {
-  if (!(await getSessionToken())) return null;
+  // College hunt is open in every country.
+  if (!(await getSessionToken()) || (await getModeCookie()) === "college") return null;
   let state: RegionRequestState;
   try {
     state = await getRegionRequest();
