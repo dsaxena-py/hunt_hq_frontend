@@ -25,14 +25,20 @@ export function ProfileCompletion({ completion, compact }: { completion: Complet
           )}
           <div>
             <p className="font-medium text-neutral-900 dark:text-neutral-50">
-              {done ? (EXTENSION ? "Profile complete: auto apply is on" : "Profile complete") : `Profile ${percent}% complete`}
+              {EXTENSION
+                ? done
+                  ? "Profile complete: auto apply is on"
+                  : `Profile ${percent}% complete`
+                : done
+                  ? "Key details filled in"
+                  : `Key details: ${completion.done} of ${completion.total}`}
             </p>
             <p className="text-xs text-neutral-600 dark:text-neutral-400">
               {!EXTENSION ? (
                 done ? (
-                  "Prepared applications can fill in every detail from it."
+                  "Matching, visa badges and prepared answers have what they need. Everything else is optional."
                 ) : (
-                  "Fill in the details below so prepared applications don't leave gaps."
+                  "These power your match scores, visa badges and prepared answers. Everything else is optional."
                 )
               ) : done && compact ? (
                 "Every detail auto apply needs is filled in."
@@ -50,7 +56,9 @@ export function ProfileCompletion({ completion, compact }: { completion: Complet
             </p>
           </div>
         </div>
-        <span className="font-display text-3xl tabular-nums">{percent}%</span>
+        <span className="font-display text-3xl tabular-nums">
+          {EXTENSION ? `${percent}%` : `${completion.done}/${completion.total}`}
+        </span>
       </div>
       <div
         className="mt-4 h-2 overflow-hidden rounded-full bg-white/80 dark:bg-neutral-900/60"
@@ -58,7 +66,7 @@ export function ProfileCompletion({ completion, compact }: { completion: Complet
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        aria-label="Profile completeness"
+        aria-label={EXTENSION ? "Profile completeness" : "Key details filled in"}
       >
         <div
           className={`h-full rounded-full transition-[width] duration-700 ${done ? "bg-emerald-600" : "bg-amber-500"}`}

@@ -5,6 +5,8 @@ import { createContext, useActionState, useContext } from "react";
 import { saveProfile } from "@/app/(app)/profile/actions";
 import type { ActionResult, Completion, Profile } from "@/lib/types";
 
+import { ChevronDown } from "lucide-react";
+
 import { Card, SectionTitle, buttonClass, inputClass } from "./ui";
 import { EXTENSION } from "@/lib/features";
 
@@ -166,6 +168,123 @@ function Section({
   );
 }
 
+const SELF_ID_NOTE =
+  "US employers ask these on an optional form. Your choice is copied as-is, and Hunt HQ never guesses. “Prefer not to say” is always fine.";
+
+function StreetAddress({ f }: { f: Record<string, string> }) {
+  return (
+    <>
+      <Field name="address_line1" label="Street address" autoComplete="address-line1" f={f} />
+      <Field name="address_line2" label="Apartment, suite (optional)" autoComplete="address-line2" f={f} />
+    </>
+  );
+}
+
+function PostalCode({ f }: { f: Record<string, string> }) {
+  return <Field name="postal_code" label="ZIP / postal code" autoComplete="postal-code" f={f} />;
+}
+
+function PersonalFields({ f }: { f: Record<string, string> }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Field name="date_of_birth" label="Date of birth" type="date" autoComplete="bday" f={f} />
+      <Field name="citizenship" label="Citizenship" placeholder="United States" f={f} />
+    </div>
+  );
+}
+
+function SelfIDFields({ f }: { f: Record<string, string> }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Select
+        name="gender"
+        label="Gender"
+        f={f}
+        options={[["", "Not set"], ["male", "Male"], ["female", "Female"], ["non_binary", "Non-binary"], declineOption]}
+      />
+      <Select
+        name="ethnicity"
+        label="Race / ethnicity"
+        f={f}
+        options={[
+          ["", "Not set"],
+          ["hispanic", "Hispanic or Latino"],
+          ["white", "White"],
+          ["black", "Black or African American"],
+          ["asian", "Asian"],
+          ["native_american", "American Indian or Alaska Native"],
+          ["pacific_islander", "Native Hawaiian or Pacific Islander"],
+          ["two_or_more", "Two or more races"],
+          declineOption,
+        ]}
+      />
+      <Select
+        name="veteran"
+        label="Veteran status"
+        f={f}
+        options={[
+          ["", "Not set"],
+          ["not_veteran", "I am not a protected veteran"],
+          ["protected_veteran", "I am a protected veteran"],
+          declineOption,
+        ]}
+      />
+      <Select
+        name="disability"
+        label="Disability"
+        f={f}
+        options={[
+          ["", "Not set"],
+          ["no", "No, I don't have a disability"],
+          ["yes", "Yes, I have a disability"],
+          declineOption,
+        ]}
+      />
+    </div>
+  );
+}
+
+/**
+ * Without the extension: the details only some forms ask for, collapsed.
+ * Opens on its own when any of them is filled in, so saved values are seen.
+ * Closed <details> still submits its inputs, so saving never clears them.
+ */
+function ExtraDetails({ f }: { f: Record<string, string> }) {
+  const extra = ["address_line1", "address_line2", "postal_code", "date_of_birth", "citizenship", "gender", "ethnicity", "veteran", "disability"];
+  const filled = extra.filter((k) => f[k]).length;
+  return (
+    <Card id="extras" className="anim-rise scroll-mt-24 p-0!">
+      <details open={filled > 0} className="group">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-5 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block font-display text-2xl text-neutral-900 dark:text-neutral-100">Optional: extra form details</span>
+            <span className="mt-0.5 block text-sm text-neutral-500">
+              Street address, date of birth, citizenship and voluntary self-ID. Only some forms ask; add them if you want
+              prepared answers to include them.
+              {filled > 0 && ` ${filled} filled in.`}
+            </span>
+          </span>
+          <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="space-y-6 border-t border-neutral-200/80 p-5 dark:border-neutral-800">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <StreetAddress f={f} />
+            <PostalCode f={f} />
+          </div>
+          <PersonalFields f={f} />
+          <div id="self_id" className="scroll-mt-24 space-y-3">
+            <div>
+              <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200">Voluntary self-identification</p>
+              <p className="text-xs text-neutral-500">{SELF_ID_NOTE}</p>
+            </div>
+            <SelfIDFields f={f} />
+          </div>
+        </div>
+      </details>
+    </Card>
+  );
+}
+
 export function ProfileForm({
   email,
   profile,
@@ -202,25 +321,23 @@ export function ProfileForm({
               <input id="email" value={email} readOnly disabled className={`${inputClass} opacity-70`} />
             </div>
             <Field name="phone" label="Phone" type="tel" autoComplete="tel" placeholder="+1 555 010 0100" f={f} />
-            <Field name="address_line1" label="Street address" autoComplete="address-line1" f={f} />
-            <Field name="address_line2" label="Apartment, suite (optional)" autoComplete="address-line2" f={f} />
+            {EXTENSION && <StreetAddress f={f} />}
             <Field name="city" label="City" autoComplete="address-level2" f={f} />
-            <Field name="state" label="State / region" autoComplete="address-level1" f={f} />
-            <Field name="postal_code" label="ZIP / postal code" autoComplete="postal-code" f={f} />
+            <Field name="state" label={EXTENSION ? "State / region" : "State / region (optional)"} autoComplete="address-level1" f={f} />
+            {EXTENSION && <PostalCode f={f} />}
             <Field name="country" label="Country" autoComplete="country-name" f={f} />
           </div>
         </Section>
 
-        <Section
-          id="personal"
-          title="Personal details"
-          description="Some applications ask these. They're only filled in where a form asks for them."
-        >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field name="date_of_birth" label="Date of birth" type="date" autoComplete="bday" f={f} />
-            <Field name="citizenship" label="Citizenship" placeholder="United States" f={f} />
-          </div>
-        </Section>
+        {EXTENSION && (
+          <Section
+            id="personal"
+            title="Personal details"
+            description="Some applications ask these. They're only filled in where a form asks for them."
+          >
+            <PersonalFields f={f} />
+          </Section>
+        )}
 
         <Section id="links" title="Links">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -363,58 +480,17 @@ export function ProfileForm({
           indiaFields.map((k) => <input key={k} type="hidden" name={k} value={f[k] ?? ""} />)
         )}
 
-        <Section
-          id="self_id"
-          title="Voluntary self-identification"
-          description="US employers ask these on an optional form. Your choice is copied as-is, and Hunt HQ never guesses. “Prefer not to say” is always fine."
-        >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Select
-              name="gender"
-              label="Gender"
-              f={f}
-              options={[["", "Not set"], ["male", "Male"], ["female", "Female"], ["non_binary", "Non-binary"], declineOption]}
-            />
-            <Select
-              name="ethnicity"
-              label="Race / ethnicity"
-              f={f}
-              options={[
-                ["", "Not set"],
-                ["hispanic", "Hispanic or Latino"],
-                ["white", "White"],
-                ["black", "Black or African American"],
-                ["asian", "Asian"],
-                ["native_american", "American Indian or Alaska Native"],
-                ["pacific_islander", "Native Hawaiian or Pacific Islander"],
-                ["two_or_more", "Two or more races"],
-                declineOption,
-              ]}
-            />
-            <Select
-              name="veteran"
-              label="Veteran status"
-              f={f}
-              options={[
-                ["", "Not set"],
-                ["not_veteran", "I am not a protected veteran"],
-                ["protected_veteran", "I am a protected veteran"],
-                declineOption,
-              ]}
-            />
-            <Select
-              name="disability"
-              label="Disability"
-              f={f}
-              options={[
-                ["", "Not set"],
-                ["no", "No, I don't have a disability"],
-                ["yes", "Yes, I have a disability"],
-                declineOption,
-              ]}
-            />
-          </div>
-        </Section>
+        {EXTENSION ? (
+          <Section
+            id="self_id"
+            title="Voluntary self-identification"
+            description={SELF_ID_NOTE}
+          >
+            <SelfIDFields f={f} />
+          </Section>
+        ) : (
+          <ExtraDetails f={f} />
+        )}
 
         <div className="sticky bottom-4 z-10 flex items-center gap-3 rounded-[26px] border border-neutral-200/80 bg-white/85 p-2 shadow-[0_18px_40px_-18px_rgb(31_28_25/0.45)] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-900/85">
           <button type="submit" disabled={pending} className={buttonClass.primary}>

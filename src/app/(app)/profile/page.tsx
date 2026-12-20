@@ -7,6 +7,7 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { ResumeList } from "@/components/ResumeList";
 import { ErrorBox, PageHero, PageTransition, Reveal, SkeletonList } from "@/components/ui";
 import { apiErrorMessage, getProfile } from "@/lib/api";
+import { EXTENSION, profileMeter } from "@/lib/features";
 
 export const metadata = { title: "Profile · Hunt HQ" };
 
@@ -15,7 +16,9 @@ export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
     <PageTransition>
       <div className="space-y-6">
         <PageHero eyebrow="Your profile" title={<>The details we <em>apply with.</em></>} illustration={<ProfileIllustration />}>
-          Your resume and answers fill in every application, so you only type them once.
+          {EXTENSION
+            ? "Your resume and answers fill in every application, so you only type them once."
+            : "A few key details power your matches and prepared answers. The rest is optional."}
         </PageHero>
         <Reveal fallback={<SkeletonList rows={3} />}>
           <ProfileView searchParams={searchParams} />
@@ -40,13 +43,15 @@ async function ProfileView({ searchParams }: { searchParams: PageProps<"/profile
           <Sparkles className="mt-0.5 size-4 shrink-0 text-amber-300 dark:text-amber-600" aria-hidden />
           <p>
             <span className="font-display text-lg">Welcome to Hunt HQ.</span>{" "}
-            Fill in your profile and upload your resume, then add job searches on the Searches page.
+            {EXTENSION
+              ? "Fill in your profile and upload your resume, then add job searches on the Searches page."
+              : "Upload your resume and fill in the key details, then add job searches on the Searches page."}
           </p>
         </div>
       )}
-      <ProfileCompletion completion={data.completion} />
+      <ProfileCompletion completion={profileMeter(data.completion)} />
       <ResumeList resumes={data.resumes ?? []} max={5} />
-      <ProfileForm email={data.email} profile={data.profile} completion={data.completion} india={data.region.region === "in"} />
+      <ProfileForm email={data.email} profile={data.profile} completion={profileMeter(data.completion)} india={data.region.region === "in"} />
       <DeleteAccount />
     </div>
   );
