@@ -230,3 +230,29 @@ export async function readOneResumeAgain(id: number): Promise<ActionResult> {
   refresh();
   return { ok: true };
 }
+
+/** Max photo upload the browser sends; it shrinks pictures before sending, so this is only a guard. */
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+
+export async function uploadAvatar(fd: FormData): Promise<ActionResult> {
+  const file = fd.get("file");
+  if (!(file instanceof Blob) || file.size === 0) return { ok: false, error: "Choose a photo to upload." };
+  if (file.size > MAX_AVATAR_BYTES) return { ok: false, error: "That photo is over 5 MB." };
+  try {
+    await api.uploadAvatar(file);
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  refresh();
+  return { ok: true, message: "Photo updated." };
+}
+
+export async function removeAvatar(): Promise<ActionResult> {
+  try {
+    await api.deleteAvatar();
+  } catch (err) {
+    return { ok: false, error: api.apiErrorMessage(err) };
+  }
+  refresh();
+  return { ok: true, message: "Photo removed." };
+}

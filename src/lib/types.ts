@@ -531,6 +531,8 @@ export interface ProfileResponse {
   plan: Plan;
   /** The user's market: from the profile's country, else their IP address. */
   region: RegionInfo;
+  /** When the profile picture last changed (Unix ms), 0 without one. */
+  avatar_at: number;
 }
 
 export type Tier = "free" | "trial" | "starter" | "pro";

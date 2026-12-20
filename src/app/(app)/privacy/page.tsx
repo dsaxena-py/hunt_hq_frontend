@@ -52,6 +52,11 @@ const sections: LegalSection[] = [
             period, whether you&apos;re serving it and your last working day, and your current and expected CTC, if you give them.
           </li>
           <li>
+            <Term>Profile picture:</Term> a photo, if you add one. We crop it, shrink it and save it again as a small image, which
+            removes details stored inside photo files (such as where it was taken). It&apos;s shown only to you, in the app&apos;s
+            header, and is never sent to employers or to an AI provider. Removing it on your Profile page deletes it.
+          </li>
+          <li>
             <Term>Voluntary self-identification:</Term> gender, race or ethnicity, veteran status and disability status, if you
             choose to give them. &ldquo;Prefer not to say&rdquo; is always an option. See{" "}
             <a href="#sensitive" className="underline underline-offset-4">

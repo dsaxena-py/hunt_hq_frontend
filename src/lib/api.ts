@@ -171,6 +171,23 @@ export const resetPassword = (body: { token: string; password: string }) =>
 /** Deletes the account and all its data. 403 when the password is wrong. */
 export const deleteAccount = (password: string) =>
   request<void>("/account", { method: "DELETE", body: JSON.stringify({ password }) });
+/** Sets the profile picture (the backend crops it square and re-encodes it as a small JPEG). */
+export const uploadAvatar = (file: Blob) => {
+  const fd = new FormData();
+  fd.set("file", file, "avatar.jpg");
+  return request<{ avatar_at: number }>("/profile/avatar", { method: "PUT", body: fd });
+};
+export const deleteAvatar = () => request<void>("/profile/avatar", { method: "DELETE" });
+/** The profile picture's bytes for the /avatar route, or null when there is none or no session. */
+export async function fetchAvatar(): Promise<Response | null> {
+  const token = await getSessionToken();
+  if (!token) return null;
+  const res = await fetch(`${baseURL()}/api/v1/profile/avatar`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  }).catch(() => null);
+  return res?.ok ? res : null;
+}
 export const getMe = () => request<{ user: User; has_resume: boolean }>("/auth/me");
 
 export const getProfile = () => request<ProfileResponse>("/profile");

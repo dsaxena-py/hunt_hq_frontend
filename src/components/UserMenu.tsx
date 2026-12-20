@@ -7,6 +7,7 @@ import { getSessionToken } from "@/lib/session";
 import type { Alert, Plan, Trial } from "@/lib/types";
 
 import { AlertsBell } from "./AlertsBell";
+import { Avatar } from "./Avatar";
 import { NavLinks } from "./NavLinks";
 import { PlanChip } from "./PlanChip";
 import { buttonClass, iconButtonClass } from "./ui";
@@ -27,10 +28,11 @@ export async function UserMenu() {
   let trial: Trial | undefined;
   let plan: Plan | undefined;
   let admin = false;
+  let avatarAt = 0;
   let alerts: Alert[] = [];
   let unread = 0;
   try {
-    const [{ email, profile, trial: t, plan: p, is_admin }, a] = await Promise.all([
+    const [{ email, profile, trial: t, plan: p, is_admin, avatar_at }, a] = await Promise.all([
       getProfile(),
       listAlerts().catch(() => ({ alerts: [], unread: 0 })),
     ]);
@@ -38,6 +40,7 @@ export async function UserMenu() {
     trial = t;
     plan = p;
     admin = is_admin;
+    avatarAt = avatar_at ?? 0;
     ({ alerts, unread } = a);
   } catch {
     // Fall back to a generic label; the page itself shows any error.
@@ -116,9 +119,7 @@ export async function UserMenu() {
           transitionTypes={["nav-tab"]}
           className="press flex items-center gap-2 rounded-full py-1 pr-1 pl-1 text-sm text-neutral-700 hover:bg-neutral-900/5 sm:pr-3 dark:text-neutral-300 dark:hover:bg-white/5"
         >
-          <span className="grid size-8 place-items-center rounded-full bg-amber-100 font-display text-base text-amber-900 ring-2 ring-white dark:bg-amber-900 dark:text-amber-100 dark:ring-neutral-900">
-            {(name.trim()[0] ?? "?").toUpperCase()}
-          </span>
+          <Avatar name={name} at={avatarAt} />
           <span className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
         </Link>
         <form action={signOut}>

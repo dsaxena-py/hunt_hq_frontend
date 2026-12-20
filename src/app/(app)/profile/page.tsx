@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 
 import { ProfileIllustration } from "@/components/illustrations";
+import { AvatarPicker } from "@/components/AvatarPicker";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { ProfileCompletion } from "@/components/ProfileCompletion";
 import { ProfileForm } from "@/components/ProfileForm";
@@ -50,6 +51,7 @@ async function ProfileView({ searchParams }: { searchParams: PageProps<"/profile
         </div>
       )}
       <ProfileCompletion completion={profileMeter(data.completion)} />
+      <AvatarPicker name={data.profile.first_name || data.email} at={data.avatar_at ?? 0} />
       <ResumeList resumes={data.resumes ?? []} max={5} />
       <ProfileForm email={data.email} profile={data.profile} completion={profileMeter(data.completion)} india={data.region.region === "in"} />
       <DeleteAccount />
