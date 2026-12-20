@@ -191,6 +191,12 @@ const sections: LegalSection[] = [
             to read a program&apos;s public web page when you ask: our server downloads the page at the link you gave (only
             public pages; nothing about you is sent to the university&apos;s site beyond a normal page request from our server);
           </li>
+          <li>
+            to show universities&apos; courses: when you open a university or a course whose page hasn&apos;t been read recently,
+            our server downloads public pages from the university&apos;s own website and the course list and details are kept for
+            everyone who uses {product}, with nothing about you in them. We note which universities and courses you had read, and
+            when, only to limit how many new reads one person can start a day;
+          </li>
           <li>to keep your account secure, prevent abuse, and fix problems;</li>
           <li>to tell you about important changes to {product}, your trial or your subscription.</li>
         </List>
@@ -248,6 +254,10 @@ const sections: LegalSection[] = [
           When you have a College hunt program&apos;s page read, we send Anthropic only the text of that page, its address and the
           university&apos;s name, never anything about you. The details it finds are checked against the page and shown with the
           page&apos;s own words; nothing is added to your shortlist until you confirm it.
+        </p>
+        <p>
+          When a university&apos;s course list or a course&apos;s page is read, we send Anthropic only those public pages (their
+          text, links and addresses) and the university&apos;s name, never anything about you.
         </p>
         <p>
           When you ask for an essay review or a first draft, we send Anthropic the essay&apos;s text, the university&apos;s question

@@ -66,7 +66,10 @@ const sections: LegalSection[] = [
           directory and can be incomplete or out of date, and program details you add are only as current as their source:
           always check requirements, fees and deadlines with the university. When you have a program&apos;s page read, an AI
           model reads the page and we keep only details it can quote from it, but it can still misread or miss something, and
-          pages change: what it finds is a starting point for you to check, not a statement from the university. Deadline
+          pages change: what it finds is a starting point for you to check, not a statement from the university. The same goes
+          for university course lists and course details: they are read from each university&apos;s own website by an AI model
+          and shared by everyone using {product}, they can be incomplete, out of date or wrong (for example a course the
+          university no longer offers), and a value the page doesn&apos;t state is shown as not published, never estimated. Deadline
           reminders follow the dates you saved and may arrive late or not at all, so don&apos;t rely on them alone. Essay
           reviews and drafts are suggestions: drafts use only the facts you give, but you are responsible for what you submit,
           for checking it is true and your own, and for following each university&apos;s rules on AI help.{" "}

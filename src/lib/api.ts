@@ -49,7 +49,9 @@ import type {
   Scholarship,
   VisaView,
   ChecklistItem,
-  University,
+  UniversityHit,
+  UniversityView,
+  CourseView,
   Region,
   Resume,
   ResumeReviewResponse,
@@ -216,8 +218,26 @@ export const setMode = (mode: Mode) =>
 export const getCollegeProfile = () => request<{ profile: CollegeProfile; ready: boolean }>("/college/profile");
 export const saveCollegeProfile = (body: CollegeProfile) =>
   request<{ profile: CollegeProfile; ready: boolean }>("/college/profile", { method: "PUT", body: JSON.stringify(body) });
-export const searchUniversities = (q: string, country = "") =>
-  request<{ universities: University[] }>(`/universities?${new URLSearchParams({ q, country })}`);
+/** Searches the directory in any of the countries (all six when none) and ranks universities with courses in the fields first. */
+export function searchUniversities(q: string, countries: string[] = [], fields: string[] = []) {
+  const sp = new URLSearchParams({ q });
+  for (const c of countries) sp.append("country", c);
+  for (const f of fields) sp.append("field", f);
+  return request<{ universities: UniversityHit[] }>(`/universities?${sp}`);
+}
+/** A university and its courses; opening it starts reading its course list when that's due. */
+export function getUniversity(id: number, filter: { q?: string; level?: string; fields?: string[] } = {}) {
+  const sp = new URLSearchParams();
+  if (filter.q) sp.set("q", filter.q);
+  if (filter.level) sp.set("level", filter.level);
+  for (const f of filter.fields ?? []) sp.append("field", f);
+  return request<UniversityView>(`/universities/${id}?${sp}`);
+}
+export const readUniversityCourses = (id: number) => request<UniversityView>(`/universities/${id}/courses/read`, { method: "POST" });
+/** A course and what its page states; opening it starts reading the page when that's due. */
+export const getCourse = (id: number) => request<CourseView>(`/courses/${id}`);
+export const readCoursePage = (id: number) => request<CourseView>(`/courses/${id}/read`, { method: "POST" });
+export const addCourse = (id: number) => request<{ program: CollegeProgram }>(`/courses/${id}/add`, { method: "POST" });
 export const listPrograms = () => request<{ programs: CollegeProgram[] }>("/college/programs");
 export const addProgram = (body: ProgramInput & { university_id?: number; university?: string; country?: string }) =>
   request<{ program: CollegeProgram }>("/college/programs", { method: "POST", body: JSON.stringify(body) });

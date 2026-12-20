@@ -1042,6 +1042,70 @@ export interface University {
   country: string;
   state: string;
   website: string;
+  /** The course list read from the university's site: "", reading, ready or failed. */
+  courses_status?: ReadStatus;
+  courses_error?: string;
+  courses_at?: string | null;
+  courses_pages?: string[];
+}
+
+/** A search result: how many courses are known, and how many match the field filter. */
+export interface UniversityHit extends University {
+  courses: number;
+  field_courses: number;
+}
+
+/** A course in a university's list. */
+export interface CourseRow {
+  id: number;
+  name: string;
+  level: string;
+  /** Hunt HQ's sorting label, not a fact from the page. */
+  subject: string;
+  link: string;
+  /** The student's program for this course, when it's on the shortlist. */
+  program_id: number | null;
+}
+
+export interface UniversityView {
+  university: University;
+  courses: CourseRow[];
+  total: number;
+  /** Why a read didn't start (daily cap, not available). */
+  note: string;
+  can_read: boolean;
+}
+
+export interface Course {
+  id: number;
+  university_id: number;
+  name: string;
+  level: string;
+  subject: string;
+  link: string;
+  listed_on: string;
+  source: string;
+  detail_status: ReadStatus;
+  detail_error: string;
+  detail_at: string | null;
+  detail_link: string;
+}
+
+/** What a course's page states; averages hold admitted students' averages in min_score. */
+export interface CourseDetails extends ProgramDetails {
+  summary?: Quoted;
+  intake_size?: Quoted;
+  living_cost?: Quoted;
+  averages?: PageTest[] | null;
+}
+
+export interface CourseView {
+  course: Course;
+  details: CourseDetails;
+  university: { id: number; name: string; country: string; website: string };
+  program_id: number | null;
+  note: string;
+  can_read: boolean;
 }
 
 /** A program on the student's shortlist. */
