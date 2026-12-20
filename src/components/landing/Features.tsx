@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { BarChart3, Bell, Check, FileText, Globe2, MessagesSquare, Puzzle, Wand2 } from "lucide-react";
-import { useRef, type ComponentType, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type ComponentType, type PointerEvent } from "react";
 
 import { SectionHead, ease, frame, useScrubbed, useStep, useWide } from "./scroll";
 
@@ -52,30 +52,69 @@ const features: Feature[] = [
   },
 ];
 
+/** Where the heading and the cards pin, in px: below the fixed nav, with a gap between heading and cards. */
+const TOP = 80;
+const GAP = 24;
+const STEP = 12; // each card sticks this much lower than the one before
+
 export function Features() {
   const list = useRef<HTMLUListElement>(null);
+  const head = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: list, offset: ["start start", "end end"] });
+  const { scrollY } = useScroll();
   const wide = useWide();
+  // The heading's height when it stays pinned above the cards; null when the window is too short for both.
+  const [headH, setHeadH] = useState<number | null>(null);
+
+  useEffect(() => {
+    const measure = () => {
+      if (!list.current || !head.current) return;
+      const h = head.current.offsetHeight;
+      const card = Math.max(...Array.from(list.current.children, (c) => (c as HTMLElement).offsetHeight));
+      const need = TOP + h + GAP + card + (features.length - 1) * STEP + 8;
+      setHeadH(window.matchMedia("(min-width: 768px)").matches && window.innerHeight >= need ? h : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (head.current) ro.observe(head.current);
+    if (list.current) ro.observe(list.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  // Fade the pinned heading out as the last card scrolls up past it.
+  const headO = useTransform(scrollY, () => {
+    const last = list.current?.lastElementChild;
+    if (headH === null || !last) return 1;
+    const stuck = TOP + headH + GAP + (features.length - 1) * STEP;
+    return Math.min(1, Math.max(0, 1 - (stuck - last.getBoundingClientRect().top) / (GAP + 80)));
+  });
 
   return (
     <section id="features" className={`relative scroll-mt-24 py-24 ${frame}`}>
-      <SectionHead
-        eyebrow="Features"
-        title="Everything between the posting"
-        accent="and the interview."
-        text="Built for the parts of a job hunt that eat your evenings, and careful about the parts that should stay yours."
-      />
-      {/* On wide screens each card sticks a little lower than the one before, so they stack as you scroll. */}
-      <ul ref={list} className="mt-14 space-y-6 md:space-y-0">
+      <motion.div ref={head} style={headH === null ? undefined : { opacity: headO, top: TOP }} className={headH === null ? "" : "sticky"}>
+        <SectionHead
+          eyebrow="Features"
+          title="Everything between the posting"
+          accent="and the interview."
+          text="Built for the parts of a job hunt that eat your evenings, and careful about the parts that should stay yours."
+        />
+      </motion.div>
+      {/* On wide screens each card sticks a little lower than the one before, so they stack as you scroll;
+          on tall enough windows they stack below the pinned heading. */}
+      <ul ref={list} className="relative mt-14 space-y-6 md:space-y-0">
         {features.map((f, i) => (
-          <Card key={f.title} f={f} i={i} stack={scrollYProgress} wide={wide} />
+          <Card key={f.title} f={f} i={i} stack={scrollYProgress} wide={wide} top={(headH === null ? TOP : TOP + headH + GAP) + i * STEP} />
         ))}
       </ul>
     </section>
   );
 }
 
-function Card({ f, i, stack, wide }: { f: Feature; i: number; stack: MotionValue<number>; wide: boolean }) {
+function Card({ f, i, stack, wide, top }: { f: Feature; i: number; stack: MotionValue<number>; wide: boolean; top: number }) {
   const ref = useRef<HTMLLIElement>(null);
   const n = features.length;
   const last = i === n - 1;
@@ -97,12 +136,12 @@ function Card({ f, i, stack, wide }: { f: Feature; i: number; stack: MotionValue
   };
 
   return (
-    <li ref={ref} className={`md:sticky ${last ? "" : "md:mb-[28vh]"}`} style={{ top: `calc(6rem + ${i * 1.25}rem)` }}>
+    <li ref={ref} className={`md:sticky ${last ? "" : "md:mb-[28vh]"}`} style={{ top }}>
       <motion.div style={{ scale: enter, rotate }} className="origin-top">
         <motion.article
           onPointerMove={spot}
           style={{ scale }}
-          className="spotlight group relative grid origin-top grid-cols-1 items-center gap-8 overflow-hidden rounded-[30px] border border-neutral-200/80 bg-white/95 p-6 shadow-[0_30px_60px_-40px_rgb(31_28_25/0.45)] backdrop-blur sm:p-8 md:min-h-[340px] md:grid-cols-[1fr_1.1fr] md:gap-12 lg:min-h-[380px] lg:p-12 xl:gap-20 dark:border-neutral-800 dark:bg-neutral-900/95"
+          className="spotlight group relative grid origin-top grid-cols-1 items-center gap-8 overflow-hidden rounded-[30px] border border-neutral-200/80 bg-white/95 p-6 shadow-[0_30px_60px_-40px_rgb(31_28_25/0.45)] backdrop-blur sm:p-8 md:min-h-[340px] md:grid-cols-[1fr_1.1fr] md:gap-12 lg:min-h-[clamp(320px,calc(100vh-400px),380px)] lg:p-12 xl:gap-20 dark:border-neutral-800 dark:bg-neutral-900/95"
         >
           <div className="relative">
             <div className="flex items-center justify-between">
