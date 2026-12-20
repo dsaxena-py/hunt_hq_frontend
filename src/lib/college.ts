@@ -2,7 +2,7 @@
  * College hunt: option lists and labels. The allowed values match the
  * backend's internal/colleges/validate.go; keep the two in step.
  */
-import type { CollegeProfile, ProgramStatus, StudyLevel } from "./types";
+import type { CollegeProfile, EssayKind, LetterStatus, ProgramStatus, StudyLevel } from "./types";
 
 /** Study destinations, in the order the app lists them. */
 export const COLLEGE_COUNTRIES = [
@@ -99,6 +99,48 @@ export function deadlineLabel(date: string, today = todayISO()) {
   return `${day} (in ${d} days)`;
 }
 
+export const ESSAY_KINDS: { value: EssayKind; label: string; hint: string }[] = [
+  { value: "sop", label: "Statement of purpose", hint: "Mostly for master's and PhD: your background, why this field and program, your goals." },
+  { value: "personal_statement", label: "Personal statement", hint: "UCAS or US undergraduate: why the subject and what you've done to explore it." },
+  { value: "motivation_letter", label: "Motivation letter", hint: "Germany (Motivationsschreiben): a formal one-page letter on why this program." },
+  { value: "essay", label: "Essay", hint: "A university's own question, answered within its word limit." },
+];
+export const essayKindLabel = (k: string) => ESSAY_KINDS.find((x) => x.value === k)?.label ?? "Essay";
+
+export const FACT_TOPICS = [
+  { value: "why_program", label: "Why this program" },
+  { value: "background", label: "Studies" },
+  { value: "project", label: "Project" },
+  { value: "work", label: "Work" },
+  { value: "achievement", label: "Achievement" },
+  { value: "goal", label: "Goal" },
+  { value: "why_country", label: "Why this country" },
+  { value: "other", label: "Other" },
+] as const;
+export const factTopicLabel = (t: string) => FACT_TOPICS.find((x) => x.value === t)?.label ?? "Other";
+
+/** Matches the backend's colleges.MinReviewWords. */
+export const MIN_REVIEW_WORDS = 40;
+
+export const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
+
+export const LETTER_STATUSES: { value: LetterStatus; label: string }[] = [
+  { value: "to_ask", label: "To ask" },
+  { value: "asked", label: "Asked" },
+  { value: "agreed", label: "Agreed" },
+  { value: "submitted", label: "Submitted" },
+  { value: "declined", label: "Declined" },
+];
+export const letterStatusLabel = (s: string) => LETTER_STATUSES.find((x) => x.value === s)?.label ?? s;
+
+export const RELATIONS = [
+  { value: "professor", label: "Professor or teacher" },
+  { value: "supervisor", label: "Research or thesis supervisor" },
+  { value: "manager", label: "Manager" },
+  { value: "colleague", label: "Colleague" },
+  { value: "other", label: "Other" },
+] as const;
+
 export const emptyCollegeProfile = (): CollegeProfile => ({
   current_level: "",
   institution: "",
@@ -116,3 +158,35 @@ export const emptyCollegeProfile = (): CollegeProfile => ({
   budget: null,
   budget_currency: "",
 });
+
+/**
+ * A request email the student sends a recommender themselves (a template,
+ * never Claude): the programs and their due dates, and what they can send.
+ */
+export function letterRequestEmail(
+  recommender: { name: string },
+  letters: { university: string; program: string; due: string; deadline: string }[],
+  studentName: string,
+) {
+  const lines = letters.map((l) => {
+    const due = l.due || l.deadline;
+    const when = due ? `: due ${new Date(`${due}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}` : "";
+    return `- ${[l.university, l.program].filter(Boolean).join(", ")}${when}`;
+  });
+  const subject = "Request for a recommendation letter";
+  const body = [
+    `Dear ${recommender.name},`,
+    "",
+    `I'm applying to the following ${letters.length === 1 ? "program" : "programs"}, and I would be very grateful if you could write a recommendation letter for me:`,
+    "",
+    ...lines,
+    "",
+    "If you agree, the universities will email you a link to upload the letter. I'm happy to send my CV, transcript, statement of purpose and a short summary of the work we did together, whatever would help.",
+    "",
+    "Thank you for considering it.",
+    "",
+    "Best regards,",
+    studentName || "[your name]",
+  ].join("\n");
+  return { subject, body };
+}

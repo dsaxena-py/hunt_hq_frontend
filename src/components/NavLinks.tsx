@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Briefcase, CalendarClock, Compass, GraduationCap, KanbanSquare, Landmark, Send } from "lucide-react";
+import { BarChart3, Briefcase, CalendarClock, Compass, FilePen, GraduationCap, KanbanSquare, Landmark, Mail, Send } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +18,8 @@ const jobLinks = [
 const collegeLinks = [
   { href: "/", label: "Shortlist", icon: GraduationCap, match: (p: string) => p === "/" || p.startsWith("/college/programs") },
   { href: "/college/deadlines", label: "Deadlines", icon: CalendarClock, match: (p: string) => p.startsWith("/college/deadlines") },
+  { href: "/college/essays", label: "Essays", icon: FilePen, match: (p: string) => p.startsWith("/college/essays") },
+  { href: "/college/letters", label: "Letters", icon: Mail, match: (p: string) => p.startsWith("/college/letters") },
   { href: "/college/universities", label: "Universities", icon: Landmark, match: (p: string) => p.startsWith("/college/universities") },
 ];
 

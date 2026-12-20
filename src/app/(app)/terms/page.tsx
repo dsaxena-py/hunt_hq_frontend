@@ -61,12 +61,14 @@ const sections: LegalSection[] = [
         </List>
         <p>
           College hunt helps you shortlist university programs in the United States, the United Kingdom, Canada, Australia,
-          Germany and India, and keep their deadlines, statuses and notes in one place. Its university list comes from a public
+          Germany and India, keep their deadlines, statuses and notes in one place, write and review your essays, and track recommendation letters. Its university list comes from a public
           directory and can be incomplete or out of date, and program details you add are only as current as their source:
           always check requirements, fees and deadlines with the university. When you have a program&apos;s page read, an AI
           model reads the page and we keep only details it can quote from it, but it can still misread or miss something, and
           pages change: what it finds is a starting point for you to check, not a statement from the university. Deadline
-          reminders follow the dates you saved and may arrive late or not at all, so don&apos;t rely on them alone.{" "}
+          reminders follow the dates you saved and may arrive late or not at all, so don&apos;t rely on them alone. Essay
+          reviews and drafts are suggestions: drafts use only the facts you give, but you are responsible for what you submit,
+          for checking it is true and your own, and for following each university&apos;s rules on AI help.{" "}
           {product} doesn&apos;t apply to universities for you and can&apos;t promise an admission.
         </p>
         <p>
@@ -106,7 +108,7 @@ const sections: LegalSection[] = [
           <li>
             <Term>After the trial</Term> you move to the Free plan unless you choose a paid one. The Free plan keeps one saved
             search and one watched company going, with a few resume checks, an interview prep, a mock interview and an offer negotiation plan each month. It doesn&apos;t prepare
-            or send applications. In College hunt, the Free plan keeps up to 5 programs on your shortlist and reads 2 program pages a month. Nothing you saved is
+            or send applications. In College hunt, the Free plan keeps up to 5 programs on your shortlist reads 2 program pages and reviews or drafts 1 essay a month. Nothing you saved is
             deleted.
           </li>
           <li>
@@ -117,7 +119,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>College plans.</Term> College hunt has its own paid plans (College Starter and College Pro), which differ in how
-            many programs your shortlist can hold and how many program pages can be read a month. They can be bought from any country: in India as one-time passes in rupees,
+            many programs your shortlist can hold and how many program pages can be read and essays reviewed or drafted a month. They can be bought from any country: in India as one-time passes in rupees,
             everywhere else as subscriptions in US dollars, on the same terms as the plans below. An account holds one paid plan
             at a time, Jobs or College: to change product, let the current plan end or cancel it first.
           </li>

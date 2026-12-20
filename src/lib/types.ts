@@ -1134,6 +1134,122 @@ export interface ProgramView {
   program: CollegeProgram;
   checks: TestCheck[] | null;
   can_read: boolean;
+  essays: EssaySummary[];
+  letters: { id: number; recommender_id: number; name: string; status: LetterStatus; due: string }[];
+}
+
+export type EssayKind = "sop" | "personal_statement" | "motivation_letter" | "essay";
+/** Claude's work on an essay: "", working, ready or failed. */
+export type EssayWork = "" | "working" | "ready" | "failed";
+
+export interface EssayFact {
+  key: string;
+  topic: string;
+  text: string;
+}
+
+export interface ReviewPoint {
+  quote: string;
+  comment: string;
+  suggestion: string;
+}
+
+export interface EssayReview {
+  summary?: string;
+  strengths?: ReviewPoint[] | null;
+  issues?: ReviewPoint[] | null;
+  structure?: { item: string; status: "ok" | "weak" | "missing"; note: string }[] | null;
+  words?: number;
+}
+
+export interface EssayDraft {
+  paragraphs?: { text: string; uses: string[] }[] | null;
+  missing?: string[] | null;
+  words?: number;
+}
+
+export interface CollegeEssay {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  program_id: number | null;
+  kind: EssayKind;
+  title: string;
+  language: "en" | "de";
+  prompt: string;
+  word_limit: number;
+  text: string;
+  facts: EssayFact[];
+  review_status: EssayWork;
+  review_error: string;
+  reviewed_at: string | null;
+  review: EssayReview;
+  review_stale: boolean;
+  draft_status: EssayWork;
+  draft_error: string;
+  drafted_at: string | null;
+  draft: EssayDraft;
+}
+
+export interface EssaySummary {
+  id: number;
+  updated_at: string;
+  program_id: number | null;
+  kind: EssayKind;
+  title: string;
+  language: string;
+  word_limit: number;
+  words: number;
+  review_status: EssayWork;
+  university: string;
+  program: string;
+}
+
+export interface EssayView {
+  essay: CollegeEssay;
+  words: number;
+  university: string;
+  program: string;
+  profile_facts: EssayFact[];
+  can_help: boolean;
+}
+
+export interface EssayInput {
+  program_id?: number;
+  kind?: string;
+  title?: string;
+  language?: string;
+  prompt?: string;
+  word_limit?: number;
+  text?: string;
+  facts?: { topic: string; text: string }[];
+}
+
+export type LetterStatus = "to_ask" | "asked" | "agreed" | "submitted" | "declined";
+
+export interface LetterRequest {
+  id: number;
+  updated_at: string;
+  recommender_id: number;
+  program_id: number;
+  status: LetterStatus;
+  status_at: string | null;
+  due: string;
+  notes: string;
+  university: string;
+  program: string;
+  deadline: string;
+}
+
+export interface Recommender {
+  id: number;
+  name: string;
+  email: string;
+  title: string;
+  organization: string;
+  relation: string;
+  notes: string;
+  letters: LetterRequest[];
 }
 
 export interface ProgramInput {

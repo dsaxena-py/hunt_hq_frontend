@@ -1,4 +1,5 @@
-import { AlertTriangle, ExternalLink, FileSearch, RotateCw, Trash2 } from "lucide-react";
+import { AlertTriangle, ExternalLink, FilePen, FileSearch, Mail, RotateCw, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -7,9 +8,9 @@ import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ProgramEditForm } from "@/components/college/ProgramForms";
 import { Checklist, ConfirmDetailsForm } from "@/components/college/ProgramRead";
-import { Badge, BackLink, Card, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList } from "@/components/ui";
+import { Badge, BackLink, Card, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList, buttonClass } from "@/components/ui";
 import { ApiError, apiErrorMessage, getProgram } from "@/lib/api";
-import { collegeCountryName, deadlineLabel, levelLabel, statusLabel } from "@/lib/college";
+import { collegeCountryName, deadlineLabel, essayKindLabel, letterStatusLabel, levelLabel, statusLabel } from "@/lib/college";
 import type { ProgramDetails, ProgramView, Quoted, TestCheck } from "@/lib/types";
 
 export const metadata = { title: "Program · Hunt HQ" };
@@ -88,6 +89,8 @@ async function Program({ params, searchParams }: Pick<PageProps<"/college/progra
           <Checklist programId={p.id} items={checklist} />
         </Card>
       </section>
+
+      <Docs view={view} />
 
       <section className="space-y-3">
         <SectionTitle>Your details</SectionTitle>
@@ -310,3 +313,62 @@ function Details({ details: d, checks }: { details: ProgramDetails; checks: Test
   );
 }
 
+
+/** The program's essays and recommendation letters. */
+function Docs({ view }: { view: ProgramView }) {
+  const p = view.program;
+  return (
+    <section className="space-y-3">
+      <SectionTitle>Essays and letters</SectionTitle>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="space-y-3 p-5">
+          <h3 className="flex items-center gap-2 text-sm font-medium">
+            <FilePen className="size-4 text-neutral-400" aria-hidden />
+            Essays
+          </h3>
+          {view.essays.length === 0 ? (
+            <p className="text-sm text-neutral-500">None for this program yet.</p>
+          ) : (
+            <ul className="space-y-1.5 text-sm">
+              {view.essays.map((e) => (
+                <li key={e.id}>
+                  <Link href={`/college/essays/${e.id}`} className="underline underline-offset-4">
+                    {e.title}
+                  </Link>
+                  <span className="text-neutral-500">
+                    {" "}
+                    · {essayKindLabel(e.kind)} · {e.words} words
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href={`/college/essays?program=${p.id}#new`} className={`${buttonClass.ghost} -ml-3`}>
+            Start an essay for this program
+          </Link>
+        </Card>
+        <Card className="space-y-3 p-5">
+          <h3 className="flex items-center gap-2 text-sm font-medium">
+            <Mail className="size-4 text-neutral-400" aria-hidden />
+            Recommendation letters
+          </h3>
+          {view.letters.length === 0 ? (
+            <p className="text-sm text-neutral-500">No letters tracked for this program.</p>
+          ) : (
+            <ul className="space-y-1.5 text-sm">
+              {view.letters.map((l) => (
+                <li key={l.id} className="flex items-center justify-between gap-2">
+                  <span>{l.name}</span>
+                  <Badge tone={l.status === "submitted" ? "green" : l.status === "agreed" ? "blue" : "neutral"}>{letterStatusLabel(l.status)}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/college/letters" className={`${buttonClass.ghost} -ml-3`}>
+            Manage letters
+          </Link>
+        </Card>
+      </div>
+    </section>
+  );
+}

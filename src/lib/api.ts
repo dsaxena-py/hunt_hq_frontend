@@ -39,6 +39,12 @@ import type {
   PlanID,
   ProgramInput,
   ProgramView,
+  CollegeEssay,
+  EssayInput,
+  EssaySummary,
+  EssayView,
+  LetterRequest,
+  Recommender,
   ChecklistItem,
   University,
   Region,
@@ -221,6 +227,25 @@ export const addProgramFromLink = (link: string) =>
 export const readProgramPage = (id: number) => request<{ program: CollegeProgram }>(`/college/programs/${id}/read`, { method: "POST" });
 export const confirmProgramDetails = (id: number, body: { program?: string; level?: string; deadline?: string }) =>
   request<{ program: CollegeProgram }>(`/college/programs/${id}/confirm`, { method: "POST", body: JSON.stringify(body) });
+export const listEssays = () => request<{ essays: EssaySummary[]; can_help: boolean }>("/college/essays");
+export const addEssay = (body: EssayInput) => request<{ essay: CollegeEssay }>("/college/essays", { method: "POST", body: JSON.stringify(body) });
+export const getEssay = (id: number) => request<EssayView>(`/college/essays/${id}`);
+export const updateEssay = (id: number, body: EssayInput) =>
+  request<EssayView>(`/college/essays/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteEssay = (id: number) => request<void>(`/college/essays/${id}`, { method: "DELETE" });
+export const reviewEssay = (id: number) => request<EssayView>(`/college/essays/${id}/review`, { method: "POST" });
+export const draftEssay = (id: number) => request<EssayView>(`/college/essays/${id}/draft`, { method: "POST" });
+export const listLetters = () => request<{ recommenders: Recommender[] }>("/college/letters");
+export const addRecommender = (body: Partial<Omit<Recommender, "id" | "letters">>) =>
+  request<{ recommender: Recommender }>("/college/recommenders", { method: "POST", body: JSON.stringify(body) });
+export const updateRecommender = (id: number, body: Partial<Omit<Recommender, "id" | "letters">>) =>
+  request<{ recommender: Recommender }>(`/college/recommenders/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteRecommender = (id: number) => request<void>(`/college/recommenders/${id}`, { method: "DELETE" });
+export const addLetter = (body: { recommender_id: number; program_id: number; due?: string }) =>
+  request<{ letter: LetterRequest }>("/college/letters", { method: "POST", body: JSON.stringify(body) });
+export const updateLetter = (id: number, body: { status?: string; due?: string; notes?: string }) =>
+  request<{ letter: LetterRequest }>(`/college/letters/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteLetter = (id: number) => request<void>(`/college/letters/${id}`, { method: "DELETE" });
 export const saveChecklist = (id: number, items: Partial<ChecklistItem>[]) =>
   request<{ program: CollegeProgram }>(`/college/programs/${id}/checklist`, { method: "PUT", body: JSON.stringify({ items }) });
 

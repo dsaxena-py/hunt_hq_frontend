@@ -43,7 +43,7 @@ const sections: LegalSection[] = [
           <li>
             <Term>Account:</Term> your email address, name and password. We store only a secure hash of your password, never the
             password itself. Your free trial&apos;s dates, and any request you send for more time, with its note and our reply. How
-            much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews, offer plans, resume uploads and program pages read).
+            much of your plan you&apos;ve used (counts of resume checks, interview preps, mock interviews, offer plans, resume uploads, program pages read and essay reviews and drafts).
             Whether you use Jobs or College hunt.
           </li>
           <li>
@@ -52,7 +52,9 @@ const sections: LegalSection[] = [
             of work experience and test scores (with dates, or marked as planned), and your shortlist: the universities and
             programs you add, their links, deadlines and statuses, and your notes; for programs whose page you have read, what
             the page says (deadlines, fees, tests and documents, with quotes from the page), what you confirmed, and your
-            application checklist.
+            application checklist. Your essays (their text, the university&apos;s question, the facts about yourself you list,
+            and Claude&apos;s reviews and drafts), and the recommenders you add (name, email, title, where they work, how you
+            know them, your notes) with the status of each letter.
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
@@ -177,6 +179,7 @@ const sections: LegalSection[] = [
             to keep your College hunt shortlist, with each program&apos;s deadline and status, to show your next deadlines and
             your checklist, and to email you before deadlines you track (you can turn this off);
           </li>
+          <li>to review your essays and write first drafts from your facts when you ask, and to track your recommendation letters;</li>
           <li>
             to read a program&apos;s public web page when you ask: our server downloads the page at the link you gave (only
             public pages; nothing about you is sent to the university&apos;s site beyond a normal page request from our server);
@@ -238,6 +241,13 @@ const sections: LegalSection[] = [
           When you have a College hunt program&apos;s page read, we send Anthropic only the text of that page, its address and the
           university&apos;s name, never anything about you. The details it finds are checked against the page and shown with the
           page&apos;s own words; nothing is added to your shortlist until you confirm it.
+        </p>
+        <p>
+          When you ask for an essay review or a first draft, we send Anthropic the essay&apos;s text, the university&apos;s question
+          and word limit, the program and university names, the facts you listed, and from your College profile your current or
+          latest studies, grade, years of work experience, test scores and the fields you want to study. We don&apos;t send your
+          name, email or your recommenders&apos; details. Recommenders are never contacted by Hunt HQ: request emails open in your
+          own email app and you send them.
         </p>
         <p>
           We don&apos;t send your date of birth, home address, citizenship or self-identification answers. Anthropic processes this data to
