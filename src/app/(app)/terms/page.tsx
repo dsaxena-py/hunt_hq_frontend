@@ -61,7 +61,8 @@ const sections: LegalSection[] = [
         </List>
         <p>
           College hunt helps you shortlist university programs in the United States, the United Kingdom, Canada, Australia,
-          Germany and India, keep their deadlines, statuses and notes in one place, write and review your essays, and track recommendation letters. Its university list comes from a public
+          Germany and India, keep their deadlines, statuses and notes in one place, write and review your essays, track recommendation letters and scholarships, follow student visa steps, and compare
+          what your offers cost. Its university list comes from a public
           directory and can be incomplete or out of date, and program details you add are only as current as their source:
           always check requirements, fees and deadlines with the university. When you have a program&apos;s page read, an AI
           model reads the page and we keep only details it can quote from it, but it can still misread or miss something, and
@@ -69,6 +70,10 @@ const sections: LegalSection[] = [
           reminders follow the dates you saved and may arrive late or not at all, so don&apos;t rely on them alone. Essay
           reviews and drafts are suggestions: drafts use only the facts you give, but you are responsible for what you submit,
           for checking it is true and your own, and for following each university&apos;s rules on AI help.{" "}
+          The visa steps are general steps from each government&apos;s own pages, to help you keep track: they aren&apos;t
+          immigration or legal advice, may be out of date and may not fit your nationality or situation, so follow the official
+          pages and ask a licensed adviser or your university if you&apos;re unsure. Cost comparisons use only the numbers you
+          enter, in each program&apos;s own currency, and aren&apos;t financial advice.{" "}
           {product} doesn&apos;t apply to universities for you and can&apos;t promise an admission.
         </p>
         <p>
@@ -108,7 +113,7 @@ const sections: LegalSection[] = [
           <li>
             <Term>After the trial</Term> you move to the Free plan unless you choose a paid one. The Free plan keeps one saved
             search and one watched company going, with a few resume checks, an interview prep, a mock interview and an offer negotiation plan each month. It doesn&apos;t prepare
-            or send applications. In College hunt, the Free plan keeps up to 5 programs on your shortlist reads 2 program pages and reviews or drafts 1 essay a month. Nothing you saved is
+            or send applications. In College hunt, the Free plan keeps up to 5 programs on your shortlist, reads 2 program pages and reviews or drafts 1 essay a month. Nothing you saved is
             deleted.
           </li>
           <li>

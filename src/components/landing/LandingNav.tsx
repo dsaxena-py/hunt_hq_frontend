@@ -14,15 +14,24 @@ const sections = [
   { href: "#pricing", label: "Pricing" },
 ];
 
-/** Section links point at the landing page; on other pages (the blog) they go back to it. */
-function navLinks(onLanding: boolean) {
+/** Section links point at the landing page; on other pages (the blog) they go back to it. The students page has its own. */
+function navLinks(onLanding: boolean, students: boolean) {
+  if (students) {
+    return [
+      { href: "#how", label: "How it works" },
+      { href: "#features", label: "Features" },
+      { href: "#pricing", label: "Pricing" },
+      { href: "/", label: "For job seekers" },
+      { href: "/blog", label: "Blog" },
+    ];
+  }
   const base = onLanding ? "" : "/";
-  return [...sections.map((l) => ({ ...l, href: base + l.href })), { href: "/blog", label: "Blog" }];
+  return [...sections.map((l) => ({ ...l, href: base + l.href })), { href: "/students", label: "For students" }, { href: "/blog", label: "Blog" }];
 }
 
 /** Top bar: slides in, turns frosted once the page scrolls, and shows reading progress. */
-export function LandingNav({ onLanding = true }: { onLanding?: boolean }) {
-  const links = navLinks(onLanding);
+export function LandingNav({ onLanding = true, students = false }: { onLanding?: boolean; students?: boolean }) {
+  const links = navLinks(onLanding, students);
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
   const [scrolled, setScrolled] = useState(false);
@@ -50,7 +59,7 @@ export function LandingNav({ onLanding = true }: { onLanding?: boolean }) {
             : "border border-transparent"
         }`}
       >
-        <a href={onLanding ? "#top" : "/"} className="group flex items-center gap-2.5 pl-1">
+        <a href={onLanding || students ? "#top" : "/"} className="group flex items-center gap-2.5 pl-1">
           <LogoMark className="size-8 text-neutral-900 transition-transform duration-500 group-hover:-rotate-12 dark:text-neutral-100 dark:[--logo-fg:#1f1c19]" />
           <span className="font-display text-[1.4rem] leading-none tracking-tight">Hunt HQ</span>
         </a>
@@ -74,7 +83,7 @@ export function LandingNav({ onLanding = true }: { onLanding?: boolean }) {
             Sign in
           </a>
           <a
-            href={`${site.appUrl}/signup`}
+            href={`${site.appUrl}/signup${students ? "?mode=college" : ""}`}
             className="press group inline-flex h-10 items-center gap-1.5 rounded-full bg-neutral-900 px-4 text-sm font-medium text-neutral-50 shadow-[0_6px_16px_-8px_rgb(31_28_25/0.6)] hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
           >
             Start free

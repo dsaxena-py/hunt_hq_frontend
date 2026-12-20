@@ -45,6 +45,9 @@ import type {
   EssayView,
   LetterRequest,
   Recommender,
+  CompareRow,
+  Scholarship,
+  VisaView,
   ChecklistItem,
   University,
   Region,
@@ -495,3 +498,22 @@ export const startInterviewPrep = (jobId: number) =>
 
 export const getReport = (weeksAgo = 0) =>
   request<{ report: Report; time_zone: string }>(`/report?weeks_ago=${weeksAgo}`);
+
+// College batch 4.
+export const listVisas = () => request<{ citizenship: string; countries: VisaView[]; others: string[] }>("/college/visas");
+export const getVisa = (country: string) => request<{ citizenship: string; visa: VisaView }>(`/college/visas/${encodeURIComponent(country)}`);
+export const saveVisa = (country: string, items: { key: string; label: string; done: boolean; source: string }[]) =>
+  request<{ visa: VisaView }>(`/college/visas/${encodeURIComponent(country)}`, { method: "PUT", body: JSON.stringify({ items }) });
+export type ScholarshipBody = Partial<Pick<Scholarship, "program_id" | "name" | "provider" | "link" | "amount" | "currency" | "per" | "deadline" | "status" | "notes">> & {
+  clear?: string[];
+};
+export const listScholarships = () => request<{ scholarships: Scholarship[] }>("/college/scholarships");
+export const addScholarship = (body: ScholarshipBody) =>
+  request<{ scholarship: Scholarship }>("/college/scholarships", { method: "POST", body: JSON.stringify(body) });
+export const updateScholarship = (id: number, body: ScholarshipBody) =>
+  request<{ scholarship: Scholarship }>(`/college/scholarships/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteScholarship = (id: number) => request<void>(`/college/scholarships/${id}`, { method: "DELETE" });
+export const compareOffers = (ids?: number[]) =>
+  request<{ programs: CompareRow[]; others: { id: number; university: string; program: string; status: string }[]; max: number }>(
+    `/college/compare${ids && ids.length ? `?ids=${ids.join(",")}` : ""}`,
+  );

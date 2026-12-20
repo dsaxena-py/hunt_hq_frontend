@@ -6,6 +6,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import { saveCollegeProfile } from "@/app/college-actions";
 import {
   COLLEGE_COUNTRIES,
+  CITIZENSHIPS,
   CURRENCIES,
   CURRENT_LEVELS,
   GRADE_SCALES,
@@ -190,6 +191,12 @@ export function CollegeProfileForm({ initial, onboarding = false }: { initial: C
             </label>
             <Select id="budget_currency" value={p.budget_currency} onChange={(v) => set("budget_currency", v)} options={CURRENCIES.map((c) => ({ value: c, label: c }))} placeholder="Choose" />
           </div>
+        </div>
+        <div className="sm:max-w-sm">
+          <label htmlFor="citizenship" className={label}>
+            Citizenship <span className="font-normal text-neutral-500">(optional, for the visa steps)</span>
+          </label>
+          <Select id="citizenship" value={p.citizenship} onChange={(v) => set("citizenship", v)} options={CITIZENSHIPS.map((c) => ({ value: c.code, label: c.name }))} placeholder="Choose" />
         </div>
       </Section>
 

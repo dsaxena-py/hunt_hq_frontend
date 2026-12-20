@@ -1,4 +1,4 @@
-import { CalendarClock, ExternalLink, Plus, Search, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarClock, ExternalLink, Plus, Scale, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
@@ -43,6 +43,7 @@ export async function CollegeDashboard({ welcome }: { welcome: boolean }) {
     { label: "Submitted", value: programs.filter((p) => p.status === "submitted" || p.status === "waitlisted").length },
     { label: "Admits", value: programs.filter((p) => p.status === "admitted" || p.status === "accepted").length },
   ];
+  const admits = stats[3].value;
   const summary = goal(profile);
 
   return (
@@ -100,6 +101,22 @@ export async function CollegeDashboard({ welcome }: { welcome: boolean }) {
             you like. Each one gets a deadline, a status and notes.
           </p>
         </div>
+      )}
+
+      {admits > 0 && (
+        <Link
+          href="/college/compare"
+          className="anim-rise press flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-5 py-4 text-sm text-emerald-950 hover:border-emerald-400 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100"
+        >
+          <Scale className="size-5 shrink-0" aria-hidden />
+          <span className="flex-1">
+            <span className="font-medium">
+              {admits === 1 ? "You have an offer." : `You have ${admits} offers.`}
+            </span>{" "}
+            Compare what each costs, with your scholarships.
+          </span>
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
       )}
 
       {programs.length === 0 ? (

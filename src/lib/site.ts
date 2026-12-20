@@ -13,7 +13,9 @@ export const site = {
   /** The landing page's own route (also reachable on the app's host, for previews). */
   landingPath: "/home",
   /** Paths the site's hosts serve themselves; anything else goes to the app. */
-  sitePaths: ["/home", "/privacy", "/terms", "/region"],
+  sitePaths: ["/home", "/students", "/privacy", "/terms", "/region"],
+  /** College hunt's landing page (on both hosts, public). */
+  studentsPath: "/students",
   /** Served on the site's hosts with everything under it, and public on the app's host. */
   blogPath: "/blog",
 };

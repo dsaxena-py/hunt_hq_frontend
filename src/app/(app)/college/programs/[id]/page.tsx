@@ -1,4 +1,4 @@
-import { AlertTriangle, ExternalLink, FilePen, FileSearch, Mail, RotateCw, Trash2 } from "lucide-react";
+import { AlertTriangle, ExternalLink, FilePen, FileSearch, HandCoins, Mail, RotateCw, Scale, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -6,11 +6,12 @@ import type { ReactNode } from "react";
 import { readProgramPage, removeProgram } from "@/app/college-actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { ProgramCostsForm } from "@/components/college/PlanForms";
 import { ProgramEditForm } from "@/components/college/ProgramForms";
 import { Checklist, ConfirmDetailsForm } from "@/components/college/ProgramRead";
 import { Badge, BackLink, Card, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList, buttonClass } from "@/components/ui";
 import { ApiError, apiErrorMessage, getProgram } from "@/lib/api";
-import { collegeCountryName, deadlineLabel, essayKindLabel, letterStatusLabel, levelLabel, statusLabel } from "@/lib/college";
+import { MISSING_COST_LABELS, collegeCountryName, deadlineLabel, essayKindLabel, letterStatusLabel, levelLabel, money, monthsLabel, scholarshipStatusLabel, statusLabel } from "@/lib/college";
 import type { ProgramDetails, ProgramView, Quoted, TestCheck } from "@/lib/types";
 
 export const metadata = { title: "Program · Hunt HQ" };
@@ -91,6 +92,8 @@ async function Program({ params, searchParams }: Pick<PageProps<"/college/progra
       </section>
 
       <Docs view={view} />
+
+      <Costs view={view} />
 
       <section className="space-y-3">
         <SectionTitle>Your details</SectionTitle>
@@ -367,6 +370,71 @@ function Docs({ view }: { view: ProgramView }) {
           <Link href="/college/letters" className={`${buttonClass.ghost} -ml-3`}>
             Manage letters
           </Link>
+        </Card>
+      </div>
+    </section>
+  );
+}
+
+/** What the program costs, its scholarships, and the date to answer an offer by. */
+function Costs({ view }: { view: ProgramView }) {
+  const p = view.program;
+  const o = view.offer;
+  const pageTuition = p.read_status === "ready" && p.details.tuition?.value ? p.details.tuition.value : undefined;
+  return (
+    <section id="costs" className="scroll-mt-24 space-y-3">
+      <SectionTitle hint="Your own numbers, per year, in one currency. They're used only to compare your offers.">Costs and funding</SectionTitle>
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+        <Card className="p-5 sm:p-6">
+          <ProgramCostsForm program={p} pageTuition={pageTuition} />
+        </Card>
+        <Card className="space-y-4 p-5">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-medium">
+              <Scale className="size-4 text-neutral-400" aria-hidden />
+              {o.months ? `For ${monthsLabel(o.months)}` : "In total"}
+            </h3>
+            {o.net != null ? (
+              <>
+                <p className="mt-1 font-display text-3xl">{money(o.net, o.currency)}</p>
+                <p className="text-sm text-neutral-500">
+                  {money(o.tuition, o.currency)} tuition + {money(o.living, o.currency)} living
+                  {o.funding > 0 && <> − {money(o.funding, o.currency)} scholarships</>}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-neutral-500">Add the {o.missing.map((m) => MISSING_COST_LABELS[m] ?? m).join(", ")} to see the total.</p>
+            )}
+          </div>
+          <div className="space-y-2">
+            <h3 className="flex items-center gap-2 text-sm font-medium">
+              <HandCoins className="size-4 text-neutral-400" aria-hidden />
+              Scholarships
+            </h3>
+            {view.scholarships.length === 0 ? (
+              <p className="text-sm text-neutral-500">None tied to this program.</p>
+            ) : (
+              <ul className="space-y-1.5 text-sm">
+                {view.scholarships.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-2">
+                    <span>
+                      {s.name}
+                      {s.amount != null && <span className="text-neutral-500"> · {money(s.amount, s.currency)}{s.per === "year" ? " a year" : ""}</span>}
+                    </span>
+                    <Badge tone={s.status === "awarded" ? "green" : "neutral"}>{scholarshipStatusLabel(s.status)}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            <Link href="/college/scholarships" className={`${buttonClass.ghost} -ml-3`}>
+              Scholarships
+            </Link>
+            <Link href={`/college/compare`} className={buttonClass.ghost}>
+              Compare offers
+            </Link>
+          </div>
         </Card>
       </div>
     </section>

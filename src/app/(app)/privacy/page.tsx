@@ -54,7 +54,10 @@ const sections: LegalSection[] = [
             the page says (deadlines, fees, tests and documents, with quotes from the page), what you confirmed, and your
             application checklist. Your essays (their text, the university&apos;s question, the facts about yourself you list,
             and Claude&apos;s reviews and drafts), and the recommenders you add (name, email, title, where they work, how you
-            know them, your notes) with the status of each letter.
+            know them, your notes) with the status of each letter. Your citizenship, if you add it (to show which visa steps
+            apply to you), your progress on the visa steps and the steps you add, the scholarships you track (name, provider,
+            link, amount, deadline, status, notes), and the costs you enter for a program (tuition and living costs, its length
+            and the date to answer an offer by).
           </li>
           <li>
             <Term>Profile:</Term> phone number, home address, date of birth, citizenship, links (LinkedIn, GitHub, portfolio),
@@ -181,6 +184,10 @@ const sections: LegalSection[] = [
           </li>
           <li>to review your essays and write first drafts from your facts when you ask, and to track your recommendation letters;</li>
           <li>
+            to show student visa steps for the countries you&apos;re looking at, to track your scholarships, and to add up what your
+            offers cost from the numbers you enter (your citizenship, visa progress, scholarships and costs are never sent to Claude);
+          </li>
+          <li>
             to read a program&apos;s public web page when you ask: our server downloads the page at the link you gave (only
             public pages; nothing about you is sent to the university&apos;s site beyond a normal page request from our server);
           </li>
@@ -279,7 +286,7 @@ const sections: LegalSection[] = [
             enter on its checkout page), Supabase (database hosting), DigitalOcean (storage for uploaded resume files), our application and website hosting providers, our email provider, which delivers
             emails to your address (a welcome email when you sign up, password reset links, the daily email of new matches, and
             an email five days after you apply that asks whether the employer replied, and in College hunt, reminders 14, 7 and
-            2 days before a deadline you track; you can turn off the last three on the Searches page or your profile, or with
+            2 days before a program or scholarship deadline you track or the date to answer an offer by; you can turn off the last three on the Searches page or your profile, or with
             the unsubscribe link in each one), and
             JSearch by OpenWebNinja, which receives only your search criteria (such as job title and location), never your
             profile or resume.

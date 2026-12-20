@@ -8,7 +8,7 @@ const ONBOARDED_COOKIE = "hunt_onboarded";
 const MODE_COOKIE = "hunt_mode";
 // Reachable signed out (and before onboarding).
 // /region: the visitor's market, for the landing page's pricing.
-const PUBLIC_PATHS = ["/signin", "/signup", "/forgot-password", "/reset-password", "/unsubscribe", "/unsubscribe/one-click", "/reply", "/privacy", "/terms", "/region", site.landingPath];
+const PUBLIC_PATHS = ["/signin", "/signup", "/forgot-password", "/reset-password", "/unsubscribe", "/unsubscribe/one-click", "/reply", "/privacy", "/terms", "/region", site.landingPath, site.studentsPath];
 // Reachable before a resume is uploaded.
 const ONBOARDING_PATHS = ["/welcome", "/college/welcome", "/profile/resume", "/delete-account"];
 

@@ -1031,6 +1031,8 @@ export interface CollegeProfile {
   /** Yearly budget for tuition and living. */
   budget: number | null;
   budget_currency: string;
+  /** ISO 3166-1 alpha-2 code or "" (for the visa steps). */
+  citizenship: string;
 }
 
 /** An entry of the built-in university directory. */
@@ -1068,6 +1070,13 @@ export interface CollegeProgram {
   details: ProgramDetails;
   confirmed_at: string | null;
   checklist: ChecklistItem[] | null;
+  /** Costs per year in cost_currency, as the student enters them. */
+  tuition_year: number | null;
+  living_year: number | null;
+  cost_currency: string;
+  duration_months: number | null;
+  /** Date to answer an offer by, YYYY-MM-DD or "". */
+  reply_by: string;
 }
 
 export type ReadStatus = "" | "reading" | "ready" | "failed";
@@ -1136,6 +1145,8 @@ export interface ProgramView {
   can_read: boolean;
   essays: EssaySummary[];
   letters: { id: number; recommender_id: number; name: string; status: LetterStatus; due: string }[];
+  scholarships: Scholarship[];
+  offer: Offer;
 }
 
 export type EssayKind = "sop" | "personal_statement" | "motivation_letter" | "essay";
@@ -1259,4 +1270,76 @@ export interface ProgramInput {
   deadline?: string;
   status?: string;
   notes?: string;
+  tuition_year?: number;
+  living_year?: number;
+  cost_currency?: string;
+  duration_months?: number;
+  reply_by?: string;
+  /** Numbers to empty: tuition_year, living_year, duration_months. */
+  clear?: string[];
+}
+
+/** College batch 4: visa steps, scholarships, comparing offers. */
+
+export interface VisaGuide {
+  country: string;
+  visa: string;
+  links: { label: string; url: string }[];
+  steps: { key: string; label: string; detail: string }[];
+  notes: string[] | null;
+}
+
+export interface VisaView {
+  country: string;
+  guide: VisaGuide;
+  /** false when the student's citizenship clearly means no visa (reason says why). */
+  needed: boolean;
+  reason: string;
+  items: ChecklistItem[];
+  updated_at: string | null;
+}
+
+export type ScholarshipStatus = "researching" | "applying" | "submitted" | "awarded" | "rejected";
+
+export interface Scholarship {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  program_id: number | null;
+  name: string;
+  provider: string;
+  link: string;
+  amount: number | null;
+  currency: string;
+  /** "year", "total" or "". */
+  per: string;
+  deadline: string;
+  status: ScholarshipStatus;
+  status_at: string | null;
+  notes: string;
+  /** The program's names, when it's tied to one. */
+  university?: string;
+  program?: string;
+}
+
+/** A program's costs for its whole length, in its own currency (never converted). */
+export interface Offer {
+  program_id: number;
+  currency: string;
+  months: number | null;
+  tuition: number | null;
+  living: number | null;
+  /** Awarded scholarships tied to the program, in the same currency. */
+  funding: number;
+  net: number | null;
+  /** Awarded scholarships not counted (another currency, no amount, or yearly without a length). */
+  other: number[];
+  /** What's missing for the totals: currency, tuition, living, duration. */
+  missing: string[];
+}
+
+export interface CompareRow {
+  program: CollegeProgram;
+  offer: Offer;
+  scholarships: Scholarship[];
 }

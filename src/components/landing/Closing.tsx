@@ -357,6 +357,7 @@ export function LandingFooter({ onLanding = true }: { onLanding?: boolean }) {
       <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
         <a href={`${base}#features`} className="hover:text-neutral-900 dark:hover:text-neutral-100">Features</a>
         <a href={`${base}#pricing`} className="hover:text-neutral-900 dark:hover:text-neutral-100">Pricing</a>
+        <Link href="/students" className="hover:text-neutral-900 dark:hover:text-neutral-100">For students</Link>
         <Link href="/blog" className="hover:text-neutral-900 dark:hover:text-neutral-100">Blog</Link>
         <a href="/privacy" className="hover:text-neutral-900 dark:hover:text-neutral-100">Privacy</a>
         <a href="/terms" className="hover:text-neutral-900 dark:hover:text-neutral-100">Terms</a>

@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Briefcase, CalendarClock, Compass, FilePen, GraduationCap, KanbanSquare, Landmark, Mail, Send } from "lucide-react";
+import { BarChart3, Briefcase, CalendarClock, Compass, FilePen, GraduationCap, HandCoins, KanbanSquare, Landmark, Mail, Plane, Send } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,10 +16,12 @@ const jobLinks = [
 ];
 
 const collegeLinks = [
-  { href: "/", label: "Shortlist", icon: GraduationCap, match: (p: string) => p === "/" || p.startsWith("/college/programs") },
+  { href: "/", label: "Shortlist", icon: GraduationCap, match: (p: string) => p === "/" || p.startsWith("/college/programs") || p.startsWith("/college/compare") },
   { href: "/college/deadlines", label: "Deadlines", icon: CalendarClock, match: (p: string) => p.startsWith("/college/deadlines") },
   { href: "/college/essays", label: "Essays", icon: FilePen, match: (p: string) => p.startsWith("/college/essays") },
   { href: "/college/letters", label: "Letters", icon: Mail, match: (p: string) => p.startsWith("/college/letters") },
+  { href: "/college/scholarships", label: "Funding", icon: HandCoins, match: (p: string) => p.startsWith("/college/scholarships") },
+  { href: "/college/visas", label: "Visas", icon: Plane, match: (p: string) => p.startsWith("/college/visas") },
   { href: "/college/universities", label: "Universities", icon: Landmark, match: (p: string) => p.startsWith("/college/universities") },
 ];
 
