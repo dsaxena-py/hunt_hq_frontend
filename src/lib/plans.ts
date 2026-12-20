@@ -85,7 +85,8 @@ export const LIMIT_ROWS: LimitRow[] = [
 /*
  * College hunt: separate plans (college_starter, college_pro) with their own
  * limits. They mirror the backend's plans.CollegeLimits and the College rows
- * of billing.Offers. Students outside India pay the US prices.
+ * of billing.Offers. Students outside India pay the US prices. College plans
+ * are one-time passes for 1, 3 or 6 months everywhere (no subscriptions).
  */
 
 export const COLLEGE_TIER_LIMITS: Record<Tier, CollegeLimits> = {
@@ -95,11 +96,30 @@ export const COLLEGE_TIER_LIMITS: Record<Tier, CollegeLimits> = {
   pro: { programs: 40, page_reads: 100, essay_reviews: 60 },
 };
 
-/** College prices in the currency's main unit. Placeholders equal to Jobs for now. */
-export const COLLEGE_PRICES: Record<Region, Record<PaidTier, Record<1 | 3, number>>> = {
-  us: { starter: { 1: 19, 3: 49 }, pro: { 1: 39, 3: 99 } },
-  in: { starter: { 1: 799, 3: 1999 }, pro: { 1: 1499, 3: 3999 } },
+/** College lengths: a month, a term, or a whole application season. */
+export const COLLEGE_MONTHS = [1, 3, 6] as const;
+export type CollegeMonths = (typeof COLLEGE_MONTHS)[number];
+
+/** College prices in the currency's main unit: one-time passes, never renewing. */
+export const COLLEGE_PRICES: Record<Region, Record<PaidTier, Record<CollegeMonths, number>>> = {
+  us: { starter: { 1: 9, 3: 24, 6: 39 }, pro: { 1: 19, 3: 49, 6: 79 } },
+  in: { starter: { 1: 299, 3: 799, 6: 1299 }, pro: { 1: 599, 3: 1499, 6: 2499 } },
 };
+
+/** How College passes are paid, per price list. */
+export const COLLEGE_REGION_TERMS: Record<Region, string> = {
+  us: "Paid once in US dollars. No auto-renewal: buy another pass when it ends.",
+  in: "Paid once in rupees with a card issued in India. No auto-renewal: buy another pass when it ends.",
+};
+
+/** "for 6 months": College plans are passes in every currency. */
+export const passLabel = (months: number) => (months === 1 ? "for 1 month" : `for ${months} months`);
+
+/** Savings of a longer College pass over buying single months, as a whole percent. */
+export function collegeSavings(region: Region, plan: PaidTier, months: CollegeMonths) {
+  const p = COLLEGE_PRICES[region][plan];
+  return Math.round((1 - p[months] / (p[1] * months)) * 100);
+}
 
 export const COLLEGE_TIER_BLURBS: Record<Tier, string> = {
   free: "Keep a short list of programs and their deadlines.",
@@ -108,22 +128,35 @@ export const COLLEGE_TIER_BLURBS: Record<Tier, string> = {
   pro: "For applying widely, across several countries.",
 };
 
-/**
- * The College limits the app shows. Page reads and essay reviews are counted
- * by the backend already but arrive with later College features: add their
- * rows when those features ship.
- */
+/** The College limits the app shows. */
 export const COLLEGE_LIMIT_ROWS: LimitRow<keyof CollegeLimits>[] = [
   { key: "programs", label: "Programs on your shortlist", unit: (_, n) => `${n}` },
   { key: "page_reads", label: "Program pages read", unit: (t, n) => per(t, n, "a month") },
   { key: "essay_reviews", label: "Essay reviews and drafts", unit: (t, n) => per(t, n, "a month") },
 ];
 
-/** What a product's plans cost and include. */
+/** What a product's plans cost and include, and how they're paid. */
 export function productPlans(product: Mode) {
   return product === "college"
-    ? { prices: COLLEGE_PRICES, blurbs: COLLEGE_TIER_BLURBS, rows: COLLEGE_LIMIT_ROWS as LimitRow<string>[] }
-    : { prices: PRICES, blurbs: TIER_BLURBS, rows: LIMIT_ROWS as LimitRow<string>[] };
+    ? {
+        prices: COLLEGE_PRICES as Record<Region, Record<PaidTier, Record<number, number>>>,
+        blurbs: COLLEGE_TIER_BLURBS,
+        rows: COLLEGE_LIMIT_ROWS as LimitRow<string>[],
+        months: [...COLLEGE_MONTHS] as number[],
+        terms: COLLEGE_REGION_TERMS,
+        /** Passes in every currency: no subscriptions, no promo codes. */
+        passesOnly: true,
+        period: (months: number) => passLabel(months),
+      }
+    : {
+        prices: PRICES as Record<Region, Record<PaidTier, Record<number, number>>>,
+        blurbs: TIER_BLURBS,
+        rows: LIMIT_ROWS as LimitRow<string>[],
+        months: [1, 3] as number[],
+        terms: REGION_TERMS,
+        passesOnly: false,
+        period: (months: number, region: Region) => periodLabel(months, region),
+      };
 }
 
 /** The backend's name for a paid plan of a product. */

@@ -9,7 +9,7 @@ import type { ActionResult, PlanID, Region } from "@/lib/types";
 const PLAN_IDS: PlanID[] = ["starter", "pro", "college_starter", "college_pro"];
 
 const valid = (region: Region, plan: PlanID, months: number) =>
-  (region === "us" || region === "in") && PLAN_IDS.includes(plan) && (months === 1 || months === 3);
+  (region === "us" || region === "in") && PLAN_IDS.includes(plan) && [1, 3, 6].includes(months);
 
 /**
  * Opens Stripe Checkout for a plan. The backend sets the price (for the

@@ -5,13 +5,11 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { checkPromoCode, checkout, switchPlan } from "@/app/(app)/billing/actions";
-import { REGION_NAMES, REGION_TERMS, TIER_NAMES, formatPrice, periodLabel, planID, productPlans } from "@/lib/plans";
+import { REGION_NAMES, TIER_NAMES, formatPrice, planID, productPlans } from "@/lib/plans";
 import type { Mode, PaidTier, Plan, Region, Tier } from "@/lib/types";
 
 import { ActionButton } from "./ActionButton";
 import { buttonClass, inputClass } from "./ui";
-
-type Months = 1 | 3;
 
 function Segmented<T extends string | number>({
   id,
@@ -55,10 +53,11 @@ function Segmented<T extends string | number>({
 }
 
 /**
- * Free, Starter and Pro side by side, in the user's market (US subscriptions
- * or India passes) and the 1- or 3-month period. Buying goes through Stripe
- * Checkout; a US subscriber switches plans in place. A promo code makes a US
- * subscription start with free days.
+ * Free, Starter and Pro side by side, in the user's market and period. Jobs:
+ * US subscriptions or India passes for 1 or 3 months; a US subscriber switches
+ * plans in place, and a promo code starts a US subscription with free days.
+ * College: one-time passes for 1, 3 or 6 months in every currency. Buying
+ * goes through Stripe Checkout.
  */
 export function PlanPicker({
   product = "jobs",
@@ -81,15 +80,17 @@ export function PlanPicker({
   /** A code from the link (?promo=), checked when the page opens. */
   initialPromo?: string;
 }) {
-  const { prices: PRICES, blurbs: TIER_BLURBS, rows: LIMIT_ROWS } = productPlans(product);
-  const savings = (r: Region, t: PaidTier) => Math.round((1 - PRICES[r][t][3] / (PRICES[r][t][1] * 3)) * 100);
+  const { prices: PRICES, blurbs: TIER_BLURBS, rows: LIMIT_ROWS, months: lengths, terms, passesOnly, period } = productPlans(product);
+  const savings = (r: Region, t: PaidTier, m: number) => Math.round((1 - PRICES[r][t][m] / (PRICES[r][t][1] * m)) * 100);
   const subscribed = plan.paid && plan.renews;
   const hasPass = plan.paid && !plan.renews;
-  // A subscription is managed on US prices and a pass on India's, whatever the market now.
-  const region: Region = subscribed ? "us" : hasPass ? "in" : market;
-  const [months, setMonths] = useState<Months>(plan.paid && plan.months === 3 ? 3 : 1);
+  // Jobs: a subscription is managed on US prices and a pass on India's,
+  // whatever the market now. College passes follow the market.
+  const region: Region = passesOnly ? market : subscribed ? "us" : hasPass ? "in" : market;
+  const pass = passesOnly || region === "in";
+  const [months, setMonths] = useState<number>(plan.paid && plan.months && lengths.includes(plan.months) ? plan.months : 1);
   const [promo, setPromo] = useState<{ code: string; trialDays: number } | null>(null);
-  const canPromo = enabled && !blocked && region === "us" && !plan.paid;
+  const canPromo = enabled && !blocked && !pass && !plan.paid;
   const order: Tier[] = ["free", "starter", "pro"];
 
   function cta(tier: Tier) {
@@ -105,6 +106,10 @@ export function PlanPicker({
       return <p className="text-sm text-neutral-500">{blocked}</p>;
     }
     const id = planID(product, t);
+    if (subscribed && passesOnly) {
+      // An older College subscription: it runs until it's cancelled.
+      return <p className="text-sm text-neutral-500">Manage or cancel your subscription in Manage billing.</p>;
+    }
     if (subscribed) {
       if (plan.tier === t && plan.months === months) return <Current />;
       return (
@@ -112,7 +117,7 @@ export function PlanPicker({
           variant={t === "pro" ? "primary" : "secondary"}
           action={() => switchPlan(id, months)}
           pendingText="Changing…"
-          confirm={`Switch to ${name}, ${formatPrice(PRICES.us[t][months], "us")} ${periodLabel(months, "us")}? The difference is charged or credited now.`}
+          confirm={`Switch to ${name}, ${formatPrice(PRICES.us[t][months], "us")} ${period(months, "us")}? The difference is charged or credited now.`}
         >
           Switch to {name}
         </ActionButton>
@@ -121,8 +126,8 @@ export function PlanPicker({
     if (plan.paid && plan.tier === "pro" && t === "starter") {
       return <p className="text-sm text-neutral-500">You have Pro until it ends.</p>;
     }
-    const verb = plan.paid && plan.tier === t ? (region === "in" ? "Add" : "Renew") : region === "in" ? "Buy" : "Get";
-    let label = region === "in" ? `${verb} ${months === 1 ? "1 month" : "3 months"}` : `${verb} ${name}`;
+    const verb = plan.paid && plan.tier === t ? (pass ? "Add" : "Renew") : pass ? "Buy" : "Get";
+    let label = pass ? `${verb} ${months === 1 ? "1 month" : `${months} months`}` : `${verb} ${name}`;
     if (promo && canPromo) label = `Start ${promo.trialDays} days free`;
     return (
       <ActionButton
@@ -144,13 +149,13 @@ export function PlanPicker({
           label="Period"
           value={months}
           onChange={setMonths}
-          options={[
-            { value: 1 as Months, label: "1 month" },
-            { value: 3 as Months, label: `3 months · save ${savings(region, "pro")}%` },
-          ]}
+          options={lengths.map((m) => ({
+            value: m,
+            label: m === 1 ? "1 month" : `${m} months · save ${savings(region, "pro", m)}%`,
+          }))}
         />
       </div>
-      <p className="max-w-2xl text-sm text-neutral-500">{REGION_TERMS[region]}</p>
+      <p className="max-w-2xl text-sm text-neutral-500">{terms[region]}</p>
       {canPromo && <PromoField applied={promo} onApply={setPromo} initial={initialPromo} />}
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -187,12 +192,12 @@ export function PlanPicker({
                   {tier === "free" ? (region === "in" ? "₹0" : "$0") : formatPrice(PRICES[region][tier as PaidTier][months], region)}
                 </span>
                 <span className={`text-sm text-neutral-500`}>
-                  {tier === "free" ? "forever" : periodLabel(months, region)}
+                  {tier === "free" ? "forever" : period(months, region)}
                 </span>
               </p>
               {tier !== "free" && promo && canPromo && (
                 <p className="mt-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                  Free for {promo.trialDays} days, then {formatPrice(PRICES[region][tier as PaidTier][months], region)} {periodLabel(months, region)}
+                  Free for {promo.trialDays} days, then {formatPrice(PRICES[region][tier as PaidTier][months], region)} {period(months, region)}
                 </p>
               )}
               <ul className="mt-5 flex-1 space-y-2 text-sm">

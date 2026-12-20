@@ -124,9 +124,11 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <Term>College plans.</Term> College hunt has its own paid plans (College Starter and College Pro), which differ in how
-            many programs your shortlist can hold and how many program pages can be read and essays reviewed or drafted a month. They can be bought from any country: in India as one-time passes in rupees,
-            everywhere else as subscriptions in US dollars, on the same terms as the plans below. An account holds one paid plan
-            at a time, Jobs or College: to change product, let the current plan end or cancel it first.
+            many programs your shortlist can hold and how many program pages can be read and essays reviewed or drafted a month. They can be bought from any country as one-time passes for 1, 3 or 6
+            months: in rupees in India (with a card issued in India, as for India plans below) and in US dollars everywhere else.
+            College passes don&apos;t renew: buy another when one ends (a pass bought early starts when the current one ends), and
+            promo codes don&apos;t apply to them. An account holds one paid plan at a time, Jobs or College: to change product, let
+            the current plan end or cancel it first.
           </li>
           <li>
             <Term>More time.</Term> In the last 3 days of your trial or after it ends, you can ask us for more time from inside{" "}
@@ -137,7 +139,7 @@ const sections: LegalSection[] = [
             taxes, which are added where required. We never charge you without your agreement.
           </li>
           <li>
-            <Term>US plans</Term> are subscriptions billed in US dollars, in advance, every month or every 3 months. They renew
+            <Term>US Jobs plans</Term> are subscriptions billed in US dollars, in advance, every month or every 3 months. They renew
             automatically until you cancel. You can cancel any time from Manage billing on the Plans page and keep the plan until the
             end of the period you paid for. Changing plans charges or credits the difference straight away.
           </li>
@@ -154,7 +156,7 @@ const sections: LegalSection[] = [
             aren&apos;t available yet. College hunt and its plans are open in every country.
           </li>
           <li>
-            <Term>India plans</Term> are one-time passes paid in rupees for 1 or 3 months. They don&apos;t renew: buy another pass
+            <Term>India plans</Term> are one-time passes paid in rupees: Jobs plans for 1 or 3 months, College plans for 1, 3 or 6 months. They don&apos;t renew: buy another pass
             when one ends (a pass bought early starts when the current one ends). India prices need a card issued in India; a
             payment with any other card is refunded automatically and no plan is added.
           </li>

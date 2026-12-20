@@ -22,7 +22,18 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 
 import { COLLEGE_COUNTRIES } from "@/lib/college";
 import { legal } from "@/lib/legal";
-import { COLLEGE_LIMIT_ROWS, COLLEGE_PRICES, COLLEGE_TIER_BLURBS, COLLEGE_TIER_LIMITS, formatPrice, periodLabel } from "@/lib/plans";
+import {
+  COLLEGE_LIMIT_ROWS,
+  COLLEGE_MONTHS,
+  COLLEGE_PRICES,
+  COLLEGE_REGION_TERMS,
+  COLLEGE_TIER_BLURBS,
+  COLLEGE_TIER_LIMITS,
+  type CollegeMonths,
+  collegeSavings,
+  formatPrice,
+  passLabel,
+} from "@/lib/plans";
 import { site } from "@/lib/site";
 import type { PaidTier, Region, RegionInfo, Tier } from "@/lib/types";
 
@@ -279,7 +290,7 @@ export function CollegePricing() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 40%"] });
   const p = useScrubbed(scrollYProgress);
   const [chosen, setChosen] = useState<Region>("us");
-  const [months, setMonths] = useState<1 | 3>(1);
+  const [months, setMonths] = useState<CollegeMonths>(6);
   const [market, setMarket] = useState<Region | null>(null);
   useEffect(() => {
     // The page stays static; the visitor's country is asked for after it loads.
@@ -313,17 +324,15 @@ export function CollegePricing() {
             </div>
           )}
           <div role="radiogroup" aria-label="Period" className="inline-flex rounded-full border border-neutral-200 bg-white/70 p-1 dark:border-neutral-800 dark:bg-neutral-900/60">
-            {([1, 3] as const).map((m) => (
+            {COLLEGE_MONTHS.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={months === m} onClick={() => setMonths(m)} className={toggle(months === m)}>
-                {m === 1 ? "1 month" : "3 months"}
+                {m === 1 ? "1 month" : m === 6 ? `Season · 6 months` : `${m} months`}
               </button>
             ))}
           </div>
         </div>
         <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-neutral-500">
-          {region === "in"
-            ? "Paid once in rupees with a card issued in India. No auto-renewal: buy another pass when it ends."
-            : "Billed in US dollars. Renews automatically until you cancel; cancel any time and keep the plan until the period ends."}
+          {COLLEGE_REGION_TERMS[region]}
         </p>
         <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           {tiers.map((tier, k) => (
@@ -335,7 +344,7 @@ export function CollegePricing() {
   );
 }
 
-function PlanCard({ tier, region, months, k, p }: { tier: Tier; region: Region; months: 1 | 3; k: number; p: MotionValue<number> }) {
+function PlanCard({ tier, region, months, k, p }: { tier: Tier; region: Region; months: CollegeMonths; k: number; p: MotionValue<number> }) {
   const at = [k * 0.15, k * 0.15 + 0.55];
   const y = useTransform(p, at, [70, 0]);
   const opacity = useTransform(p, [at[0], at[0] + 0.3], [0, 1]);
@@ -354,8 +363,13 @@ function PlanCard({ tier, region, months, k, p }: { tier: Tier; region: Region; 
       <p className={`mt-1 text-sm ${featured ? "opacity-75" : "text-neutral-500"}`}>{COLLEGE_TIER_BLURBS[tier]}</p>
       <p className="mt-5 flex items-baseline gap-1.5">
         <span className="font-display text-5xl tabular-nums">{price}</span>
-        <span className={`text-sm ${featured ? "opacity-75" : "text-neutral-500"}`}>{tier === "free" ? "forever" : periodLabel(months, region)}</span>
+        <span className={`text-sm ${featured ? "opacity-75" : "text-neutral-500"}`}>{tier === "free" ? "forever" : passLabel(months)}</span>
       </p>
+      {tier !== "free" && months > 1 && (
+        <p className={`mt-1 text-sm ${featured ? "opacity-75" : "text-neutral-500"}`}>
+          Save {collegeSavings(region, tier as PaidTier, months)}% over paying monthly
+        </p>
+      )}
       <ul className="mt-5 flex-1 space-y-2 text-sm">
         {COLLEGE_LIMIT_ROWS.map((row) => (
           <li key={row.key} className="flex items-start gap-2">
