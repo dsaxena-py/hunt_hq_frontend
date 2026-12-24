@@ -1099,6 +1099,10 @@ export interface DegreeField {
   /** Medians: earnings a year after completing, federal loan debt. */
   earnings_median: number | null;
   debt_median: number | null;
+  /** The university's own pages for programs in this field, each checked to load on its site. */
+  links: { url: string; title: string }[];
+  /** The shortlist entry added from this field, if any. */
+  program_id: number | null;
 }
 
 /** A search result: how many courses are known, and how many match the field filter. */

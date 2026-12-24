@@ -1,9 +1,9 @@
-import { ArrowRight, ExternalLink, RotateCw, Search } from "lucide-react";
+import { ArrowRight, Check, ExternalLink, Plus, RotateCw, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { shortlistUniversity } from "@/app/college-actions";
-import { readUniversityCourses } from "@/app/college-catalog-actions";
+import { addDegree, readUniversityCourses } from "@/app/college-catalog-actions";
 import { ActionButton } from "@/components/ActionButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { Badge, BackLink, Card, EmptyState, ErrorBox, PageTransition, Reveal, SectionTitle, SkeletonList, buttonClass, inputClass } from "@/components/ui";
@@ -245,7 +245,7 @@ function Degrees({ id, degrees, total, filtered }: { id: number; degrees: Degree
   const groups = DEGREE_LEVELS.map((l) => ({ level: l, rows: degrees.filter((d) => d.level === l) })).filter((g) => g.rows.length > 0);
   return (
     <section className="space-y-3">
-      <SectionTitle hint="Fields this university awarded degrees in, as it reports them to the US Department of Education. These are fields, not program names: its own programs may be named differently.">
+      <SectionTitle hint="Fields this university awarded degrees in, as it reports them to the US Department of Education. These are fields, not program names: its own programs may be named differently. Adding one puts the field on your shortlist; rename it there to the program’s own name.">
         Degrees by field
       </SectionTitle>
       <p className="text-sm text-neutral-500">
@@ -264,23 +264,53 @@ function Degrees({ id, degrees, total, filtered }: { id: number; degrees: Degree
       ) : (
         groups.map((g) => (
           <Card key={g.level} className="overflow-x-auto p-0">
-            <table className="w-full min-w-[36rem] text-left text-sm">
+            <table className="w-full min-w-[44rem] text-left text-sm">
               <caption className="px-5 pt-4 pb-2 text-left text-sm font-medium text-neutral-700 dark:text-neutral-300">{levelLabel(g.level)} degrees</caption>
               <thead className="text-xs text-neutral-500">
                 <tr className="border-b border-neutral-200 dark:border-neutral-800">
                   <th scope="col" className="px-5 py-2 font-medium">Field</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Awarded a year</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Median earnings, 1 year on</th>
-                  <th scope="col" className="px-5 py-2 text-right font-medium">Median federal loan debt</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Median federal loan debt</th>
+                  <th scope="col" className="px-5 py-2 text-right font-medium">
+                    <span className="sr-only">Shortlist</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {g.rows.map((d) => (
                   <tr key={d.id} className="border-b border-neutral-100 last:border-0 dark:border-neutral-800/60">
-                    <th scope="row" className="px-5 py-2 font-normal">{d.title}</th>
-                    <td className="px-3 py-2 text-right tabular-nums">{d.awards ?? "—"}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{d.earnings_median != null ? `$${wholeNumber(d.earnings_median)}` : "—"}</td>
-                    <td className="px-5 py-2 text-right tabular-nums">{d.debt_median != null ? `$${wholeNumber(d.debt_median)}` : "—"}</td>
+                    <th scope="row" className="px-5 py-2 align-top font-normal">
+                      {d.title}
+                      {d.links.length > 0 && (
+                        <ul className="mt-1 space-y-0.5 text-xs">
+                          {d.links.map((l) => (
+                            <li key={l.url}>
+                              <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[22rem] items-center gap-1 text-neutral-600 underline underline-offset-4 dark:text-neutral-400">
+                                <span className="truncate">{l.title || pagePath(l.url)}</span>
+                                <ExternalLink className="size-3 shrink-0" aria-hidden />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </th>
+                    <td className="px-3 py-2 text-right align-top tabular-nums">{d.awards ?? "—"}</td>
+                    <td className="px-3 py-2 text-right align-top tabular-nums">{d.earnings_median != null ? `$${wholeNumber(d.earnings_median)}` : "—"}</td>
+                    <td className="px-3 py-2 text-right align-top tabular-nums">{d.debt_median != null ? `$${wholeNumber(d.debt_median)}` : "—"}</td>
+                    <td className="px-5 py-1 text-right align-top whitespace-nowrap">
+                      {d.program_id ? (
+                        <Link href={`/college/programs/${d.program_id}`} className={buttonClass.ghost} aria-label={`${d.title}: on your shortlist`}>
+                          <Check className="size-4" aria-hidden />
+                          On shortlist
+                        </Link>
+                      ) : (
+                        <ActionButton action={addDegree.bind(null, d.id)} variant="ghost" pendingText="Adding…" label={`Add ${levelLabel(d.level)} in ${d.title} to your shortlist`}>
+                          <Plus className="size-4" aria-hidden />
+                          Add
+                        </ActionButton>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -289,8 +319,18 @@ function Degrees({ id, degrees, total, filtered }: { id: number; degrees: Degree
         ))
       )}
       <p className="text-xs text-neutral-500">
-        &ldquo;—&rdquo; means College Scorecard doesn&apos;t publish it, often to protect small groups&apos; privacy. <ScorecardCredit />
+        &ldquo;—&rdquo; means College Scorecard doesn&apos;t publish it, often to protect small groups&apos; privacy. Program pages are the university&apos;s own, matched to fields by Hunt HQ; check the page for the program&apos;s name and details. <ScorecardCredit />
       </p>
     </section>
   );
+}
+
+/** A page's path, for a link without a title: "/graduate/cs-ms". */
+function pagePath(url: string): string {
+  try {
+    const u = new URL(url);
+    return u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/$/, "");
+  } catch {
+    return url;
+  }
 }

@@ -43,3 +43,15 @@ export async function addCourse(id: number): Promise<ActionResult> {
   refresh();
   return { ok: true };
 }
+
+/** Puts a field of study at a university on the shortlist, named as the field. */
+export async function addDegree(id: number): Promise<ActionResult> {
+  if (!validId(id)) return { ok: false, error: "Invalid request" };
+  try {
+    await api.addDegree(id);
+  } catch (err) {
+    return fail(err);
+  }
+  refresh();
+  return { ok: true };
+}

@@ -238,6 +238,7 @@ export const readUniversityCourses = (id: number) => request<UniversityView>(`/u
 export const getCourse = (id: number) => request<CourseView>(`/courses/${id}`);
 export const readCoursePage = (id: number) => request<CourseView>(`/courses/${id}/read`, { method: "POST" });
 export const addCourse = (id: number) => request<{ program: CollegeProgram }>(`/courses/${id}/add`, { method: "POST" });
+export const addDegree = (id: number) => request<{ program: CollegeProgram }>(`/degrees/${id}/add`, { method: "POST" });
 export const listPrograms = () => request<{ programs: CollegeProgram[] }>("/college/programs");
 export const addProgram = (body: ProgramInput & { university_id?: number; university?: string; country?: string }) =>
   request<{ program: CollegeProgram }>("/college/programs", { method: "POST", body: JSON.stringify(body) });
