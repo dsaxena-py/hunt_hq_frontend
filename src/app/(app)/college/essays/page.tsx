@@ -16,7 +16,7 @@ export default function EssaysPage({ searchParams }: PageProps<"/college/essays"
     <PageTransition>
       <div className="space-y-8">
         <PageHero eyebrow="Essays" title={<>Your words, <em>sharpened.</em></>} illustration={<DeskIllustration />}>
-          Keep your statements of purpose, personal statements, motivation letters and essays together. Claude reviews what you
+          Keep your statements of purpose, personal statements, motivation letters and essays together. The AI reviews what you
           write, or drafts a start from facts you give, and never makes anything up about you.
         </PageHero>
         <Reveal fallback={<SkeletonList rows={4} />}>

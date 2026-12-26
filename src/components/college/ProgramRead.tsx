@@ -191,7 +191,7 @@ export function LinkProgramForm({ canRead = true }: { canRead?: boolean }) {
         </button>
       </div>
       <p className="text-xs text-neutral-500">
-        We find the university from the link{canRead ? ", then you can have Claude read the page for its deadlines, fees and requirements" : ""}.
+        We find the university from the link{canRead ? ", then you can have the AI read the page for its deadlines, fees and requirements" : ""}.
       </p>
       <Result state={state} />
     </form>

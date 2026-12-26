@@ -438,7 +438,7 @@ export async function saveOffer(jobId: number, _prev: ActionResult | null, fd: F
   return { ok: true, message: "Offer saved." };
 }
 
-/** Asks Claude for a negotiation plan (written in the background). */
+/** Asks the AI for a negotiation plan (written in the background). */
 export async function startOfferPlan(jobId: number): Promise<ActionResult> {
   if (!Number.isInteger(jobId)) return { ok: false, error: "Invalid request" };
   try {

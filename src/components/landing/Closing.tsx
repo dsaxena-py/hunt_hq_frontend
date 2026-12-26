@@ -19,7 +19,7 @@ const promises = [
   EXTENSION
     ? { icon: Hand, title: "You approve every application", text: "Nothing goes to an employer until you say so, and it's sent from your own browser." }
     : { icon: Hand, title: "You send every application", text: "Nothing goes to an employer from Hunt HQ. Answers are drafts you review and submit yourself." },
-  { icon: ShieldCheck, title: "No invented experience", text: "Claude only rewords what's on your resume. New skills are added only when you tick them." },
+  { icon: ShieldCheck, title: "No invented experience", text: "The AI only rewords what's on your resume. New skills are added only when you tick them." },
   { icon: EyeOff, title: "Self-ID stays yours", text: "Voluntary questions are answered only with the choice you saved, \"prefer not to say\" included." },
   { icon: Lock, title: "Your data isn't for sale", text: "We don't sell it or use it for ads, and you can delete your account yourself at any time." },
 ];

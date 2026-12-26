@@ -18,7 +18,7 @@ const sections: LegalSection[] = [
             ? "Applications go to an employer only when you approve them, and they are sent from your own browser."
             : "Hunt HQ never sends applications to employers: you submit every one yourself."}
         </li>
-        <li>Claude, an AI model made by Anthropic, reads your resume and job postings to suggest changes and draft answers. It never receives your date of birth, home address or self-identification answers.</li>
+        <li>DeepSeek, an AI model made by a company in China, reads your resume and job postings to suggest changes and draft answers, and reads university pages and your essays in College hunt. Its servers are in China. It never receives your date of birth, home address or self-identification answers.</li>
         <li>We don&apos;t sell your data, and we don&apos;t use it for advertising.</li>
         <li>You can see and change your details at any time, and delete your account yourself from your Profile page.</li>
       </List>
@@ -53,7 +53,7 @@ const sections: LegalSection[] = [
             programs you add, their links, deadlines and statuses, and your notes; for programs whose page you have read, what
             the page says (deadlines, fees, tests and documents, with quotes from the page), what you confirmed, and your
             application checklist. Your essays (their text, the university&apos;s question, the facts about yourself you list,
-            and Claude&apos;s reviews and drafts), and the recommenders you add (name, email, title, where they work, how you
+            and the AI&apos;s reviews and drafts), and the recommenders you add (name, email, title, where they work, how you
             know them, your notes) with the status of each letter. Your citizenship, if you add it (to show which visa steps
             apply to you), your progress on the visa steps and the steps you add, the scholarships you track (name, provider,
             link, amount, deadline, status, notes), and the costs you enter for a program (tuition and living costs, its length
@@ -185,7 +185,7 @@ const sections: LegalSection[] = [
           <li>to review your essays and write first drafts from your facts when you ask, and to track your recommendation letters;</li>
           <li>
             to show student visa steps for the countries you&apos;re looking at, to track your scholarships, and to add up what your
-            offers cost from the numbers you enter (your citizenship, visa progress, scholarships and costs are never sent to Claude);
+            offers cost from the numbers you enter (your citizenship, visa progress, scholarships and costs are never sent to the AI);
           </li>
           <li>
             to read a program&apos;s public web page when you ask: our server downloads the page at the link you gave (only
@@ -233,8 +233,9 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {product} uses Claude, an AI model provided by Anthropic, PBC through its API. When you upload a resume, check it against
-          a job, prepare an application, ask for interview prep, take a mock interview or ask for an offer negotiation plan, we send Anthropic:
+          {product} uses DeepSeek, an AI model provided by Hangzhou DeepSeek Artificial Intelligence Co., Ltd. (China) through its
+          API. When you upload a resume, check it against a job, prepare an application, ask for interview prep, take a mock
+          interview or ask for an offer negotiation plan, we send DeepSeek:
         </p>
         <List>
           <li>the text of your resume;</li>
@@ -251,24 +252,27 @@ const sections: LegalSection[] = [
           </li>
         </List>
         <p>
-          When you have a College hunt program&apos;s page read, we send Anthropic only the text of that page, its address and the
+          When you have a College hunt program&apos;s page read, we send DeepSeek only the text of that page, its address and the
           university&apos;s name, never anything about you. The details it finds are checked against the page and shown with the
           page&apos;s own words; nothing is added to your shortlist until you confirm it.
         </p>
         <p>
-          When a university&apos;s course list or a course&apos;s page is read, we send Anthropic only those public pages (their
+          When a university&apos;s course list or a course&apos;s page is read, we send DeepSeek only those public pages (their
           text, links and addresses) and the university&apos;s name, never anything about you.
         </p>
         <p>
-          When you ask for an essay review or a first draft, we send Anthropic the essay&apos;s text, the university&apos;s question
+          When you ask for an essay review or a first draft, we send DeepSeek the essay&apos;s text, the university&apos;s question
           and word limit, the program and university names, the facts you listed, and from your College profile your current or
           latest studies, grade, years of work experience, test scores and the fields you want to study. We don&apos;t send your
           name, email or your recommenders&apos; details. Recommenders are never contacted by Hunt HQ: request emails open in your
           own email app and you send them.
         </p>
         <p>
-          We don&apos;t send your date of birth, home address, citizenship or self-identification answers. Anthropic processes this data to
-          return a result to us. Under its commercial terms, Anthropic does not use data sent through its API to train its models.
+          We don&apos;t send your date of birth, home address, citizenship or self-identification answers. DeepSeek processes this
+          data to return a result to us. DeepSeek says it stores and processes data on servers in the People&apos;s Republic of
+          China. Its terms for API customers don&apos;t promise that data sent through its API is kept out of training its models,
+          so don&apos;t upload anything you wouldn&apos;t want used that way. If you&apos;d rather not have your data sent to DeepSeek,
+          don&apos;t use the AI features: the rest of {product} works without them.
         </p>
         <p>
           The AI only makes suggestions: skills are added to your resume only when you tick them, and you can review every
@@ -291,8 +295,11 @@ const sections: LegalSection[] = [
             What they do with it is covered by their own privacy policy.
           </li>
           <li>
+            <Term>DeepSeek</Term>, for the AI features (see How AI is used). It processes data in China under its own terms.
+          </li>
+          <li>
             <Term>Service providers</Term> that run parts of {product} for us, under contracts that limit their use of your data:
-            Anthropic (AI processing, see above), Stripe (payments: it receives your email address and the card details you
+            Stripe (payments: it receives your email address and the card details you
             enter on its checkout page), Supabase (database hosting), DigitalOcean (storage for uploaded resume files), our application and website hosting providers, our email provider, which delivers
             emails to your address (a welcome email when you sign up, password reset links, the daily email of new matches, and
             an email five days after you apply that asks whether the employer replied, and in College hunt, reminders 14, 7 and
@@ -424,7 +431,8 @@ const sections: LegalSection[] = [
     title: "International transfers",
     body: (
       <p>
-        Our service providers may store or process your data in countries other than yours, including the United States. Where
+        Our service providers may store or process your data in countries other than yours, including the United States, and
+        DeepSeek processes what the AI features send it in China. Where
         the law requires it, we rely on safeguards such as the European Commission&apos;s standard contractual clauses.
       </p>
     ),

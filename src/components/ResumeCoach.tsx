@@ -21,7 +21,7 @@ function Shell({ children, action }: { children: React.ReactNode; action?: React
           </span>
           <div>
             <h2 className="font-display text-2xl leading-tight">Your resume for this role</h2>
-            <p className="text-sm text-neutral-500">Claude compares it with the posting and suggests honest fixes.</p>
+            <p className="text-sm text-neutral-500">The AI compares it with the posting and suggests honest fixes.</p>
           </div>
         </div>
         {action}
@@ -58,7 +58,7 @@ export async function ResumeCoach({ jobId }: { jobId: number }) {
     return (
       <Shell>
         <p className="text-sm text-neutral-500">
-          Resume tailoring needs a Claude API key on the server (ANTHROPIC_API_KEY in the backend’s .env).
+          Resume tailoring needs a DeepSeek API key on the server (DEEPSEEK_API_KEY in the backend’s .env).
         </p>
       </Shell>
     );

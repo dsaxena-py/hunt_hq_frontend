@@ -14,7 +14,7 @@ Hunt HQ is expected at `https://app.hunthq.tech` (or `http://localhost:3000` in 
 ## What it does
 
 - Every minute (or right away when you press Auto apply), it asks Hunt HQ for approved applications and opens one at a time in a new tab.
-- It reads the form, asks Hunt HQ for the answers (from your profile, the prepared application and Claude for open questions), fills them in, and attaches the resume you chose plus the cover letter.
+- It reads the form, asks Hunt HQ for the answers (from your profile, the prepared application and the AI for open questions), fills them in, and attaches the resume you chose plus the cover letter.
 - If every required question is answered, it shows a countdown (8 seconds by default) and then presses Submit. Press **Wait, I'll review** to stop it.
 - Consent boxes, CAPTCHAs and questions it can't answer are outlined and left to you. Submit the form yourself; Hunt HQ notices the confirmation page and marks the job applied.
 - Self-identification questions (gender, race, veteran, disability) are answered only with what you saved in your profile.

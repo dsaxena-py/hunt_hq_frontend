@@ -68,7 +68,7 @@ async function Mock({ params, searchParams }: Pick<Props, "params" | "searchPara
               {job.title} <em className="text-neutral-500">at {job.company}.</em>
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Five questions, one at a time. Type your answer and Claude scores it, says what worked, and shows a stronger
+              Five questions, one at a time. Type your answer and the AI scores it, says what worked, and shows a stronger
               version built only from what you wrote and your resume.
             </p>
           </div>
@@ -79,7 +79,7 @@ async function Mock({ params, searchParams }: Pick<Props, "params" | "searchPara
       </section>
 
       {!res.ai_enabled ? (
-        <ErrorBox title="Mock interviews are off" message="They need ANTHROPIC_API_KEY on the backend." />
+        <ErrorBox title="Mock interviews are off" message="They need DEEPSEEK_API_KEY on the backend." />
       ) : !session ? (
         <Card className="anim-rise space-y-3">
           <p className="text-sm text-neutral-700 dark:text-neutral-300">
@@ -87,7 +87,7 @@ async function Mock({ params, searchParams }: Pick<Props, "params" | "searchPara
             <Link href={`/jobs/${job.id}/interview`} className="underline underline-offset-4">
               interview prep
             </Link>{" "}
-            when you have one, or Claude writes them from the posting.
+            when you have one, or the AI writes them from the posting.
           </p>
           <StartMock jobId={job.id} />
         </Card>
@@ -144,7 +144,7 @@ function Session({ session: s }: { session: MockInterview }) {
     return (
       <Card className="anim-rise flex items-center gap-3 text-sm">
         <Sparkles className="size-5 animate-pulse text-amber-600" strokeWidth={1.8} aria-hidden />
-        Claude is writing your questions from the posting. This takes about a minute.
+        The AI is writing your questions from the posting. This takes about a minute.
       </Card>
     );
   if (s.status === "failed")
@@ -275,7 +275,7 @@ function Turn({
           {t.status === "grading" ? (
             <p className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
               <Sparkles className="size-4 animate-pulse text-amber-600" strokeWidth={1.8} aria-hidden />
-              Claude is reading your answer. Go on to the next question meanwhile.
+              The AI is reading your answer. Go on to the next question meanwhile.
             </p>
           ) : (
             t.feedback && <Feedback f={t.feedback} />

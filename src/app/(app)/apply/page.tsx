@@ -50,7 +50,7 @@ export default function ApplyPage() {
         >
           <p>
             Greenhouse, Lever and Ashby applications, filled in from your profile and resume, with a cover letter
-            drafted by Claude.{" "}
+            drafted by AI.{" "}
             {EXTENSION
               ? "Review what needs you, then the browser extension sends the rest."
               : "Review them, then open each form and copy the answers in."}
@@ -153,7 +153,7 @@ async function Applications() {
       {!ai_enabled && (
         <p className="anim-rise flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
           <Sparkles className="mt-0.5 size-4 shrink-0" strokeWidth={1.8} aria-hidden />
-          Claude isn&apos;t set up on the backend (ANTHROPIC_API_KEY), so there are no cover letters and custom questions
+          The AI isn&apos;t set up on the backend (DEEPSEEK_API_KEY), so there are no cover letters and custom questions
           are left for you.
         </p>
       )}

@@ -14,7 +14,7 @@ export const legal = {
   governingLaw: "[governing law, e.g. the State of Delaware, United States]",
   /** Courts that hear disputes, e.g. "Wilmington, Delaware". */
   venue: "[city and country for disputes]",
-  effectiveDate: "December 20, 2026",
+  effectiveDate: "December 26, 2026",
   /** Must match the backend's models.TrialDays; plan limits and prices are in src/lib/plans.ts. */
   trialDays: 14,
   minimumAge: 16,

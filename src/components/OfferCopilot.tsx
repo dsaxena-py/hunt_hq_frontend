@@ -112,7 +112,7 @@ export function OfferForm({
   );
 }
 
-/** Asks Claude for the plan. */
+/** Asks the AI for the plan. */
 export function PlanButton({ jobId, label: text, variant = "primary" }: { jobId: number; label: string; variant?: "primary" | "secondary" }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);

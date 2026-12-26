@@ -98,7 +98,7 @@ const steps: Step[] = [
   {
     n: "01",
     title: "Tell it what you're after",
-    text: "Upload your resume once. Claude reads it into your profile, and you pick the roles, places, salary and work style you want.",
+    text: "Upload your resume once. The AI reads it into your profile, and you pick the roles, places, salary and work style you want.",
     points: ["Resume read in seconds", "Remote, hybrid or on-site", "Your target salary range"],
     Art: ProfileIllustration,
   },

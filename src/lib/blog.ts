@@ -96,7 +96,7 @@ const allPosts: Post[] = [
       { type: "h2", id: "fit-check", text: "What a fit check shows you" },
       {
         type: "p",
-        text: "When you check your resume against a job in Hunt HQ, Claude reads both and gives you a fit score, the skills the posting asks for that your resume doesn't show (quoted from the posting, so you can see exactly where they come from), and suggested rewordings of your existing lines. The rewordings keep your facts: the same jobs, the same results, described in terms closer to the posting.",
+        text: "When you check your resume against a job in Hunt HQ, the AI reads both and gives you a fit score, the skills the posting asks for that your resume doesn't show (quoted from the posting, so you can see exactly where they come from), and suggested rewordings of your existing lines. The rewordings keep your facts: the same jobs, the same results, described in terms closer to the posting.",
       },
       { type: "h2", id: "tick", text: "Tick only what's true" },
       {
@@ -350,7 +350,7 @@ const allPosts: Post[] = [
       { type: "h2", id: "drafts", text: "Editing a drafted letter" },
       {
         type: "p",
-        text: "When Hunt HQ prepares an application, Claude drafts a cover letter from your profile and resume for that posting. Treat it as a strong first draft. Read it aloud, swap any phrase you'd never say, and add the one detail only you know, such as the product of theirs you actually use or the person whose talk made you want to work there.",
+        text: "When Hunt HQ prepares an application, the AI drafts a cover letter from your profile and resume for that posting. Treat it as a strong first draft. Read it aloud, swap any phrase you'd never say, and add the one detail only you know, such as the product of theirs you actually use or the person whose talk made you want to work there.",
       },
       {
         type: "tip",

@@ -495,7 +495,7 @@ export interface ResumeDoc {
   certifications?: string[] | null;
 }
 
-/** "" when the server has no Claude key, so resumes aren't read. */
+/** "" when the server has no AI key, so resumes aren't read. */
 export type ParseStatus = "" | "parsing" | "ready" | "failed";
 
 export interface Resume {
@@ -523,7 +523,7 @@ export interface ProfileResponse {
   resume: Resume | null;
   /** All of the user's resumes, the default first. */
   resumes: ResumeSummary[];
-  /** Claude is configured: resumes are read and can be tailored. */
+  /** The AI is configured: resumes are read and can be tailored. */
   ai_enabled: boolean;
   completion: Completion;
   trial: Trial;
@@ -1278,7 +1278,7 @@ export interface ProgramView {
 }
 
 export type EssayKind = "sop" | "personal_statement" | "motivation_letter" | "essay";
-/** Claude's work on an essay: "", working, ready or failed. */
+/** The AI's work on an essay: "", working, ready or failed. */
 export type EssayWork = "" | "working" | "ready" | "failed";
 
 export interface EssayFact {

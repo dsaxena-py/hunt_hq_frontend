@@ -54,7 +54,7 @@ export async function removeEssay(id: number): Promise<ActionResult> {
   redirect("/college/essays");
 }
 
-/** Starts Claude's review of the saved text; the page refreshes until it's done. */
+/** Starts the AI's review of the saved text; the page refreshes until it's done. */
 export async function startEssayReview(id: number): Promise<ActionResult> {
   try {
     await api.reviewEssay(id);

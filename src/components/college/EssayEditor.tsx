@@ -22,7 +22,7 @@ function Message({ msg }: { msg: { text: string; error: boolean } | null }) {
 
 /**
  * The student's text, with a live word count. Asking for a review saves
- * first, since Claude reviews the saved text.
+ * first, since the AI reviews the saved text.
  */
 export function EssayEditor({ essay, canHelp }: { essay: CollegeEssay; canHelp: boolean }) {
   const [text, setText] = useState(essay.text);

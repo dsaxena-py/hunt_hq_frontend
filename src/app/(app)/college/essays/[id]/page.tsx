@@ -129,7 +129,7 @@ function Review({ essay: e, canHelp }: { essay: CollegeEssay; canHelp: boolean }
     return (
       <Card className="flex items-center gap-3 p-5 text-sm">
         <span className="size-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" aria-hidden />
-        <span role="status">Claude is reading your text…</span>
+        <span role="status">The AI is reading your text…</span>
       </Card>
     );
   }
@@ -147,7 +147,7 @@ function Review({ essay: e, canHelp }: { essay: CollegeEssay; canHelp: boolean }
     return (
       <Card className="p-5 text-sm text-neutral-600 dark:text-neutral-400">
         {canHelp
-          ? "When you have a draft, ask for a review. Claude points to the exact sentences that need work and says why; it never adds facts about you."
+          ? "When you have a draft, ask for a review. The AI points to the exact sentences that need work and says why; it never adds facts about you."
           : "Reviews aren't available right now."}
       </Card>
     );

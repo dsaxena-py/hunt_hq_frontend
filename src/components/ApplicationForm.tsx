@@ -12,7 +12,7 @@ import { EXTENSION } from "@/lib/features";
 
 const sourceLabel: Record<Answer["source"], string> = {
   profile: "From profile",
-  ai: "Drafted by Claude",
+  ai: "Drafted by AI",
   user: "Your answer",
   bank: "From your answer bank",
   "": "",
@@ -232,7 +232,7 @@ export function ApplicationForm({ app }: { app: Application }) {
             <SectionTitle>Cover letter</SectionTitle>
             {app.cover_letter && (
               <Badge tone="blue" icon={<FileText className="size-3" strokeWidth={2} aria-hidden />}>
-                Drafted by Claude
+                Drafted by AI
               </Badge>
             )}
           </div>
@@ -248,7 +248,7 @@ export function ApplicationForm({ app }: { app: Application }) {
 
         {questions.length > 0 && (
           <Card className="anim-rise space-y-4" style={{ "--i": 3 } as CSSProperties}>
-            <SectionTitle hint="Filled from your profile, or drafted by Claude. Edit anything.">Questions</SectionTitle>
+            <SectionTitle hint="Filled from your profile, or drafted by AI. Edit anything.">Questions</SectionTitle>
             {questions.map(renderQuestion)}
           </Card>
         )}

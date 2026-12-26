@@ -162,7 +162,7 @@ export const emptyCollegeProfile = (): CollegeProfile => ({
 
 /**
  * A request email the student sends a recommender themselves (a template,
- * never Claude): the programs and their due dates, and what they can send.
+ * never the AI): the programs and their due dates, and what they can send.
  */
 export function letterRequestEmail(
   recommender: { name: string },

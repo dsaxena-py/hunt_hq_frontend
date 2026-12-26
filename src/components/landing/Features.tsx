@@ -19,7 +19,7 @@ const features: Feature[] = [
   {
     icon: Wand2,
     title: "A resume for every role",
-    text: "Claude scores your fit, quotes the skills a posting asks for that your resume doesn't show, and suggests rewordings that keep your facts. You tick what's true; the tailored PDF is ready.",
+    text: "The AI scores your fit, quotes the skills a posting asks for that your resume doesn't show, and suggests rewordings that keep your facts. You tick what's true; the tailored PDF is ready.",
     Demo: TailorDemo,
   },
   {
@@ -44,7 +44,7 @@ const features: Feature[] = [
     : {
         icon: FileText,
         title: "Answers drafted for every form",
-        text: "For Greenhouse, Lever and Ashby jobs, answers come from your profile and answer bank, with a cover letter from Claude. You review them and submit; self-identification stays yours.",
+        text: "For Greenhouse, Lever and Ashby jobs, answers come from your profile and answer bank, with a cover letter from the AI. You review them and submit; self-identification stays yours.",
         Demo: FormDemo,
       },
   {

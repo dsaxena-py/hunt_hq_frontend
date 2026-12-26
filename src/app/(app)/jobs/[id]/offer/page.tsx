@@ -179,7 +179,7 @@ function PlanSection({ jobId, offer, aiEnabled }: { jobId: number; offer: Offer 
         <Badge tone="blue" pulse>
           Writing
         </Badge>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">Claude is writing your plan. This takes about a minute.</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">The AI is writing your plan. This takes about a minute.</p>
       </Card>
     );
   if (offer.status !== "ready")
@@ -191,7 +191,7 @@ function PlanSection({ jobId, offer, aiEnabled }: { jobId: number; offer: Offer 
           </p>
         )}
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Claude reads the offer, the ranges above, your notes and priorities, and your years of experience and current
+          The AI reads the offer, the ranges above, your notes and priorities, and your years of experience and current
           title from your profile.
         </p>
         <PlanButton jobId={jobId} label="Write my negotiation plan" />

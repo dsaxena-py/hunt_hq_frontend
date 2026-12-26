@@ -117,7 +117,7 @@ function PageRead({ view }: { view: ProgramView }) {
   const p = view.program;
   const read = readProgramPage.bind(null, p.id);
   const head = (
-    <SectionTitle hint="Claude reads only the page you linked and quotes it. Nothing changes until you confirm, and the university's site has the final word.">
+    <SectionTitle hint="The AI reads only the page you linked and quotes it. Nothing changes until you confirm, and the university's site has the final word.">
       What the program page says
     </SectionTitle>
   );
@@ -166,7 +166,7 @@ function PageRead({ view }: { view: ProgramView }) {
             </p>
           ) : (
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              Claude reads the page at your link and pulls out the deadlines, fees, tests and documents it states, each with the page&apos;s
+              The AI reads the page at your link and pulls out the deadlines, fees, tests and documents it states, each with the page&apos;s
               own words, so you can check them. Anything the page doesn&apos;t say stays blank.
             </p>
           )}

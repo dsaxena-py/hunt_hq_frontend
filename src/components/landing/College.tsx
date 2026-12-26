@@ -161,7 +161,7 @@ const steps: { icon: Icon; title: string; text: string }[] = [
   {
     icon: Quote,
     title: "Read the page",
-    text: "Claude reads the program page you linked and lists its deadlines, fees, tests and documents, each with the page's own words. Nothing changes until you confirm.",
+    text: "The AI reads the program page you linked and lists its deadlines, fees, tests and documents, each with the page's own words. Nothing changes until you confirm.",
   },
   {
     icon: FilePen,
@@ -247,7 +247,7 @@ function Feature({ icon: Icon, title, text, k, p }: { icon: Icon; title: string;
 }
 
 const promises: { icon: Icon; title: string; text: string }[] = [
-  { icon: ShieldCheck, title: "Nothing invented", text: "Page details are kept only if Claude can quote them from the page, and drafts use only facts you give." },
+  { icon: ShieldCheck, title: "Nothing invented", text: "Page details are kept only if the AI can quote them from the page, and drafts use only facts you give." },
   { icon: Hand, title: "You apply yourself", text: "Hunt HQ never applies to universities or contacts anyone for you." },
   { icon: Lock, title: "Your data isn't for sale", text: "We don't sell it or use it for ads, and you can delete your account yourself at any time." },
 ];

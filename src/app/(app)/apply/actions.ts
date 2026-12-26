@@ -69,7 +69,7 @@ export async function saveApplication(id: number, _prev: ActionResult | null, fd
   }
   // Unchecked multi-selects send nothing; the form lists every question it shows.
   for (const qid of fd.getAll("$q").map(String)) if (!values.has(qid)) values.set(qid, []);
-  // Send only what changed, so untouched answers keep their source (profile, Claude).
+  // Send only what changed, so untouched answers keep their source (profile, the AI).
   const answers = [...values]
     .map(([qid, vs]) => ({ id: qid, value: vs.filter(Boolean).join("\n") }))
     .filter((a) => a.value.trim() !== String(fd.get(`$orig:${a.id}`) ?? "").trim());

@@ -2,7 +2,7 @@
 //
 // Does nothing unless this tab was opened by Hunt HQ for an approved
 // application. Then it reads the form's questions, asks Hunt HQ for the
-// answers (from the profile, the prepared application and Claude), fills
+// answers (from the profile, the prepared application and the AI), fills
 // them in, attaches the resume, and submits only when nothing needs the
 // user. Anything it can't answer is highlighted and left to the user, who
 // can always cancel the countdown before it submits.

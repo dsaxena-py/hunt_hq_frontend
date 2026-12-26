@@ -78,11 +78,11 @@ async function Interview({ params }: { params: PageProps<"/jobs/[id]/interview">
       </section>
 
       {!res.ai_enabled ? (
-        <ErrorBox title="Interview prep is off" message="It needs ANTHROPIC_API_KEY on the backend." />
+        <ErrorBox title="Interview prep is off" message="It needs DEEPSEEK_API_KEY on the backend." />
       ) : writing ? (
         <Card className="anim-rise flex items-center gap-3 text-sm">
           <Sparkles className="size-5 animate-pulse text-amber-600" strokeWidth={1.8} aria-hidden />
-          Claude is reading the posting{prep?.used_resume ? " and your resume" : ""}. This takes about a minute.
+          The AI is reading the posting{prep?.used_resume ? " and your resume" : ""}. This takes about a minute.
         </Card>
       ) : !prep ? (
         <Card className="anim-rise space-y-3">
@@ -291,7 +291,7 @@ function Pack({ pack: raw, usedResume }: { pack: InterviewPack; usedResume: bool
           </Card>
         )}
         <p className="px-1 text-xs text-neutral-500">
-          Written by Claude from the job posting and your resume. It never adds experience you don&apos;t have; check
+          Written by the AI from the job posting and your resume. It never adds experience you don&apos;t have; check
           every story before you use it.
         </p>
       </aside>
